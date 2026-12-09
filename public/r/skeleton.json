@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "title": "Skeleton",
+  "description": "Animated skeleton placeholder with directional Velvet shimmer wave.",
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/skeleton.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { motion } from \"motion/react\"\n\nimport { useVelvetMotion, useVelvetTransition } from \"@/lib/motion\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface SkeletonProps extends React.ComponentProps<\"div\"> {\n  disableMotion?: boolean\n}\n\nfunction Skeleton({\n  className,\n  disableMotion = false,\n  ...props\n}: SkeletonProps) {\n  const { disabled: globalDisabled } = useVelvetMotion()\n  const shimmerTransition = useVelvetTransition({\n    duration: 1.6,\n    repeat: Infinity,\n    ease: \"linear\",\n  })\n\n  const isStatic = disableMotion || globalDisabled\n\n  return (\n    <div\n      data-slot=\"skeleton\"\n      className={cn(\n        \"relative overflow-hidden rounded-2xl bg-muted\",\n        className\n      )}\n      {...props}\n    >\n      {!isStatic ? (\n        <motion.div\n          aria-hidden=\"true\"\n          initial={{ x: \"-100%\" }}\n          animate={{ x: \"100%\" }}\n          transition={shimmerTransition}\n          className=\"pointer-events-none absolute inset-0 bg-gradient-to-r from-transparent via-foreground/[0.06] to-transparent dark:via-foreground/[0.09]\"\n        />\n      ) : null}\n    </div>\n  )\n}\n\nexport { Skeleton }\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

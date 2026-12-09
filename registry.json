@@ -1,0 +1,9 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "velvet-ui",
+  "homepage": "https://velvet-ui.dev",
+  "include": [
+    "src/lib/registry.json",
+    "src/components/ui/registry.json"
+  ]
+}

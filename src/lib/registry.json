@@ -1,0 +1,17 @@
+{
+  "items": [
+    {
+      "name": "motion",
+      "type": "registry:lib",
+      "title": "Velvet Motion Core",
+      "description": "Shared spring presets, side-aware overlay helpers, and VelvetMotionProvider for Velvet UI.",
+      "dependencies": ["motion"],
+      "files": [
+        {
+          "path": "motion.tsx",
+          "type": "registry:lib"
+        }
+      ]
+    }
+  ]
+}

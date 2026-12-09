@@ -1,0 +1,108 @@
+{
+  "items": [
+    {
+      "name": "button",
+      "type": "registry:ui",
+      "title": "Button",
+      "description": "Animated Base UI button with restrained tactile spring press physics.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "files": [{ "path": "button.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "switch",
+      "type": "registry:ui",
+      "title": "Switch",
+      "description": "Animated Base UI switch with layout spring thumb and subtle press stretch.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "switch.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "checkbox",
+      "type": "registry:ui",
+      "title": "Checkbox",
+      "description": "Animated Base UI checkbox with SVG pathLength checkmark drawing and tap physics.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "checkbox.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "radio-group",
+      "type": "registry:ui",
+      "title": "Radio Group",
+      "description": "Animated Base UI radio group with spring-scaled selection dot.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "radio-group.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "toggle",
+      "type": "registry:ui",
+      "title": "Toggle",
+      "description": "Animated Base UI toggle with tactile spring press.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "files": [{ "path": "toggle.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "toggle-group",
+      "type": "registry:ui",
+      "title": "Toggle Group",
+      "description": "Animated Base UI toggle group with shared layoutId gliding pill for single selection.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "files": [{ "path": "toggle-group.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "slider",
+      "type": "registry:ui",
+      "title": "Slider",
+      "description": "Animated Base UI slider with responsive thumb scale and subtle track bloom.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "slider.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "input",
+      "type": "registry:ui",
+      "title": "Input",
+      "description": "Animated Base UI input with smooth focus feedback and subtle invalid shake.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "input.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "textarea",
+      "type": "registry:ui",
+      "title": "Textarea",
+      "description": "Animated textarea with smooth focus feedback and subtle invalid shake.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "textarea.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "badge",
+      "type": "registry:ui",
+      "title": "Badge",
+      "description": "Animated Base UI badge with crisp micro-spring entrance and interactive tap.",
+      "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "files": [{ "path": "badge.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "Animated Base UI progress bar with gentle spring momentum and indeterminate glide.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "progress.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "skeleton",
+      "type": "registry:ui",
+      "title": "Skeleton",
+      "description": "Animated skeleton placeholder with directional Velvet shimmer wave.",
+      "dependencies": ["motion"],
+      "files": [{ "path": "skeleton.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "spinner",
+      "type": "registry:ui",
+      "title": "Spinner",
+      "description": "Animated loading spinner with smooth spring entrance and continuous rotation.",
+      "dependencies": ["lucide-react", "motion"],
+      "files": [{ "path": "spinner.tsx", "type": "registry:ui" }]
+    }
+  ]
+}
