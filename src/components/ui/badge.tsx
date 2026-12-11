@@ -6,7 +6,11 @@ import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { motion } from "motion/react"
 
-import { useVelvetMotion, useVelvetSpring } from "@/lib/motion"
+import {
+  useVelvetLayoutEnabled,
+  useVelvetMotion,
+  useVelvetSpring,
+} from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const badgeVariants = cva(
@@ -15,9 +19,9 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary/92 text-primary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2)] [a]:hover:bg-primary/80",
+          "bg-primary/92 text-primary-foreground [a]:hover:bg-primary/80",
         secondary:
-          "bg-secondary/85 text-secondary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] [a]:hover:bg-secondary/80",
+          "bg-secondary/85 text-secondary-foreground [a]:hover:bg-secondary/80",
         destructive:
           "bg-destructive/12 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/22 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
         outline:
@@ -47,6 +51,7 @@ function Badge({
   ...props
 }: BadgeProps) {
   const { disabled: globalDisabled } = useVelvetMotion()
+  const layoutEnabled = useVelvetLayoutEnabled(disableMotion)
   const gentle = useVelvetSpring("gentle")
   const isStatic = disableMotion || globalDisabled
 
@@ -57,7 +62,7 @@ function Badge({
     if (isStatic) return undefined
     return (
       <motion.span
-        layout
+        layout={layoutEnabled}
         initial={{ opacity: 0, scale: 0.45 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.45 }}
@@ -65,7 +70,7 @@ function Badge({
         transition={gentle}
       />
     )
-  }, [render, isStatic, isInteractive, gentle])
+  }, [render, isStatic, isInteractive, layoutEnabled, gentle])
 
   return useRender({
     defaultTagName: "span",

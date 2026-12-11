@@ -50,7 +50,7 @@ function RadioGroupItem({
         )
       }
       className={cn(
-        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-input/90 transition-[background-color,border-color,box-shadow] duration-200 outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
+        "group/radio-group-item peer relative flex aspect-square size-4 shrink-0 cursor-pointer items-center justify-center rounded-full border border-transparent bg-input/90 transition-[background-color,border-color,box-shadow] duration-200 outline-none group-has-[:focus-visible]/field-label:border-transparent group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 data-disabled:cursor-not-allowed data-disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-checked:text-primary-foreground dark:data-checked:bg-primary",
         className
       )}
       {...props}
@@ -125,7 +125,7 @@ function RadioGroupCard({
         onPointerDown?.(e)
       }}
       className={cn(
-        "relative flex cursor-pointer items-start gap-3 overflow-hidden rounded-2xl border border-border/80 bg-background/70 p-3.5 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)] backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200 select-none hover:bg-muted/45 has-data-checked:border-primary/40 has-data-checked:bg-primary/[0.04]",
+        "relative flex cursor-pointer items-start gap-3 overflow-hidden rounded-2xl border border-border/80 bg-background/70 p-3.5 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200 select-none hover:bg-muted/45 has-data-checked:border-primary/40 has-data-checked:bg-primary/[0.04]",
         className
       )}
       {...(props as React.ComponentProps<typeof motion.label>)}

@@ -4,10 +4,11 @@ import * as React from "react"
 import { Toggle as TogglePrimitive } from "@base-ui/react/toggle"
 import { ToggleGroup as ToggleGroupPrimitive } from "@base-ui/react/toggle-group"
 import { type VariantProps } from "class-variance-authority"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 
 import {
   useLiquidInteraction,
+  useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
 } from "@/lib/motion"
@@ -108,19 +109,21 @@ function ToggleGroup({
           className="pointer-events-none absolute inset-0 z-20 rounded-[inherit]"
         />
       ) : null}
-      <ToggleGroupContext.Provider
-        value={{
-          variant,
-          size,
-          spacing,
-          orientation,
-          multiple,
-          indicatorId,
-          disableMotion,
-        }}
-      >
-        {children}
-      </ToggleGroupContext.Provider>
+      <LayoutGroup id={`toggle-group-${indicatorId}`} inherit={false}>
+        <ToggleGroupContext.Provider
+          value={{
+            variant,
+            size,
+            spacing,
+            orientation,
+            multiple,
+            indicatorId,
+            disableMotion,
+          }}
+        >
+          {children}
+        </ToggleGroupContext.Provider>
+      </LayoutGroup>
     </ToggleGroupPrimitive>
   )
 }
@@ -142,8 +145,9 @@ function ToggleGroupItem({
   const gentle = useVelvetSpring("gentle")
 
   const isStatic = context.disableMotion || globalDisabled || Boolean(disabled)
+  const layoutEnabled = useVelvetLayoutEnabled(isStatic)
   const isMultiple = Boolean(context.multiple)
-  const useSharedPill = !isMultiple && !isStatic && !!context.indicatorId
+  const useSharedPill = !isMultiple && layoutEnabled && !!context.indicatorId
 
   // Multiple selection items get individual Liquid Glass lift + magnetic drag + pointer sheen
   const liquid = useLiquidInteraction({
@@ -181,7 +185,11 @@ function ToggleGroupItem({
       render={(buttonProps, state) => (
         <motion.button
           {...(buttonProps as React.ComponentProps<typeof motion.button>)}
-          style={isMultiple ? liquid.motionStyle : undefined}
+          style={
+            isMultiple && liquid.motionStyle
+              ? { ...buttonProps.style, ...liquid.motionStyle }
+              : buttonProps.style
+          }
           transition={gentle}
         >
           {isMultiple && !isStatic ? (
@@ -197,7 +205,7 @@ function ToggleGroupItem({
               <motion.span
                 layoutId={`toggle-group-pill-${context.indicatorId}`}
                 transition={gentle}
-                className="pointer-events-none absolute inset-0 rounded-[inherit] bg-muted shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+                className="pointer-events-none absolute inset-0 rounded-[inherit] bg-muted"
               />
             ) : null
           ) : (
@@ -208,7 +216,7 @@ function ToggleGroupItem({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={isStatic ? undefined : { opacity: 0, scale: 0.88 }}
                   transition={isStatic ? { duration: 0 } : gentle}
-                  className="pointer-events-none absolute inset-0 rounded-[inherit] bg-muted shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)]"
+                  className="pointer-events-none absolute inset-0 rounded-[inherit] bg-muted"
                 />
               ) : null}
             </AnimatePresence>
@@ -219,7 +227,7 @@ function ToggleGroupItem({
         </motion.button>
       )}
       className={cn(
-        "relative shrink-0 aria-pressed:bg-transparent group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-3 group-data-[spacing=0]/toggle-group:shadow-none focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-2.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-2.5 group-data-horizontal/toggle-group:data-[spacing=0]:first:rounded-l-3xl group-data-vertical/toggle-group:data-[spacing=0]:first:rounded-t-3xl group-data-horizontal/toggle-group:data-[spacing=0]:last:rounded-r-3xl group-data-vertical/toggle-group:data-[spacing=0]:last:rounded-b-3xl group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first:border-t",
+        "relative shrink-0 aria-pressed:bg-transparent group-data-[spacing=0]/toggle-group:rounded-none group-data-[spacing=0]/toggle-group:px-3 group-data-[spacing=0]/toggle-group:shadow-none focus:z-10 focus-visible:z-10 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-end]:pr-2.5 group-data-[spacing=0]/toggle-group:has-data-[icon=inline-start]:pl-2.5 group-data-horizontal/toggle-group:data-[spacing=0]:first-of-type:rounded-l-3xl group-data-vertical/toggle-group:data-[spacing=0]:first-of-type:rounded-t-3xl group-data-horizontal/toggle-group:data-[spacing=0]:last-of-type:rounded-r-3xl group-data-vertical/toggle-group:data-[spacing=0]:last-of-type:rounded-b-3xl group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:border-l-0 group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:border-t-0 group-data-horizontal/toggle-group:data-[spacing=0]:data-[variant=outline]:first-of-type:border-l group-data-vertical/toggle-group:data-[spacing=0]:data-[variant=outline]:first-of-type:border-t",
         toggleVariants({
           variant: context.variant || variant,
           size: context.size || size,

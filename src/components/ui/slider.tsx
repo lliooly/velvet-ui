@@ -23,18 +23,25 @@ export interface SliderProps extends SliderPrimitive.Root.Props {
 function LiquidThumb({
   value,
   isStatic,
+  isActive,
+  dragVelocity,
+  jumpPulse,
   showValueTooltip,
   formatValue,
+  onHoverChange,
 }: {
   value: number
   isStatic: boolean
+  isActive: boolean
+  dragVelocity: number
+  jumpPulse: number
   showValueTooltip: boolean
   formatValue?: (value: number) => React.ReactNode
+  onHoverChange: (hovered: boolean) => void
 }) {
   const { timeScale } = useVelvetMotion()
   const gentle = useVelvetSpring("gentle")
   const [hovered, setHovered] = React.useState(false)
-  const [dragging, setDragging] = React.useState(false)
 
   // Slightly lower damping for liquid droplet stretch + overshoot settle
   const liquidSpring = React.useMemo(() => {
@@ -52,73 +59,55 @@ function LiquidThumb({
   const scaleX = useSpring(rawScaleX, liquidSpring)
   const scaleY = useSpring(rawScaleY, liquidSpring)
 
-  const lastClientXRef = React.useRef<number | null>(null)
-  const idleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
-
+  // Sync thumb deformation with active drag, hover, and live velocity
   React.useEffect(() => {
-    if (!dragging || isStatic) return
-
-    const handleMove = (e: PointerEvent) => {
-      if (lastClientXRef.current !== null) {
-        const vx = Math.abs(e.clientX - lastClientXRef.current)
-        const stretch = Math.min(0.32, vx * 0.018)
-        rawScaleX.set(1.24 + stretch)
-        rawScaleY.set(Math.max(0.92, 1.16 - stretch * 0.45))
-
-        if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
-        idleTimerRef.current = setTimeout(() => {
-          rawScaleX.set(1.22)
-          rawScaleY.set(1.18)
-        }, 70)
-      }
-      lastClientXRef.current = e.clientX
+    if (isStatic) {
+      rawScaleX.set(1)
+      rawScaleY.set(1)
+      return
     }
-
-    const handleUp = () => {
-      setDragging(false)
-      lastClientXRef.current = null
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
+    if (isActive) {
+      const stretch = Math.min(0.34, dragVelocity * 0.018)
+      rawScaleX.set(1.24 + stretch)
+      rawScaleY.set(Math.max(0.92, 1.16 - stretch * 0.45))
+    } else if (hovered) {
+      rawScaleX.set(1.12)
+      rawScaleY.set(1.12)
+    } else {
       rawScaleX.set(1)
       rawScaleY.set(1)
     }
+  }, [isStatic, isActive, hovered, dragVelocity, rawScaleX, rawScaleY])
 
-    window.addEventListener("pointermove", handleMove, { passive: true })
-    window.addEventListener("pointerup", handleUp)
-    window.addEventListener("pointercancel", handleUp)
-    return () => {
-      window.removeEventListener("pointermove", handleMove)
-      window.removeEventListener("pointerup", handleUp)
-      window.removeEventListener("pointercancel", handleUp)
-      if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
-    }
-  }, [dragging, isStatic, rawScaleX, rawScaleY])
+  // Trigger a liquid stretch pulse when clicking far away on the track
+  React.useEffect(() => {
+    if (isStatic || jumpPulse === 0) return
+    rawScaleX.set(1.42)
+    rawScaleY.set(0.98)
+    const timer = setTimeout(() => {
+      if (isActive) {
+        rawScaleX.set(1.24)
+        rawScaleY.set(1.16)
+      } else {
+        rawScaleX.set(hovered ? 1.12 : 1)
+        rawScaleY.set(hovered ? 1.12 : 1)
+      }
+    }, Math.round(110 / Math.max(0.25, timeScale)))
+    return () => clearTimeout(timer)
+  }, [jumpPulse, isStatic, isActive, hovered, timeScale, rawScaleX, rawScaleY])
 
-  const showBubble = showValueTooltip && (hovered || dragging)
+  const showBubble = showValueTooltip && (hovered || isActive)
 
   return (
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
       onPointerEnter={() => {
         setHovered(true)
-        if (!isStatic && !dragging) {
-          rawScaleX.set(1.12)
-          rawScaleY.set(1.12)
-        }
+        onHoverChange(true)
       }}
       onPointerLeave={() => {
         setHovered(false)
-        if (!isStatic && !dragging) {
-          rawScaleX.set(1)
-          rawScaleY.set(1)
-        }
-      }}
-      onPointerDown={(e) => {
-        setDragging(true)
-        lastClientXRef.current = e.clientX
-        if (!isStatic) {
-          rawScaleX.set(1.24)
-          rawScaleY.set(1.16)
-        }
+        onHoverChange(false)
       }}
       className="group/thumb relative flex h-4 w-6 shrink-0 items-center justify-center rounded-full outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-vertical:h-6 data-vertical:w-4"
     >
@@ -130,7 +119,7 @@ function LiquidThumb({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={isStatic ? undefined : { opacity: 0, y: 5, scale: 0.8 }}
             transition={isStatic ? { duration: 0 } : gentle}
-            className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/80 bg-popover/85 px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap text-popover-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.2),0_4px_12px_rgba(0,0,0,0.12)] tabular-nums backdrop-blur-md"
+            className="pointer-events-none absolute -top-9 left-1/2 z-20 -translate-x-1/2 rounded-full border border-border/80 bg-popover/85 px-2 py-0.5 font-mono text-[11px] font-medium whitespace-nowrap text-popover-foreground shadow-[0_4px_12px_rgba(0,0,0,0.12)] tabular-nums backdrop-blur-md"
           >
             {formatValue ? formatValue(value) : value}
           </motion.span>
@@ -140,7 +129,7 @@ function LiquidThumb({
       {/* Deformable liquid glass thumb pill */}
       <motion.span
         style={isStatic ? undefined : { scaleX, scaleY }}
-        className="block size-full rounded-full bg-white/95 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.9),0_2px_8px_rgba(0,0,0,0.16)] ring-1 ring-black/10 backdrop-blur-sm transition-shadow duration-200 not-dark:bg-clip-padding group-hover/thumb:ring-4 group-hover/thumb:ring-ring/30 group-focus-visible/thumb:ring-4 group-focus-visible/thumb:ring-ring/30"
+        className="block size-full rounded-full bg-white/95 shadow-[0_2px_8px_rgba(0,0,0,0.16)] ring-1 ring-black/10 backdrop-blur-sm transition-shadow duration-200 not-dark:bg-clip-padding group-hover/thumb:ring-4 group-hover/thumb:ring-ring/30 group-focus-visible/thumb:ring-4 group-focus-visible/thumb:ring-ring/30"
       />
     </SliderPrimitive.Thumb>
   )
@@ -175,6 +164,81 @@ function Slider({
   const currentValues =
     value !== undefined ? normalize(value) : uncontrolledValues
 
+  const controlRef = React.useRef<HTMLDivElement | null>(null)
+  const [activeThumbIndex, setActiveThumbIndex] = React.useState<number | null>(
+    null
+  )
+  const [dragVelocity, setDragVelocity] = React.useState(0)
+  const [jumpPulses, setJumpPulses] = React.useState<Record<number, number>>({})
+  const lastClientXRef = React.useRef<number | null>(null)
+  const idleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  React.useEffect(() => {
+    if (activeThumbIndex === null) return
+
+    const handleMove = (e: PointerEvent) => {
+      if (lastClientXRef.current !== null) {
+        const vx = Math.abs(e.clientX - lastClientXRef.current)
+        setDragVelocity(vx)
+        if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
+        idleTimerRef.current = setTimeout(() => {
+          setDragVelocity(0)
+        }, 65)
+      }
+      lastClientXRef.current = e.clientX
+    }
+
+    const handleUp = () => {
+      setActiveThumbIndex(null)
+      setDragVelocity(0)
+      lastClientXRef.current = null
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
+    }
+
+    window.addEventListener("pointermove", handleMove, { passive: true })
+    window.addEventListener("pointerup", handleUp)
+    window.addEventListener("pointercancel", handleUp)
+    return () => {
+      window.removeEventListener("pointermove", handleMove)
+      window.removeEventListener("pointerup", handleUp)
+      window.removeEventListener("pointercancel", handleUp)
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current)
+    }
+  }, [activeThumbIndex])
+
+  const handleControlPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled) return
+    lastClientXRef.current = e.clientX
+
+    // Determine which thumb is closest to the pointer click position
+    const rect = controlRef.current?.getBoundingClientRect()
+    let targetIndex = 0
+    let isFarJump = false
+
+    if (rect && rect.width > 0) {
+      const pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width))
+      const clickedVal = min + pct * (max - min)
+      let minDist = Infinity
+      currentValues.forEach((v, idx) => {
+        const dist = Math.abs(v - clickedVal)
+        if (dist < minDist) {
+          minDist = dist
+          targetIndex = idx
+        }
+      })
+      // If user clicked noticeably away from the thumb, trigger liquid jump stretch
+      isFarJump = minDist > (max - min) * 0.04
+    }
+
+    setActiveThumbIndex(targetIndex)
+    if (isFarJump && !isStatic) {
+      setJumpPulses((prev) => ({
+        ...prev,
+        [targetIndex]: (prev[targetIndex] ?? 0) + 1,
+      }))
+    }
+  }
+
   return (
     <SliderPrimitive.Root
       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
@@ -193,7 +257,11 @@ function Slider({
       }}
       {...props}
     >
-      <SliderPrimitive.Control className="relative flex w-full cursor-pointer touch-none items-center py-2 select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col data-vertical:px-2 data-vertical:py-0">
+      <SliderPrimitive.Control
+        ref={controlRef}
+        onPointerDown={handleControlPointerDown}
+        className="relative flex w-full cursor-pointer touch-none items-center py-2 select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col data-vertical:px-2 data-vertical:py-0"
+      >
         <SliderPrimitive.Track
           data-slot="slider-track"
           className="relative grow overflow-hidden rounded-full bg-input/90 backdrop-blur-sm select-none data-horizontal:h-2 data-horizontal:w-full data-vertical:h-full data-vertical:w-2"
@@ -208,8 +276,12 @@ function Slider({
             key={index}
             value={thumbVal}
             isStatic={isStatic}
+            isActive={activeThumbIndex === index}
+            dragVelocity={activeThumbIndex === index ? dragVelocity : 0}
+            jumpPulse={jumpPulses[index] ?? 0}
             showValueTooltip={showValueTooltip}
             formatValue={formatValue}
+            onHoverChange={() => {}}
           />
         ))}
       </SliderPrimitive.Control>

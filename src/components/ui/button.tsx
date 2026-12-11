@@ -14,15 +14,15 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          "bg-primary/92 text-primary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.22),0_1px_2px_rgba(0,0,0,0.08)] hover:bg-primary",
+          "bg-primary/92 text-primary-foreground shadow-[0_1px_2px_rgba(0,0,0,0.08)] hover:bg-primary",
         outline:
-          "border-border/80 bg-background/70 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.18)] hover:bg-muted/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/25 dark:hover:bg-input/40",
+          "border-border/80 bg-background/70 hover:bg-muted/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/25 dark:hover:bg-input/40",
         secondary:
-          "bg-secondary/80 text-secondary-foreground shadow-[inset_0_1px_0_0_rgba(255,255,255,0.16)] hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
+          "bg-secondary/80 text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "backdrop-blur-none hover:bg-muted/70 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
-          "bg-destructive/12 text-destructive shadow-[inset_0_1px_0_0_rgba(255,255,255,0.12)] hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/22 dark:hover:bg-destructive/32 dark:focus-visible:ring-destructive/40",
+          "bg-destructive/12 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/22 dark:hover:bg-destructive/32 dark:focus-visible:ring-destructive/40",
         link: "backdrop-blur-none text-primary underline-offset-4 hover:underline",
       },
       size: {
