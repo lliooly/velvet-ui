@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import {
+  LayoutGroup,
   MotionConfig,
   useMotionTemplate,
   useMotionValue,
@@ -88,6 +89,46 @@ export function getSideOrigin(side: VelvetSide = "bottom"): string {
       return "right center"
     case "right":
       return "left center"
+  }
+}
+
+/**
+ * Anisotropic Apple Liquid Glass droplet morph keyframes for dropdowns & popovers.
+ * Condenses into a rounded droplet neck at the trigger edge and blooms elastically.
+ */
+export function getDropletMotion(side: VelvetSide = "bottom") {
+  const isVertical = side === "top" || side === "bottom"
+  const offset = getSideOffset(side, 12)
+
+  return {
+    origin: getSideOrigin(side),
+    initial: {
+      opacity: 0,
+      scaleX: isVertical ? 0.72 : 0.26,
+      scaleY: isVertical ? 0.26 : 0.72,
+      x: offset.x,
+      y: offset.y,
+      borderRadius: 40,
+      filter: "blur(6px)",
+    },
+    animate: {
+      opacity: 1,
+      scaleX: 1,
+      scaleY: 1,
+      x: 0,
+      y: 0,
+      borderRadius: 24,
+      filter: "blur(0px)",
+    },
+    exit: {
+      opacity: 0,
+      scaleX: isVertical ? 0.76 : 0.3,
+      scaleY: isVertical ? 0.3 : 0.76,
+      x: offset.x * 0.8,
+      y: offset.y * 0.8,
+      borderRadius: 40,
+      filter: "blur(5px)",
+    },
   }
 }
 
@@ -196,6 +237,49 @@ export function useVelvetTransition<T extends Transition>(transition: T): T {
     if (disabled) return { duration: 0 } as T
     return scaleTransition(transition, timeScale)
   }, [transition, timeScale, disabled])
+}
+
+/**
+ * Context used by morphing overlays (Dialog, AlertDialog, droplet popups)
+ * to temporarily pause descendant `layout` / `layoutId` projections while
+ * the container itself is mid-morph, preventing nested child warp/drift.
+ */
+const VelvetLayoutLockContext = React.createContext<boolean>(false)
+
+export interface VelvetLayoutGuardProps {
+  /** When true, suppresses descendant `layout` / `layoutId` projections */
+  locked: boolean
+  children: React.ReactNode
+}
+
+/**
+ * Isolates descendant layout projections in a fresh non-inheriting LayoutGroup
+ * and propagates `locked` state so children wait until the parent morph settles.
+ */
+export function VelvetLayoutGuard({
+  locked,
+  children,
+}: VelvetLayoutGuardProps) {
+  const parentLocked = React.useContext(VelvetLayoutLockContext)
+  const groupId = React.useId()
+
+  return (
+    <LayoutGroup id={`velvet-guard-${groupId}`} inherit={false}>
+      <VelvetLayoutLockContext.Provider value={parentLocked || locked}>
+        {children}
+      </VelvetLayoutLockContext.Provider>
+    </LayoutGroup>
+  )
+}
+
+/**
+ * Returns true when `layout` / `layoutId` animations are safe to run
+ * (neither globally/locally disabled nor inside a currently morphing ancestor).
+ */
+export function useVelvetLayoutEnabled(localDisabled = false): boolean {
+  const { disabled: globalDisabled } = useVelvetMotion()
+  const ancestorLocked = React.useContext(VelvetLayoutLockContext)
+  return !localDisabled && !globalDisabled && !ancestorLocked
 }
 
 export interface LiquidInteractionOptions {
