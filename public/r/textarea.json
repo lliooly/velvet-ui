@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "textarea",
   "title": "Textarea",
-  "description": "Animated textarea with smooth focus feedback and subtle invalid shake.",
+  "description": "Animated textarea with subtle click pop and restrained invalid shake.",
   "dependencies": [
     "motion"
   ],

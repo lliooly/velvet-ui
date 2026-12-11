@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "progress",
   "title": "Progress",
-  "description": "Animated Base UI progress bar with gentle spring momentum and indeterminate glide.",
+  "description": "Animated Base UI progress bar with gentle spring width momentum and indeterminate glide.",
   "dependencies": [
     "@base-ui/react",
     "motion"

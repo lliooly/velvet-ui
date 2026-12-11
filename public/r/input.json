@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "input",
   "title": "Input",
-  "description": "Animated Base UI input with smooth focus feedback and subtle invalid shake.",
+  "description": "Animated Base UI input with subtle click pop and restrained invalid shake.",
   "dependencies": [
     "@base-ui/react",
     "motion"

@@ -4,7 +4,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Animated Base UI button with restrained tactile spring press physics.",
+      "description": "Animated Base UI button with Liquid Glass press-lift, magnetic drag, and pointer-following sheen.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
       "files": [{ "path": "button.tsx", "type": "registry:ui" }]
     },
@@ -12,7 +12,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Animated Base UI switch with layout spring thumb and subtle press stretch.",
+      "description": "Animated Base UI switch supporting click and bounded drag-to-toggle with volumetric thumb pop.",
       "dependencies": ["@base-ui/react", "motion"],
       "files": [{ "path": "switch.tsx", "type": "registry:ui" }]
     },
@@ -20,7 +20,7 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "Animated Base UI checkbox with SVG pathLength checkmark drawing and tap physics.",
+      "description": "Animated Base UI checkbox with left-to-right SVG pathLength drawing and indeterminate morphing.",
       "dependencies": ["@base-ui/react", "motion"],
       "files": [{ "path": "checkbox.tsx", "type": "registry:ui" }]
     },
@@ -28,7 +28,7 @@
       "name": "radio-group",
       "type": "registry:ui",
       "title": "Radio Group",
-      "description": "Animated Base UI radio group with spring-scaled selection dot.",
+      "description": "Animated Base UI radio group with Q-elastic selection dot and Liquid Glass RadioGroupCard.",
       "dependencies": ["@base-ui/react", "motion"],
       "files": [{ "path": "radio-group.tsx", "type": "registry:ui" }]
     },
@@ -36,7 +36,7 @@
       "name": "toggle",
       "type": "registry:ui",
       "title": "Toggle",
-      "description": "Animated Base UI toggle with tactile spring press.",
+      "description": "Animated Base UI toggle with Liquid Glass press-lift, magnetic drag, and pointer sheen.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
       "files": [{ "path": "toggle.tsx", "type": "registry:ui" }]
     },
@@ -44,7 +44,7 @@
       "name": "toggle-group",
       "type": "registry:ui",
       "title": "Toggle Group",
-      "description": "Animated Base UI toggle group with shared layoutId gliding pill for single selection.",
+      "description": "Animated Base UI toggle group with shared layoutId gliding pill and Liquid Glass press-lift.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
       "files": [{ "path": "toggle-group.tsx", "type": "registry:ui" }]
     },
@@ -52,7 +52,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Animated Base UI slider with responsive thumb scale and subtle track bloom.",
+      "description": "Animated Base UI slider with velocity-deformable liquid thumb and floating frosted value bubble.",
       "dependencies": ["@base-ui/react", "motion"],
       "files": [{ "path": "slider.tsx", "type": "registry:ui" }]
     },
@@ -60,7 +60,7 @@
       "name": "input",
       "type": "registry:ui",
       "title": "Input",
-      "description": "Animated Base UI input with smooth focus feedback and subtle invalid shake.",
+      "description": "Animated Base UI input with subtle click pop and restrained invalid shake.",
       "dependencies": ["@base-ui/react", "motion"],
       "files": [{ "path": "input.tsx", "type": "registry:ui" }]
     },
@@ -68,7 +68,7 @@
       "name": "textarea",
       "type": "registry:ui",
       "title": "Textarea",
-      "description": "Animated textarea with smooth focus feedback and subtle invalid shake.",
+      "description": "Animated textarea with subtle click pop and restrained invalid shake.",
       "dependencies": ["motion"],
       "files": [{ "path": "textarea.tsx", "type": "registry:ui" }]
     },
@@ -76,7 +76,7 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Animated Base UI badge with crisp micro-spring entrance and interactive tap.",
+      "description": "Layout-aware animated Base UI badge with Q-elastic insertion and neighbor nudging.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
       "files": [{ "path": "badge.tsx", "type": "registry:ui" }]
     },
@@ -84,7 +84,7 @@
       "name": "progress",
       "type": "registry:ui",
       "title": "Progress",
-      "description": "Animated Base UI progress bar with gentle spring momentum and indeterminate glide.",
+      "description": "Animated Base UI progress bar with gentle spring width momentum and indeterminate glide.",
       "dependencies": ["@base-ui/react", "motion"],
       "files": [{ "path": "progress.tsx", "type": "registry:ui" }]
     },
@@ -103,6 +103,105 @@
       "description": "Animated loading spinner with smooth spring entrance and continuous rotation.",
       "dependencies": ["lucide-react", "motion"],
       "files": [{ "path": "spinner.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "dialog",
+      "type": "registry:ui",
+      "title": "Dialog",
+      "description": "Frosted Liquid Glass modal dialog with gentle Q-elastic scale, blur entrance, and smooth exit.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "files": [{ "path": "dialog.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "alert-dialog",
+      "type": "registry:ui",
+      "title": "Alert Dialog",
+      "description": "Frosted Liquid Glass confirmation dialog with Q-elastic spring pop and backdrop blur.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "alert-dialog.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "sheet",
+      "type": "registry:ui",
+      "title": "Sheet",
+      "description": "Side-aware frosted glass slide-over panel with gentle Q-elastic spring entrance and exit.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "files": [{ "path": "sheet.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Swipe-to-dismiss Base UI drawer enhanced with frosted glass surface and Q-elastic settle.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "drawer.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Side-aware frosted glass popover with Q-elastic directional pop and blur fade-out.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "popover.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "tooltip",
+      "type": "registry:ui",
+      "title": "Tooltip",
+      "description": "Frosted pill tooltip with side-aware directional spring pop and smooth exit.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "tooltip.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "hover-card",
+      "type": "registry:ui",
+      "title": "Hover Card",
+      "description": "Frosted preview card with side-aware Q-elastic spring pop and blur exit.",
+      "dependencies": ["@base-ui/react", "motion"],
+      "files": [{ "path": "hover-card.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "dropdown-menu",
+      "type": "registry:ui",
+      "title": "Dropdown Menu",
+      "description": "Frosted glass dropdown menu with shared layoutId gliding hover highlight and Q-elastic pop.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "files": [{ "path": "dropdown-menu.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "Context Menu",
+      "description": "Right-click frosted glass menu with shared layoutId gliding hover highlight.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "files": [{ "path": "context-menu.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "select",
+      "type": "registry:ui",
+      "title": "Select",
+      "description": "Animated Base UI select with Liquid Glass trigger, rotating chevron, and gliding item highlight.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "files": [{ "path": "select.tsx", "type": "registry:ui" }]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Searchable Base UI combobox with frosted glass popup, gliding item highlight, and layout chips.",
+      "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "files": [
+        { "path": "combobox.tsx", "type": "registry:ui" },
+        { "path": "input-group.tsx", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "command",
+      "type": "registry:ui",
+      "title": "Command",
+      "description": "Frosted glass command palette with shared layoutId item highlight and animated CommandDialog.",
+      "dependencies": ["cmdk", "lucide-react", "motion"],
+      "files": [{ "path": "command.tsx", "type": "registry:ui" }]
     }
   ]
 }
