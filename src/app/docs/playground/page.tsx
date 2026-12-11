@@ -1,14 +1,19 @@
 import { MotionLab } from "@/components/playground/motion-lab"
 import { Phase1Demos } from "@/components/playground/phase1-demos"
 import { SpringShowcase } from "@/components/playground/spring-showcase"
+import { Badge } from "@/components/ui/badge"
 
 export default function PlaygroundPage() {
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 pb-16">
       <div className="flex flex-col gap-2">
-        <span className="font-mono text-xs text-muted-foreground">
+        <Badge
+          variant="outline"
+          disableMotion
+          className="h-5 px-2.5 font-mono text-[11px] text-muted-foreground"
+        >
           Interactive Sandbox
-        </span>
+        </Badge>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           All-in-One Motion Lab
         </h1>

@@ -2,12 +2,12 @@
 
 import * as React from "react"
 import { Code2Icon, EyeIcon } from "lucide-react"
-import { motion } from "motion/react"
 
-import { velvetSprings, type VelvetSpringName } from "@/lib/motion"
+import { type VelvetSpringName } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { CodeBlock } from "@/components/docs/code-block"
 import { MotionLab } from "@/components/playground/motion-lab"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 export interface ComponentPreviewProps {
   title: string
@@ -29,52 +29,32 @@ export function ComponentPreview({
   className,
 }: ComponentPreviewProps) {
   const [tab, setTab] = React.useState<"preview" | "code">("preview")
-  const tabId = React.useId()
 
   return (
     <div className={cn("flex flex-col gap-3", className)}>
-      {/* Preview / Code tab bar */}
+      {/* Preview / Code switcher using Velvet ToggleGroup */}
       <div className="flex items-center justify-between gap-2">
-        <div
-          role="tablist"
+        <ToggleGroup
+          value={[tab]}
+          onValueChange={(values) => {
+            if (values.length > 0) {
+              setTab(values[0] as "preview" | "code")
+            }
+          }}
+          variant="outline"
+          size="sm"
+          spacing={0}
           aria-label={`${title} view`}
-          className="inline-flex items-center rounded-lg border border-border bg-muted/40 p-0.5"
         >
-          {(
-            [
-              { id: "preview", label: "Preview", icon: EyeIcon },
-              { id: "code", label: "Code", icon: Code2Icon },
-            ] as const
-          ).map((item) => {
-            const active = tab === item.id
-            const Icon = item.icon
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setTab(item.id)}
-                className={cn(
-                  "relative inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
-                  active
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                {active ? (
-                  <motion.span
-                    layoutId={`preview-tab-${tabId}`}
-                    transition={velvetSprings.snappy}
-                    className="absolute inset-0 rounded-md bg-background shadow-2xs ring-1 ring-border/70"
-                  />
-                ) : null}
-                <Icon className="relative z-10 size-3.5" />
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            )
-          })}
-        </div>
+          <ToggleGroupItem value="preview" className="h-8 gap-1.5 px-3 text-xs">
+            <EyeIcon className="size-3.5" />
+            Preview
+          </ToggleGroupItem>
+          <ToggleGroupItem value="code" className="h-8 gap-1.5 px-3 text-xs">
+            <Code2Icon className="size-3.5" />
+            Code
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
       {/* Panel */}
@@ -86,7 +66,9 @@ export function ComponentPreview({
         <CodeBlock
           code={code}
           language="tsx"
-          filename={filename ?? `${title.toLowerCase().replace(/\s+/g, "-")}-demo.tsx`}
+          filename={
+            filename ?? `${title.toLowerCase().replace(/\s+/g, "-")}-demo.tsx`
+          }
           showLineNumbers
         />
       )}

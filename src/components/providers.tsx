@@ -4,6 +4,7 @@ import * as React from "react"
 import { ThemeProvider } from "next-themes"
 
 import { VelvetMotionProvider } from "@/lib/motion"
+import { TooltipProvider } from "@/components/ui/tooltip"
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -13,7 +14,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
-      <VelvetMotionProvider>{children}</VelvetMotionProvider>
+      <VelvetMotionProvider>
+        <TooltipProvider delay={180}>{children}</TooltipProvider>
+      </VelvetMotionProvider>
     </ThemeProvider>
   )
 }

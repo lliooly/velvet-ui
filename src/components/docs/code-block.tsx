@@ -1,9 +1,22 @@
 "use client"
 
 import * as React from "react"
-import { CheckIcon, ChevronDownIcon, CopyIcon, FileCode2Icon } from "lucide-react"
+import {
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  CopyIcon,
+  FileCode2Icon,
+} from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 export interface CodeBlockProps {
   code: string
@@ -45,7 +58,7 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "group/code relative overflow-hidden rounded-xl border border-border bg-muted/35",
+        "group/code relative overflow-hidden rounded-2xl border border-border/80 bg-muted/35",
         className
       )}
     >
@@ -57,39 +70,55 @@ export function CodeBlock({
             {filename ?? language}
           </span>
           {filename && language ? (
-            <span className="rounded bg-background/70 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            <Badge
+              variant="outline"
+              disableMotion
+              className="h-4 px-1.5 font-mono text-[10px] text-muted-foreground"
+            >
               {language}
-            </span>
+            </Badge>
           ) : null}
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="Copy code"
-          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-muted-foreground transition-colors hover:border-border hover:bg-background hover:text-foreground"
-        >
-          {copied ? (
-            <>
-              <CheckIcon className="size-3.5 text-emerald-500" />
-              <span className="text-[11px] font-medium text-foreground">
-                Copied
-              </span>
-            </>
-          ) : (
-            <>
-              <CopyIcon className="size-3.5" />
-              <span className="text-[11px]">Copy</span>
-            </>
-          )}
-        </button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={handleCopy}
+                aria-label="Copy code"
+                className="h-7 gap-1.5 text-muted-foreground hover:text-foreground"
+              >
+                {copied ? (
+                  <>
+                    <CheckIcon className="size-3.5 text-emerald-500" />
+                    <span className="text-[11px] font-medium text-foreground">
+                      Copied
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <CopyIcon className="size-3.5" />
+                    <span className="text-[11px]">Copy</span>
+                  </>
+                )}
+              </Button>
+            }
+          />
+          <TooltipContent side="top">
+            {copied ? "Copied to clipboard" : "Copy code"}
+          </TooltipContent>
+        </Tooltip>
       </div>
 
       {/* Code viewport */}
       <div
         className={cn(
           "relative overflow-x-auto",
-          isCollapsed ? "max-h-72 overflow-y-hidden" : "max-h-[34rem] overflow-y-auto"
+          isCollapsed
+            ? "max-h-72 overflow-y-hidden"
+            : "max-h-[34rem] overflow-y-auto"
         )}
       >
         <pre className="p-4 font-mono text-[12.5px] leading-relaxed text-foreground/90">
@@ -109,27 +138,30 @@ export function CodeBlock({
 
         {isCollapsed ? (
           <div className="pointer-events-none absolute inset-x-0 bottom-0 flex h-24 items-end justify-center bg-gradient-to-t from-background via-background/85 to-transparent pb-3">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="xs"
               onClick={() => setExpanded(true)}
-              className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-medium text-foreground shadow-xs transition-colors hover:bg-muted"
+              className="pointer-events-auto h-7 gap-1.5 px-3 text-xs shadow-xs"
             >
               <ChevronDownIcon className="size-3.5" />
               Expand code ({lines.length} lines)
-            </button>
+            </Button>
           </div>
         ) : null}
       </div>
 
       {collapsible && expanded && lines.length > 16 ? (
         <div className="flex justify-center border-t border-border/80 bg-muted/30 py-1.5">
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="xs"
             onClick={() => setExpanded(false)}
-            className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            className="gap-1 text-muted-foreground hover:text-foreground"
           >
+            <ChevronUpIcon className="size-3.5" />
             Collapse code
-          </button>
+          </Button>
         </div>
       ) : null}
     </div>

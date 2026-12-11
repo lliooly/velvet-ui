@@ -3,6 +3,7 @@ import { ArrowRightIcon } from "lucide-react"
 
 import { CliCommand } from "@/components/docs/cli-command"
 import { CodeBlock } from "@/components/docs/code-block"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
 const COMPONENTS_JSON_SNIPPET = `{
@@ -30,9 +31,13 @@ export default function InstallationPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 pb-16">
       {/* Header */}
       <div className="flex flex-col gap-2">
-        <span className="font-mono text-xs text-muted-foreground">
+        <Badge
+          variant="outline"
+          disableMotion
+          className="h-5 px-2.5 font-mono text-[11px] text-muted-foreground"
+        >
           Getting Started
-        </span>
+        </Badge>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           Installation
         </h1>

@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
@@ -18,7 +19,9 @@ import {
 import { ComponentPreview } from "@/components/docs/component-preview"
 import { InstallationTabs } from "@/components/docs/installation-tabs"
 import { PropsTable } from "@/components/docs/props-table"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 
 export function generateStaticParams() {
   return COMPONENT_SLUGS.map((slug) => ({ slug }))
@@ -38,7 +41,37 @@ export async function generateMetadata({
   }
 }
 
-export default async function ComponentDocPage({
+function ComponentDocSkeleton() {
+  return (
+    <div className="mx-auto flex w-full max-w-5xl items-start gap-10 pb-16">
+      <div className="min-w-0 flex-1 space-y-10">
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-4 w-44 rounded-full" />
+          <div className="flex flex-col gap-2.5">
+            <Skeleton className="h-9 w-56 rounded-2xl" />
+            <Skeleton className="h-4 w-full max-w-xl rounded-full" />
+          </div>
+          <div className="flex gap-2 pt-1">
+            <Skeleton className="h-6 w-28 rounded-full" />
+            <Skeleton className="h-6 w-32 rounded-full" />
+          </div>
+        </div>
+        <Skeleton className="h-72 w-full rounded-3xl" />
+        <Skeleton className="h-40 w-full rounded-3xl" />
+      </div>
+      <aside className="hidden w-44 shrink-0 xl:block">
+        <div className="flex flex-col gap-2">
+          <Skeleton className="h-4 w-24 rounded-full" />
+          <Skeleton className="h-3.5 w-20 rounded-full" />
+          <Skeleton className="h-3.5 w-24 rounded-full" />
+          <Skeleton className="h-3.5 w-16 rounded-full" />
+        </div>
+      </aside>
+    </div>
+  )
+}
+
+async function ComponentDocContent({
   params,
 }: {
   params: Promise<{ slug: string }>
@@ -120,27 +153,39 @@ export default async function ComponentDocPage({
             </p>
           </div>
 
-          {/* Metadata Badges */}
+          {/* Metadata Badges using Velvet Badge */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <span className="rounded-full border border-border bg-muted/50 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+            <Badge
+              variant="secondary"
+              disableMotion
+              className="h-6 px-2.5 font-mono text-[11px]"
+            >
               spring: {doc.spring}
-            </span>
+            </Badge>
             {doc.dependencies.map((dep) => (
-              <span
+              <Badge
                 key={dep}
-                className="rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground"
+                variant="outline"
+                disableMotion
+                className="h-6 px-2.5 font-mono text-[11px] text-muted-foreground"
               >
                 {dep}
-              </span>
+              </Badge>
             ))}
             <a
               href={`/r/${doc.slug}.json`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="inline-flex"
             >
-              registry.json
-              <ExternalLinkIcon className="size-2.5" />
+              <Badge
+                variant="outline"
+                disableMotion
+                className="h-6 gap-1 px-2.5 font-mono text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                registry.json
+                <ExternalLinkIcon className="size-2.5" />
+              </Badge>
             </a>
           </div>
         </header>
@@ -229,30 +274,28 @@ export default async function ComponentDocPage({
           <PropsTable propsList={doc.props} />
         </section>
 
-        {/* Prev / Next Footer */}
+        {/* Prev / Next Footer using Velvet Button */}
         <nav
           aria-label="Component pagination"
           className="flex items-center justify-between gap-4 border-t border-border pt-6"
         >
           {prevDoc ? (
-            <Link
-              href={`/docs/components/${prevDoc.slug}`}
-              className="group flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/50"
-            >
-              <ChevronLeftIcon className="size-4 text-muted-foreground transition-transform group-hover:-translate-x-0.5" />
-              <span>{prevDoc.title}</span>
+            <Link href={`/docs/components/${prevDoc.slug}`}>
+              <Button variant="outline">
+                <ChevronLeftIcon data-icon="inline-start" />
+                {prevDoc.title}
+              </Button>
             </Link>
           ) : (
             <div />
           )}
 
           {nextDoc ? (
-            <Link
-              href={`/docs/components/${nextDoc.slug}`}
-              className="group flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/50"
-            >
-              <span>{nextDoc.title}</span>
-              <ChevronRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+            <Link href={`/docs/components/${nextDoc.slug}`}>
+              <Button variant="outline">
+                {nextDoc.title}
+                <ChevronRightIcon data-icon="inline-end" />
+              </Button>
             </Link>
           ) : (
             <div />
@@ -281,5 +324,17 @@ export default async function ComponentDocPage({
         </div>
       </aside>
     </div>
+  )
+}
+
+export default function ComponentDocPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}) {
+  return (
+    <Suspense fallback={<ComponentDocSkeleton />}>
+      <ComponentDocContent params={params} />
+    </Suspense>
   )
 }

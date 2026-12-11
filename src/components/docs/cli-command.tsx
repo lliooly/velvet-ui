@@ -2,10 +2,15 @@
 
 import * as React from "react"
 import { CheckIcon, CopyIcon, TerminalIcon } from "lucide-react"
-import { motion } from "motion/react"
 
-import { velvetSprings } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 type PackageManager = "pnpm" | "npm" | "yarn" | "bun"
 
@@ -53,7 +58,6 @@ export function CliCommand({
 }: CliCommandProps) {
   const [pm, setPm] = React.useState<PackageManager>("pnpm")
   const [copied, setCopied] = React.useState(false)
-  const tabId = React.useId()
 
   const map = React.useMemo(
     () => buildCommands(mode, target, commands),
@@ -74,61 +78,68 @@ export function CliCommand({
   return (
     <div
       className={cn(
-        "overflow-hidden rounded-xl border border-border bg-muted/35",
+        "overflow-hidden rounded-2xl border border-border/80 bg-muted/35",
         className
       )}
     >
       {/* PM tabs header */}
-      <div className="flex items-center justify-between border-b border-border/80 bg-muted/50 px-3 py-1.5">
-        <div className="flex items-center gap-1">
-          <TerminalIcon className="mr-1.5 size-3.5 text-muted-foreground" />
-          {PACKAGE_MANAGERS.map((item) => {
-            const active = pm === item
-            return (
-              <button
+      <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-muted/50 px-3 py-2">
+        <div className="flex items-center gap-2">
+          <TerminalIcon className="size-3.5 text-muted-foreground" />
+          <ToggleGroup
+            value={[pm]}
+            onValueChange={(values) => {
+              if (values.length > 0) {
+                setPm(values[0] as PackageManager)
+              }
+            }}
+            variant="outline"
+            size="sm"
+            spacing={0}
+            aria-label="Package manager"
+          >
+            {PACKAGE_MANAGERS.map((item) => (
+              <ToggleGroupItem
                 key={item}
-                type="button"
-                onClick={() => setPm(item)}
-                className={cn(
-                  "relative rounded-md px-2 py-1 font-mono text-[11px] font-medium transition-colors",
-                  active
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
+                value={item}
+                className="h-6 min-w-10 px-2 font-mono text-[11px]"
               >
-                {active ? (
-                  <motion.span
-                    layoutId={`pm-tab-${tabId}`}
-                    transition={velvetSprings.snappy}
-                    className="absolute inset-0 rounded-md bg-background shadow-2xs ring-1 ring-border/70"
-                  />
-                ) : null}
-                <span className="relative z-10">{item}</span>
-              </button>
-            )
-          })}
+                {item}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
         </div>
 
-        <button
-          type="button"
-          onClick={handleCopy}
-          aria-label="Copy command"
-          className="inline-flex h-7 items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-muted-foreground transition-colors hover:border-border hover:bg-background hover:text-foreground"
-        >
-          {copied ? (
-            <>
-              <CheckIcon className="size-3.5 text-emerald-500" />
-              <span className="text-[11px] font-medium text-foreground">
-                Copied
-              </span>
-            </>
-          ) : (
-            <>
-              <CopyIcon className="size-3.5" />
-              <span className="text-[11px]">Copy</span>
-            </>
-          )}
-        </button>
+        <Tooltip>
+          <TooltipTrigger
+            render={
+              <Button
+                variant="ghost"
+                size="xs"
+                onClick={handleCopy}
+                aria-label="Copy command"
+                className="h-7 gap-1.5 text-muted-foreground hover:text-foreground"
+              >
+                {copied ? (
+                  <>
+                    <CheckIcon className="size-3.5 text-emerald-500" />
+                    <span className="text-[11px] font-medium text-foreground">
+                      Copied
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <CopyIcon className="size-3.5" />
+                    <span className="text-[11px]">Copy</span>
+                  </>
+                )}
+              </Button>
+            }
+          />
+          <TooltipContent side="top">
+            {copied ? "Copied to clipboard" : "Copy command"}
+          </TooltipContent>
+        </Tooltip>
       </div>
 
       {/* Command line */}

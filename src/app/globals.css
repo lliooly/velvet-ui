@@ -126,5 +126,113 @@
   }
   html {
     @apply font-sans;
+    scrollbar-gutter: stable;
   }
+}
+
+/* Progressive / Gradient Blur Top Bar
+ * Multi-layer stepped backdrop-filter with generously overlapping linear masks
+ * so blur radius ramps smoothly from 0px at the bottom edge to 20px at the top
+ * without any hard seam or banding.
+ */
+.velvet-progressive-blur {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 5.75rem;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.velvet-progressive-blur-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.velvet-progressive-blur-layer[data-layer="1"] {
+  -webkit-backdrop-filter: blur(0.75px);
+  backdrop-filter: blur(0.75px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 72%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+}
+
+.velvet-progressive-blur-layer[data-layer="2"] {
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 58%,
+    transparent 88%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 88%);
+}
+
+.velvet-progressive-blur-layer[data-layer="3"] {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 44%,
+    transparent 76%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 44%, transparent 76%);
+}
+
+.velvet-progressive-blur-layer[data-layer="4"] {
+  -webkit-backdrop-filter: blur(6px) saturate(1.08);
+  backdrop-filter: blur(6px) saturate(1.08);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 30%,
+    transparent 62%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 62%);
+}
+
+.velvet-progressive-blur-layer[data-layer="5"] {
+  -webkit-backdrop-filter: blur(12px) saturate(1.1);
+  backdrop-filter: blur(12px) saturate(1.1);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 16%,
+    transparent 48%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 16%, transparent 48%);
+}
+
+.velvet-progressive-blur-layer[data-layer="6"] {
+  -webkit-backdrop-filter: blur(20px) saturate(1.12);
+  backdrop-filter: blur(20px) saturate(1.12);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    #000 4%,
+    transparent 32%
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, #000 4%, transparent 32%);
+}
+
+.velvet-progressive-blur-tint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in oklch, var(--background) 88%, transparent) 0%,
+    color-mix(in oklch, var(--background) 70%, transparent) 34%,
+    color-mix(in oklch, var(--background) 32%, transparent) 66%,
+    color-mix(in oklch, var(--background) 8%, transparent) 86%,
+    transparent 100%
+  );
 }

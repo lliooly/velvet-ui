@@ -3,6 +3,7 @@ import { InstallationTabs } from "@/components/docs/installation-tabs"
 import { PropsTable } from "@/components/docs/props-table"
 import { MotionLab } from "@/components/playground/motion-lab"
 import { SpringShowcase } from "@/components/playground/spring-showcase"
+import { Badge } from "@/components/ui/badge"
 import { velvetSprings } from "@/lib/motion"
 
 const MOTION_EXPORTS = [
@@ -50,9 +51,13 @@ export default function MotionCorePage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-10 pb-16">
       {/* Header */}
       <div className="flex flex-col gap-2">
-        <span className="font-mono text-xs text-muted-foreground">
+        <Badge
+          variant="outline"
+          disableMotion
+          className="h-5 px-2.5 font-mono text-[11px] text-muted-foreground"
+        >
           Getting Started
-        </span>
+        </Badge>
         <h1 className="text-3xl font-semibold tracking-tight text-foreground">
           Motion Core
         </h1>

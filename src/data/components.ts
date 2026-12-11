@@ -1,4 +1,5 @@
 import type { ComponentSlug } from "@/data/docs-nav"
+import { PHASE2_COMPONENT_DOCS } from "@/data/components-phase2"
 import type { PropDoc } from "@/components/docs/props-table"
 import type { VelvetSpringName } from "@/lib/motion"
 
@@ -1299,6 +1300,7 @@ export function ToggleGroupDemo() {
       },
     ],
   },
+  ...PHASE2_COMPONENT_DOCS,
 }
 
 export function getComponentDoc(slug: string): ComponentDoc | undefined {

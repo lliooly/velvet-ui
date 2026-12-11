@@ -1,8 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { RotateCcwIcon, SparklesIcon, SquareIcon } from "lucide-react"
-import { motion } from "motion/react"
+import { RotateCcwIcon, SparklesIcon } from "lucide-react"
 
 import {
   VelvetMotionProvider,
@@ -10,12 +9,20 @@ import {
   type VelvetSpringName,
 } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Switch } from "@/components/ui/switch"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 
 const SPEED_OPTIONS = [
-  { label: "1×", value: 1 },
-  { label: "0.5×", value: 0.5 },
-  { label: "0.25×", value: 0.25 },
+  { label: "1×", value: "1" },
+  { label: "0.5×", value: "0.5" },
+  { label: "0.25×", value: "0.25" },
 ] as const
 
 export interface MotionLabProps {
@@ -33,105 +40,109 @@ export function MotionLab({
   children,
   className,
 }: MotionLabProps) {
-  const [timeScale, setTimeScale] = React.useState<number>(1)
+  const [timeScale, setTimeScale] = React.useState<string>("1")
   const [motionEnabled, setMotionEnabled] = React.useState(true)
   const [replayKey, setReplayKey] = React.useState(0)
-  const speedGroupId = React.useId()
 
   const springConfig = velvetSprings[spring]
+  const numericTimeScale = Number(timeScale) || 1
 
   return (
     <section
       className={cn(
-        "flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs",
+        "flex flex-col overflow-hidden rounded-3xl border border-border/80 bg-card/90 shadow-xs",
         className
       )}
     >
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/30 px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-muted/30 px-4 py-3">
         <div className="flex flex-col gap-0.5">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-sm font-semibold tracking-tight text-foreground">
               {title}
             </h3>
-            <span className="rounded-md border border-border bg-background px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-              {spring} · k={springConfig.stiffness} d={springConfig.damping}
-            </span>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Badge
+                    variant="outline"
+                    disableMotion
+                    className="cursor-default font-mono text-[10.5px] text-muted-foreground"
+                  >
+                    {spring} · k={springConfig.stiffness} d={springConfig.damping}
+                  </Badge>
+                }
+              />
+              <TooltipContent side="top">
+                Spring preset: stiffness {springConfig.stiffness}, damping{" "}
+                {springConfig.damping}, mass {springConfig.mass}
+              </TooltipContent>
+            </Tooltip>
           </div>
           {description ? (
             <p className="text-xs text-muted-foreground">{description}</p>
           ) : null}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Speed Selector */}
-          <div
-            role="group"
-            aria-label="Animation playback speed"
-            className="inline-flex items-center rounded-lg border border-border bg-background p-0.5"
-          >
-            {SPEED_OPTIONS.map((option) => {
-              const active = timeScale === option.value
-              return (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => setTimeScale(option.value)}
-                  className={cn(
-                    "relative rounded-md px-2 py-1 font-mono text-xs transition-colors",
-                    active
-                      ? "text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
-                  )}
-                >
-                  {active ? (
-                    <motion.span
-                      layoutId={`speed-pill-${speedGroupId}`}
-                      transition={velvetSprings.snappy}
-                      className="absolute inset-0 rounded-md bg-muted"
-                    />
-                  ) : null}
-                  <span className="relative z-10">{option.label}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          {/* A/B Motion Toggle */}
-          <Button
-            variant={motionEnabled ? "secondary" : "outline"}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Speed Selector using Velvet ToggleGroup */}
+          <ToggleGroup
+            value={[timeScale]}
+            onValueChange={(values) => {
+              if (values.length > 0) setTimeScale(values[0])
+            }}
+            variant="outline"
             size="sm"
-            onClick={() => setMotionEnabled((prev) => !prev)}
-            className="gap-1.5 text-xs"
+            spacing={0}
+            aria-label="Animation playback speed"
           >
-            {motionEnabled ? (
-              <>
-                <SparklesIcon data-icon="inline-start" />
-                Velvet On
-              </>
-            ) : (
-              <>
-                <SquareIcon data-icon="inline-start" />
-                Static
-              </>
-            )}
-          </Button>
+            {SPEED_OPTIONS.map((option) => (
+              <ToggleGroupItem
+                key={option.value}
+                value={option.value}
+                className="h-7 min-w-10 px-2.5 font-mono text-xs"
+              >
+                {option.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
 
-          {/* Replay */}
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Replay entrance animation"
-            onClick={() => setReplayKey((k) => k + 1)}
-          >
-            <RotateCcwIcon />
-          </Button>
+          {/* A/B Motion Switch using Velvet Switch */}
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border/80 bg-background/70 px-2.5 py-1 text-xs font-medium text-foreground backdrop-blur-md">
+            <SparklesIcon className="size-3 text-muted-foreground" />
+            <span className="select-none">
+              {motionEnabled ? "Velvet" : "Static"}
+            </span>
+            <Switch
+              size="sm"
+              checked={motionEnabled}
+              onCheckedChange={setMotionEnabled}
+              aria-label="Toggle Velvet motion"
+            />
+          </label>
+
+          {/* Replay Button with Velvet Tooltip */}
+          <Tooltip>
+            <TooltipTrigger
+              render={
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Replay entrance animation"
+                  onClick={() => setReplayKey((k) => k + 1)}
+                >
+                  <RotateCcwIcon />
+                </Button>
+              }
+            />
+            <TooltipContent side="top">Replay entrance animation</TooltipContent>
+          </Tooltip>
         </div>
       </div>
 
       {/* Stage */}
       <VelvetMotionProvider
-        timeScale={timeScale}
+        timeScale={numericTimeScale}
         disabled={!motionEnabled}
         reducedMotion="never"
       >

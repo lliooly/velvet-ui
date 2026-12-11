@@ -19,6 +19,10 @@ import {
 import { AnimatePresence } from "motion/react"
 
 import type { ComponentSlug } from "@/data/docs-nav"
+import {
+  ComponentExampleDemoPhase2,
+  ComponentPrimaryDemoPhase2,
+} from "@/components/docs/component-demos-phase2"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -660,6 +664,8 @@ export function ComponentPrimaryDemo({ slug }: { slug: ComponentSlug }) {
       return <TogglePrimaryDemo />
     case "toggle-group":
       return <ToggleGroupPrimaryDemo />
+    default:
+      return <ComponentPrimaryDemoPhase2 slug={slug} />
   }
 }
 
@@ -682,6 +688,6 @@ export function ComponentExampleDemo({ exampleId }: { exampleId: string }) {
     case "spinner-button":
       return <SpinnerInlineDemo />
     default:
-      return null
+      return <ComponentExampleDemoPhase2 exampleId={exampleId} />
   }
 }

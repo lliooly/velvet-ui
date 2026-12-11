@@ -2,12 +2,11 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { motion } from "motion/react"
+import { Code2Icon, TerminalIcon } from "lucide-react"
 
-import { velvetSprings } from "@/lib/motion"
-import { cn } from "@/lib/utils"
 import { CliCommand } from "@/components/docs/cli-command"
 import { CodeBlock } from "@/components/docs/code-block"
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 
 export interface InstallationTabsProps {
   slug: string
@@ -27,42 +26,32 @@ export function InstallationTabs({
   requiresMotionCore = true,
 }: InstallationTabsProps) {
   const [tab, setTab] = React.useState<"cli" | "manual">("cli")
-  const tabId = React.useId()
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Tabs */}
-      <div className="flex items-center gap-1 border-b border-border">
-        {(
-          [
-            { id: "cli", label: "CLI" },
-            { id: "manual", label: "Manual" },
-          ] as const
-        ).map((item) => {
-          const active = tab === item.id
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id)}
-              className={cn(
-                "relative px-3.5 py-2 text-sm font-medium transition-colors",
-                active
-                  ? "text-foreground"
-                  : "text-muted-foreground hover:text-foreground"
-              )}
-            >
-              {item.label}
-              {active ? (
-                <motion.span
-                  layoutId={`install-tab-${tabId}`}
-                  transition={velvetSprings.snappy}
-                  className="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-foreground"
-                />
-              ) : null}
-            </button>
-          )
-        })}
+      {/* CLI / Manual Switcher using Velvet ToggleGroup */}
+      <div>
+        <ToggleGroup
+          value={[tab]}
+          onValueChange={(values) => {
+            if (values.length > 0) {
+              setTab(values[0] as "cli" | "manual")
+            }
+          }}
+          variant="outline"
+          size="sm"
+          spacing={0}
+          aria-label="Installation method"
+        >
+          <ToggleGroupItem value="cli" className="h-8 gap-1.5 px-3 text-xs">
+            <TerminalIcon className="size-3.5" />
+            CLI
+          </ToggleGroupItem>
+          <ToggleGroupItem value="manual" className="h-8 gap-1.5 px-3 text-xs">
+            <Code2Icon className="size-3.5" />
+            Manual
+          </ToggleGroupItem>
+        </ToggleGroup>
       </div>
 
       {tab === "cli" ? (
