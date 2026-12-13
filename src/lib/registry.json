@@ -12,6 +12,49 @@
           "type": "registry:lib"
         }
       ]
+    },
+    {
+      "name": "theme-transition",
+      "type": "registry:lib",
+      "title": "Radial Theme Transition",
+      "description": "View Transitions API circular reveal utility expanding outward from the clicked button or menu item with reduced-motion fallback.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "theme-transition.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "color-mode",
+      "type": "registry:lib",
+      "title": "Color Mode Engine",
+      "description": "Decoupled OKLCH element accent presets, static CSS variable generator, anti-FOUC init script, and ColorModeProvider with radial switching.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "color-mode.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "theme-transition.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "i18n",
+      "type": "registry:lib",
+      "title": "Velvet Localization",
+      "description": "Zero-dependency String Catalog i18n framework with compile-time key safety, native Intl plurals, rich component slots, FormatStyle helpers, lazy loaders, and automatic RTL.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "i18n.tsx",
+          "type": "registry:lib"
+        }
+      ]
     }
   ]
 }

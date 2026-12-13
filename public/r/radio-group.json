@@ -2,7 +2,7 @@
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "radio-group",
   "title": "Radio Group",
-  "description": "Animated Base UI radio group with Q-elastic selection dot and Liquid Glass RadioGroupCard.",
+  "description": "Animated Base UI radio group with smooth spring selection dot and tactile RadioGroupCard.",
   "dependencies": [
     "@base-ui/react",
     "motion"

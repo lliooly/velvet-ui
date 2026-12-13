@@ -1,0 +1,11 @@
+{
+  "items": [
+    {
+      "name": "use-mobile",
+      "type": "registry:hook",
+      "title": "useIsMobile",
+      "description": "Responsive viewport media-query hook used by Sidebar.",
+      "files": [{ "path": "use-mobile.ts", "type": "registry:hook" }]
+    }
+  ]
+}

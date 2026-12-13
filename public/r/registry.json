@@ -19,9 +19,64 @@
       "type": "registry:lib"
     },
     {
+      "name": "theme-transition",
+      "title": "Radial Theme Transition",
+      "description": "View Transitions API circular reveal utility expanding outward from the clicked button or menu item with reduced-motion fallback.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/lib/theme-transition.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "type": "registry:lib"
+    },
+    {
+      "name": "color-mode",
+      "title": "Color Mode Engine",
+      "description": "Decoupled OKLCH element accent presets, static CSS variable generator, anti-FOUC init script, and ColorModeProvider with radial switching.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/lib/color-mode.tsx",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/theme-transition.ts",
+          "type": "registry:lib"
+        }
+      ],
+      "type": "registry:lib"
+    },
+    {
+      "name": "i18n",
+      "title": "Velvet Localization",
+      "description": "Zero-dependency String Catalog i18n framework with compile-time key safety, native Intl plurals, rich component slots, FormatStyle helpers, lazy loaders, and automatic RTL.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/lib/i18n.tsx",
+          "type": "registry:lib"
+        }
+      ],
+      "type": "registry:lib"
+    },
+    {
+      "name": "use-mobile",
+      "title": "useIsMobile",
+      "description": "Responsive viewport media-query hook used by Sidebar.",
+      "files": [
+        {
+          "path": "src/hooks/use-mobile.ts",
+          "type": "registry:hook"
+        }
+      ],
+      "type": "registry:hook"
+    },
+    {
       "name": "button",
       "title": "Button",
-      "description": "Animated Base UI button with Liquid Glass press-lift, magnetic drag, and pointer-following sheen.",
+      "description": "Animated Base UI button with subtle tactile press lift, bounded drag, and pointer-following sheen.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -70,7 +125,7 @@
     {
       "name": "radio-group",
       "title": "Radio Group",
-      "description": "Animated Base UI radio group with Q-elastic selection dot and Liquid Glass RadioGroupCard.",
+      "description": "Animated Base UI radio group with smooth spring selection dot and tactile RadioGroupCard.",
       "dependencies": [
         "@base-ui/react",
         "motion"
@@ -86,7 +141,7 @@
     {
       "name": "toggle",
       "title": "Toggle",
-      "description": "Animated Base UI toggle with Liquid Glass press-lift, magnetic drag, and pointer sheen.",
+      "description": "Animated Base UI toggle with subtle tactile press lift, bounded drag, and pointer sheen.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -103,7 +158,7 @@
     {
       "name": "toggle-group",
       "title": "Toggle Group",
-      "description": "Animated Base UI toggle group with shared layoutId gliding pill and Liquid Glass press-lift.",
+      "description": "Animated Base UI toggle group with shared layoutId gliding pill and tactile press lift.",
       "dependencies": [
         "@base-ui/react",
         "class-variance-authority",
@@ -231,7 +286,7 @@
     {
       "name": "dialog",
       "title": "Dialog",
-      "description": "Frosted Liquid Glass modal dialog with gentle Q-elastic scale, blur entrance, and smooth exit.",
+      "description": "Frosted glass modal dialog with Button-to-Card shared layoutId morph and VelvetLayoutGuard.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react",
@@ -248,7 +303,7 @@
     {
       "name": "alert-dialog",
       "title": "Alert Dialog",
-      "description": "Frosted Liquid Glass confirmation dialog with Q-elastic spring pop and backdrop blur.",
+      "description": "Frosted glass confirmation dialog with Button-to-Card shared layoutId morph.",
       "dependencies": [
         "@base-ui/react",
         "motion"
@@ -264,7 +319,7 @@
     {
       "name": "sheet",
       "title": "Sheet",
-      "description": "Side-aware frosted glass slide-over panel with gentle Q-elastic spring entrance and exit.",
+      "description": "Floating four-side rounded frosted glass slide-over card with gentle Q-elastic spring.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react",
@@ -297,7 +352,7 @@
     {
       "name": "popover",
       "title": "Popover",
-      "description": "Side-aware frosted glass popover with Q-elastic directional pop and blur fade-out.",
+      "description": "Side-aware frosted glass popover with anisotropic liquid droplet morph.",
       "dependencies": [
         "@base-ui/react",
         "motion"
@@ -329,7 +384,7 @@
     {
       "name": "hover-card",
       "title": "Hover Card",
-      "description": "Frosted preview card with side-aware Q-elastic spring pop and blur exit.",
+      "description": "Responsive frosted preview card with subtle pointer magnetism and sheen.",
       "dependencies": [
         "@base-ui/react",
         "motion"
@@ -345,7 +400,7 @@
     {
       "name": "dropdown-menu",
       "title": "Dropdown Menu",
-      "description": "Frosted glass dropdown menu with shared layoutId gliding hover highlight and Q-elastic pop.",
+      "description": "Frosted glass dropdown menu with liquid droplet morph and shared layoutId gliding highlight.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react",
@@ -379,7 +434,7 @@
     {
       "name": "select",
       "title": "Select",
-      "description": "Animated Base UI select with Liquid Glass trigger, rotating chevron, and gliding item highlight.",
+      "description": "Animated Base UI select with frosted trigger, rotating chevron, fluid expansion, and gliding highlight.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react",
@@ -396,7 +451,7 @@
     {
       "name": "combobox",
       "title": "Combobox",
-      "description": "Searchable Base UI combobox with frosted glass popup, gliding item highlight, and layout chips.",
+      "description": "Searchable Base UI combobox with detached frosted trigger, fluid popup, and layout chips.",
       "dependencies": [
         "@base-ui/react",
         "lucide-react",
@@ -417,7 +472,7 @@
     {
       "name": "command",
       "title": "Command",
-      "description": "Frosted glass command palette with shared layoutId item highlight and animated CommandDialog.",
+      "description": "Frosted glass command palette with unified layoutId item highlight and morphing CommandDialog.",
       "dependencies": [
         "cmdk",
         "lucide-react",
@@ -426,6 +481,557 @@
       "files": [
         {
           "path": "src/components/ui/command.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "tabs",
+      "title": "Tabs",
+      "description": "Base UI tabs with shared layoutId gliding frosted pill or underline indicator and directional panel entrance.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/tabs.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "accordion",
+      "title": "Accordion",
+      "description": "Frosted glass Base UI accordion with spring auto-height expansion and rotating chevron.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/accordion.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "collapsible",
+      "title": "Collapsible",
+      "description": "Base UI collapsible panel with gentle spring auto-height expansion.",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "navigation-menu",
+      "title": "Navigation Menu",
+      "description": "Frosted navigation menu with gliding hover pill triggers and silky viewport morphing.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/navigation-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "menubar",
+      "title": "Menubar",
+      "description": "Frosted desktop menubar with gliding trigger highlight and droplet-morphing menus.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/menubar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "sidebar",
+      "title": "Sidebar",
+      "description": "Collapsible sidebar with Velvet width transitions, frosted floating variant, and gliding active nav pill.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/sidebar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "breadcrumb",
+      "title": "Breadcrumb",
+      "description": "Hierarchical path navigation with spring-tactile pill links and page entrance.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/breadcrumb.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "pagination",
+      "title": "Pagination",
+      "description": "Page controls with tactile Velvet buttons and a shared layoutId gliding active page pill.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/pagination.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "card",
+      "title": "Card",
+      "description": "Frosted glass card container with optional interactive press lift and pointer sheen.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/card.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "carousel",
+      "title": "Carousel",
+      "description": "Embla carousel paired with tactile frosted arrows, pointer sheen, and morphing pill dots.",
+      "dependencies": [
+        "embla-carousel-react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/carousel.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "resizable",
+      "title": "Resizable",
+      "description": "Split-pane layout with a spring-expanding tactile drag handle.",
+      "dependencies": [
+        "react-resizable-panels",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/resizable.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "scroll-area",
+      "title": "Scroll Area",
+      "description": "Base UI custom scroll area with soft-fading frosted pill scrollbars.",
+      "dependencies": [
+        "@base-ui/react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/scroll-area.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "separator",
+      "title": "Separator",
+      "description": "Base UI hairline divider with optional center-outward spring draw animation.",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/separator.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "aspect-ratio",
+      "title": "Aspect Ratio",
+      "description": "Ratio-locked responsive media frame with optional spring mount settle.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/aspect-ratio.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "toast",
+      "title": "Toast",
+      "description": "Native Base UI stacking toasts with frosted glass cards, Q-elastic rise, swipe dismiss, and spring icons.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/toast.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "alert",
+      "title": "Alert",
+      "description": "Frosted inline alert with gentle spring mount and AnimatePresence exit support.",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/alert.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "avatar",
+      "title": "Avatar",
+      "description": "Base UI avatar with gentle hover lift, spring-pop badge, and AvatarGroup.",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/avatar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "calendar",
+      "title": "Calendar",
+      "description": "Frosted react-day-picker calendar with gliding candidate hover and spring date selection.",
+      "dependencies": [
+        "react-day-picker",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/calendar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "input-otp",
+      "title": "Input OTP",
+      "description": "Frosted one-time passcode slots with spring-lifted active slot and elastic character entry.",
+      "dependencies": [
+        "input-otp",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/input-otp.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "table",
+      "title": "Table",
+      "description": "Frosted rounded data table with semantic dividers and optional spring-animated dynamic rows.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/table.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "chart",
+      "title": "Chart",
+      "description": "Recharts wrapper with semantic color tokens and frosted spring-animated ChartTooltipContent.",
+      "dependencies": [
+        "recharts",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/chart.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "field",
+      "title": "Field",
+      "description": "Accessible form field layout primitives with spring-expanding FieldError messages.",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/field.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "input-group",
+      "title": "Input Group",
+      "description": "Unified frosted glass input shell combining addons, buttons, and click pop.",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/input-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "empty",
+      "title": "Empty",
+      "description": "Frosted empty-state surface with gentle spring entrance and floating icon well.",
+      "dependencies": [
+        "class-variance-authority",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/empty.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "item",
+      "title": "Item",
+      "description": "Composable list item primitive with optional interactive press lift and pointer sheen.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/item.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "kbd",
+      "title": "Kbd",
+      "description": "Frosted tactile keycap with physical micro-spring press animation.",
+      "dependencies": [
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/kbd.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "label",
+      "title": "Label",
+      "description": "Accessible form label paired cleanly with Base UI controls.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/label.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "button-group",
+      "title": "Button Group",
+      "description": "Unified pill-connected toolbar combining tactile Velvet buttons and frosted text segments.",
+      "dependencies": [
+        "@base-ui/react",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/button-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "native-select",
+      "title": "Native Select",
+      "description": "Frosted native select with elastic click pop and restrained invalid horizontal shake.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/native-select.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "progressive-blur",
+      "title": "Progressive Blur",
+      "description": "Self-contained multi-layer stepped backdrop-filter blur fading smoothly from any edge.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/progressive-blur.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "navbar",
+      "title": "Navbar",
+      "description": "Sticky navigation bar backed by multi-layer ProgressiveBlur and gliding navigation links.",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/navbar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/progressive-blur.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "dark-mode",
+      "title": "Dark Mode",
+      "description": "Zero-flicker Light, Dark, and System appearance provider, ModeToggle, and ModeSwitcher with radial View Transitions.",
+      "dependencies": [
+        "next-themes",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dark-mode.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "color-mode-picker",
+      "title": "Color Mode Picker",
+      "description": "Dropdown color accent picker and inline swatch strip with radial View Transition feedback.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/color-mode-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "locale-switcher",
+      "title": "Locale Switcher",
+      "description": "Frosted dropdown language switcher rendering native endonyms and reference subtitles.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/locale-switcher.tsx",
           "type": "registry:ui"
         }
       ],
