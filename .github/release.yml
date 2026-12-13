@@ -1,0 +1,40 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot
+      - dependabot[bot]
+  categories:
+    - title: Breaking Changes
+      labels:
+        - breaking
+        - breaking-change
+    - title: Components & Registry
+      labels:
+        - component
+        - registry
+        - feat
+        - enhancement
+    - title: Motion & System
+      labels:
+        - motion
+        - system
+        - i18n
+        - theme
+    - title: Bug Fixes
+      labels:
+        - bug
+        - fix
+    - title: Documentation
+      labels:
+        - docs
+        - documentation
+    - title: Dependencies & Maintenance
+      labels:
+        - dependencies
+        - chore
+        - ci
+    - title: Other Changes
+      labels:
+        - "*"

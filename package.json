@@ -1,14 +1,32 @@
 {
   "name": "velvet-ui",
   "version": "0.1.0",
+  "description": "Motion-crafted shadcn/ui component registry powered by Base UI, Motion, and Tailwind CSS v4.",
+  "license": "MIT",
   "private": true,
+  "homepage": "https://velvet-ui.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lliooly/velvet-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lliooly/velvet-ui/issues"
+  },
+  "engines": {
+    "node": ">=20.19.0",
+    "pnpm": ">=12.0.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
     "registry:build": "shadcn build registry.json --output public/r",
-    "registry:validate": "shadcn registry validate ./registry.json"
+    "registry:validate": "shadcn registry validate ./registry.json",
+    "registry:check": "node scripts/verify-registry.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs",
+    "check": "pnpm lint && pnpm typecheck && pnpm registry:validate && pnpm registry:check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

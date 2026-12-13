@@ -1,0 +1,56 @@
+name: Feature Request
+description: Propose a new component, motion preset, system module, or enhancement
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        欢迎提出新组件、动效体验或系统模块建议。提交前请先搜索已有 Issue 或 PR。
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Area
+      options:
+        - Component (src/components/ui)
+        - Motion Core (src/lib/motion)
+        - System Module (Blur / Dark Mode / Theme / i18n)
+        - Registry & CLI
+        - Documentation & Motion Lab
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature description
+      description: 描述你想解决的问题或新增的能力，以及预期的交互与 API 形态。
+      placeholder: "Describe the feature and why it fits Velvet UI..."
+    validations:
+      required: true
+
+  - type: input
+    id: affected
+    attributes:
+      label: Related components / modules
+      placeholder: "e.g. Dialog, Popover, VelvetMotionProvider"
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: 参考交互、设计稿、Base UI 原语链接或其他补充说明。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched existing issues and pull requests
+          required: true

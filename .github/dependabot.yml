@@ -1,0 +1,85 @@
+version: 2
+
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - javascript
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      framework-and-ui:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+        patterns:
+          - next
+          - eslint-config-next
+          - react
+          - react-dom
+          - "@base-ui/*"
+          - motion
+          - shadcn
+          - tailwindcss
+          - "@tailwindcss/*"
+          - tw-animate-css
+      dev-and-types:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+        patterns:
+          - eslint
+          - typescript
+          - "@types/*"
+      deps:
+        applies-to: version-updates
+        update-types:
+          - minor
+          - patch
+        exclude-patterns:
+          - next
+          - eslint-config-next
+          - react
+          - react-dom
+          - "@base-ui/*"
+          - motion
+          - shadcn
+          - tailwindcss
+          - "@tailwindcss/*"
+          - tw-animate-css
+          - eslint
+          - typescript
+          - "@types/*"
+    ignore:
+      - dependency-name: "@types/node"
+        update-types:
+          - "version-update:semver-major"
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    labels:
+      - dependencies
+      - github-actions
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      actions:
+        patterns:
+          - "*"

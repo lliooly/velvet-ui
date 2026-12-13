@@ -1,0 +1,71 @@
+name: Bug Report
+description: Report a bug in a Velvet UI component, system module, or registry item
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈问题。提交前请先搜索已有 Issue，避免重复提交。
+
+  - type: input
+    id: affected
+    attributes:
+      label: Affected component / module
+      description: 涉及哪些组件、系统模块或注册表条目？
+      placeholder: "e.g. button, dialog, motion, color-mode, i18n"
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: 清晰描述实际行为与预期行为之间的差异。
+      placeholder: "Describe what happened and what you expected..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: 列出最小复现步骤，或附上最小复现仓库 / 链接。
+      placeholder: |
+        1. Install component via `shadcn add ...`
+        2. Trigger interaction '...'
+        3. Observe behavior '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: 相关版本与浏览器环境信息。
+      render: text
+      placeholder: |
+        Velvet UI version / commit:
+        Next.js / React version:
+        @base-ui/react & motion version:
+        Browser & OS:
+        Reduced motion enabled?: Yes / No
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console logs / Screenshots
+      description: 如有浏览器控制台报错、TypeScript 错误或录屏，请粘贴于此。
+      render: bash
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have searched existing issues and documentation
+          required: true

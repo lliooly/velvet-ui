@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Discussions
+    url: https://github.com/lliooly/velvet-ui/discussions
+    about: Ask usage questions or discuss motion design ideas with the community.
+  - name: Security Advisories
+    url: https://github.com/lliooly/velvet-ui/security/advisories/new
+    about: Privately report a security vulnerability.

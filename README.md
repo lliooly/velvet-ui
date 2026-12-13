@@ -1,20 +1,130 @@
-# Velvet UI
+<div align="center">
+  <img src="src/app/icon.svg" alt="Velvet UI" width="96" height="96">
+  <h1>Velvet UI</h1>
+  <p>为 shadcn/ui 注入物理弹簧与克制微交互</p>
+  <p><strong>0.1.0</strong> · 64 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
+  <p><a href="#安装">快速安装</a> · <a href="#特性与模块">系统与组件</a> · <a href="#从源码构建">从源码构建</a> · <a href="CHANGELOG.md">更新记录</a></p>
+</div>
 
-Motion-crafted **shadcn/ui** components powered by **Base UI** (`@base-ui/react`), **Motion** (`motion/react`), and **Tailwind CSS v4**.
+Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/react`）与 **Tailwind CSS v4** 构建的 shadcn/ui 动效组件注册表。所有组件围绕「流动、微弹、克制」的物理手感打磨，在保留无障碍交互与可拷贝源码特性的同时，提供 55 个文档化 UI 组件、5 个系统级模块、中英双语文档站与实时 Motion Lab 调试器。
 
-> Fluid, subtly elastic, and restrained — physical micro-interactions that bring shadcn/ui components to life without getting in the way.
+## 0.1.0 概览
 
-## Development
+- 提供统一动效核心 `VelvetMotionProvider`，内置 `gentle`、`velvet`、`snappy`、`micro` 四档准临界阻尼弹簧预设，支持精确 `timeScale` 慢放校准、手势拖拽、`VelvetLayoutGuard` 与 `prefers-reduced-motion` 自动降级。
+- 完成四阶段共 55 个文档化 UI 组件（基础与表单 13 项、浮层与弹出 12 项、导航与布局 15 项、反馈与数据 15 项），以及 `Progressive Blur`、`Dark Mode`、`Color Mode Picker`、`Locale Switcher` 4 个系统 UI 原语。
+- 内置完整系统模块：四向多层渐进模糊、View Transitions API 径向深色模式、8 套明暗解耦 OKLCH 主题色板，以及零依赖强类型 String Catalog 国际化方案（支持 `Intl` 复数、富文本插槽、格式化与 RTL）。
+- 注册表全部 64 个条目以 `src/` 为单一事实来源，自动构建输出至 `public/r/*.json`，与 shadcn CLI v4 完整兼容。
+- 配套 Next.js 16 + Turbopack 中英双语文档站（支持 `⌘K` 全局检索、Shiki 代码高亮与实时弹簧实验室），以及并行 CI 校验、零漂移检测与自动化 Release 归档流水线。
 
-```bash
-pnpm dev                # Start Next.js Showcase & Motion Lab
-pnpm build              # Build production app
-pnpm registry:validate  # Validate shadcn source registry
-pnpm registry:build     # Build registry items into public/r/*.json
+完整变更详见 [更新记录](CHANGELOG.md)，注册表入口定义见 [registry.json](registry.json)。
+
+## 安装
+
+需要 **React 19、Tailwind CSS v4、Base UI（`@base-ui/react`）与 Motion（`motion`）**，兼容 **shadcn CLI v4**（默认样式 `base-luma`，图标库 `lucide`）。
+
+注册表共包含 **64 个独立条目**，可按需单独安装：
+
+| 类别 | 数量 | 说明与代表条目 |
+| --- | --- | --- |
+| `registry:lib` | 4 | 核心引擎与工具：`motion`、`theme-transition`、`color-mode`、`i18n` |
+| `registry:hook` | 1 | 响应式视口 Hook：`use-mobile`（供 `sidebar` 等布局组件复用） |
+| `registry:ui` | 59 | 55 个文档化 UI 组件与 4 个系统控件：`progressive-blur`、`dark-mode`、`color-mode-picker`、`locale-switcher` |
+
+在项目的 `components.json` 中声明 `@velvet` 注册表命名空间：
+
+```json
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-luma",
+  "rsc": true,
+  "tsx": true,
+  "registries": {
+    "@velvet": "https://velvet-ui.dev/r/{name}.json"
+  }
+}
 ```
 
-## Architecture
+随后通过 shadcn CLI 安装动效核心与任意组件：
 
-- `src/lib/motion.ts` — Velvet spring presets (`micro`, `snappy`, `velvet`, `gentle`), side-aware overlay helpers, and `VelvetMotionProvider` (with mathematically exact slow-motion `timeScale` support).
-- `src/components/ui/` — Animated Base UI shadcn components (single source of truth for both the Showcase app and the shadcn Registry).
-- `registry.json` — Root shadcn Registry manifest including `src/lib/registry.json` and `src/components/ui/registry.json`.
+```sh
+pnpm dlx shadcn@latest add @velvet/motion
+pnpm dlx shadcn@latest add @velvet/button @velvet/dialog
+```
+
+在应用根部挂载 `VelvetMotionProvider`（可按需组合 `DarkModeProvider` 与 `ColorModeProvider`）：
+
+```tsx
+import { DarkModeProvider } from "@/components/ui/dark-mode"
+import { ColorModeProvider } from "@/lib/color-mode"
+import { VelvetMotionProvider } from "@/lib/motion"
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <DarkModeProvider>
+      <ColorModeProvider>
+        <VelvetMotionProvider reducedMotion="user">
+          {children}
+        </VelvetMotionProvider>
+      </ColorModeProvider>
+    </DarkModeProvider>
+  )
+}
+```
+
+若需离线部署或自托管私有注册表，可在 [GitHub Releases](https://github.com/lliooly/velvet-ui/releases) 下载 `velvet-ui-registry-<version>.tar.gz` 或 `.zip` 归档。同页提供独立 `.sha256`、汇总 `SHA256SUMS.txt`、构建索引 `registry.json` 以及记录提交哈希与全部条目摘要的 `RELEASE-MANIFEST.json`。
+
+## 特性与模块
+
+- **动效系统（Motion）**。`src/lib/motion.tsx` 统一校准全库物理曲线，避免浮层越界或回弹过冲，并提供方位感知原点（`getSideOffset` / `getSideOrigin`）、液滴展开关键帧、布局隔离与倍速调试。
+- **渐进模糊（Progressive Blur）**。`ProgressiveBlur` 通过多层阶梯式 `backdrop-filter` 与遮罩实现四向平滑边缘模糊，无外部依赖，可直接用于 `Navbar` 与滚动容器边界。
+- **深色模式（Dark Mode）**。支持浅色、深色与跟随系统三态，提供下拉菜单、单按钮循环与分段切换器三种交互形态；切换时基于 View Transitions API 从点击位置径向扩散，在 `prefers-reduced-motion` 下自动回退。
+- **主题色引擎（Theme）**。内置 Neutral、Blue、Violet、Emerald、Amber、Rose、Orange、Cyan 共 8 套 OKLCH 主题色，与明暗模式完全解耦，支持首屏防闪烁脚本、运行时径向换色与静态 CSS 变量导出。
+- **国际化（i18n）**。零依赖 String Catalog 方案，具备编译期 Key 校验、原生 `Intl.PluralRules` 复数处理、富文本组件插槽、数字/货币/日期/相对时间格式化、词典按需加载、Next.js SSR 辅助及自动 RTL。
+
+四档内置弹簧预设如下：
+
+| 预设 | Stiffness | Damping | Mass | 适用场景 |
+| --- | --- | --- | --- | --- |
+| `gentle` | 170 | 23 | 1.00 | 默认丝滑阻尼、页面与大面积容器过渡 |
+| `velvet` | 200 | 24 | 0.95 | 弹窗、抽屉、共享 `layoutId` 变形与浮层 |
+| `snappy` | 240 | 25 | 0.90 | 按钮、开关、选项卡等高频交互控件 |
+| `micro` | 280 | 27 | 0.85 | 徽章、提示气泡、图标状态等轻量微反馈 |
+
+组件按四阶段组织，全部源码位于 `src/components/ui/`：
+
+| 阶段 | 数量 | 包含组件 |
+| --- | --- | --- |
+| Phase 1 · 基础与表单 | 13 | `badge`、`button`、`checkbox`、`input`、`progress`、`radio-group`、`skeleton`、`slider`、`spinner`、`switch`、`textarea`、`toggle`、`toggle-group` |
+| Phase 2 · 浮层与弹出 | 12 | `alert-dialog`、`combobox`、`command`、`context-menu`、`dialog`、`drawer`、`dropdown-menu`、`hover-card`、`popover`、`select`、`sheet`、`tooltip` |
+| Phase 3 · 导航与布局 | 15 | `accordion`、`aspect-ratio`、`breadcrumb`、`card`、`carousel`、`collapsible`、`menubar`、`navbar`、`navigation-menu`、`pagination`、`resizable`、`scroll-area`、`separator`、`sidebar`、`tabs` |
+| Phase 4 · 反馈与数据 | 15 | `alert`、`avatar`、`button-group`、`calendar`、`chart`、`empty`、`field`、`input-group`、`input-otp`、`item`、`kbd`、`label`、`native-select`、`table`、`toast` |
+
+## 从源码构建
+
+需要 **Node.js 20.19+**（推荐 **24 LTS**）、**pnpm 12.4+** 和 Git。
+
+```sh
+git clone https://github.com/lliooly/velvet-ui.git
+cd velvet-ui
+pnpm install
+pnpm dev
+```
+
+常用构建与校验命令：
+
+```sh
+pnpm registry:build     # 根据 registry.json 构建 public/r/*.json
+pnpm registry:validate  # 使用 shadcn CLI 校验注册表结构
+pnpm registry:check     # 核对清单完整性、文档导航覆盖及 public/r 零漂移
+pnpm check              # 依次执行 lint、typecheck、registry:validate 与 registry:check
+pnpm build              # 构建 Next.js 生产文档站
+pnpm release:prepare    # 生成离线注册表归档、清单、校验和与发布说明（输出至 dist/）
+```
+
+仓库采用单一事实来源架构：`src/lib/`、`src/hooks/` 与 `src/components/ui/` 直接驱动文档站演示，同时经 `registry.json` 生成 `public/r/*.json`。每次 Push 到 `main` 与提交 PR 均会触发并行 CI 流水线（ESLint、TypeScript、Registry 校验与零漂移检测、Next.js 生产构建）；推送 `vX.Y.Z` 标签或手动触发 Release 工作流会自动完成全量验证并发布带校验和的 GitHub Release。参与开发请参见 [贡献指南](CONTRIBUTING.md)。
+
+## 致谢与许可
+
+感谢 [shadcn/ui](https://ui.shadcn.com/) 的开放注册表设计，感谢 [Base UI](https://base-ui.com/)、[Motion](https://motion.dev/)、[Tailwind CSS](https://tailwindcss.com/)、[Lucide](https://lucide.dev/) 与 [Next.js](https://nextjs.org/) 生态提供的基础设施。
+
+本项目采用 [MIT](LICENSE) 许可协议开源。安全问题披露见 [安全政策](SECURITY.md)，社区协作请遵守 [行为准则](CODE_OF_CONDUCT.md)。
