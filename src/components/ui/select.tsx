@@ -215,11 +215,13 @@ function SelectPresenceBody({
 
   return (
     <SelectPrimitive.Positioner
+      render={<motion.div layoutRoot />}
       side={side}
       sideOffset={sideOffset}
       align={align}
       alignOffset={alignOffset}
       alignItemWithTrigger={alignItemWithTrigger}
+      collisionPadding={12}
       className="isolate z-50"
     >
       <LayoutGroup id={`select-group-${layoutId}`} inherit={false}>
@@ -253,7 +255,7 @@ function SelectPresenceBody({
               />
             }
             className={cn(
-              "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-36 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-3xl bg-popover/82 text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.22)] ring-1 ring-foreground/8 backdrop-blur-2xl outline-none dark:bg-popover/78 dark:ring-white/12",
+              "relative isolate z-50 max-h-(--available-height) w-max min-w-[max(var(--anchor-width),9rem)] max-w-[min(24rem,var(--available-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-3xl bg-popover/82 text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.22)] ring-1 ring-foreground/8 backdrop-blur-2xl outline-none dark:bg-popover/78 dark:ring-white/12",
               className
             )}
             {...props}
@@ -354,7 +356,7 @@ function SelectItem({
         onFocus?.(e)
       }}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2.5 rounded-2xl py-2 pr-8 pl-3 text-sm font-medium outline-hidden select-none focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex w-full cursor-default items-center gap-2.5 rounded-[21px] py-2 pr-8 pl-3 text-sm font-medium outline-hidden select-none focus:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -363,7 +365,7 @@ function SelectItem({
         <motion.span
           layoutId={layoutEnabled ? `select-pill-${layoutId}` : undefined}
           transition={isStatic ? { duration: 0 } : gentle}
-          className="pointer-events-none absolute inset-0 rounded-2xl bg-accent/90"
+          className="pointer-events-none absolute inset-0 rounded-[21px] bg-accent/90"
         />
       ) : null}
       <SelectPrimitive.ItemText className="relative z-10 flex flex-1 shrink-0 gap-2 whitespace-nowrap">

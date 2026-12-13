@@ -101,12 +101,14 @@ function PopoverPresenceBody({
       alignOffset={alignOffset}
       side={side}
       sideOffset={sideOffset}
+      collisionPadding={12}
       className="isolate z-50"
     >
       <PopoverPrimitive.Popup
         data-slot="popover-content"
         render={
           <motion.div
+            layoutRoot
             style={{ transformOrigin: droplet.origin }}
             initial={isStatic ? false : droplet.initial}
             animate={droplet.animate}
@@ -123,7 +125,7 @@ function PopoverPresenceBody({
           />
         }
         className={cn(
-          "z-50 flex w-72 origin-(--transform-origin) flex-col gap-4 rounded-3xl bg-popover/82 p-4 text-sm text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.2)] ring-1 ring-foreground/8 backdrop-blur-2xl outline-hidden dark:bg-popover/78 dark:ring-white/12",
+          "z-50 flex w-72 max-w-[calc(100vw-1.5rem)] origin-(--transform-origin) flex-col gap-4 rounded-3xl bg-popover/82 p-4 text-sm text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.2)] ring-1 ring-foreground/8 backdrop-blur-2xl outline-hidden dark:bg-popover/78 dark:ring-white/12",
           className
         )}
         {...props}

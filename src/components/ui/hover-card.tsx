@@ -199,7 +199,9 @@ function HoverCardPresenceBody({
           />
         ) : null}
         <VelvetLayoutGuard locked={!isStatic && !settled}>
-          <div className="relative z-10">{children}</div>
+          <motion.div layoutRoot className="relative z-10">
+            {children}
+          </motion.div>
         </VelvetLayoutGuard>
       </PreviewCardPrimitive.Popup>
     </PreviewCardPrimitive.Positioner>

@@ -116,6 +116,7 @@ function ComboboxClear({ className, ...props }: ComboboxPrimitive.Clear.Props) {
   return (
     <ComboboxPrimitive.Clear
       data-slot="combobox-clear"
+      aria-label="Clear"
       render={<InputGroupButton variant="ghost" size="icon-xs" />}
       className={cn(className)}
       {...props}
@@ -137,7 +138,7 @@ function ComboboxInput({
   showClear?: boolean
 }) {
   return (
-    <div
+    <ComboboxPrimitive.InputGroup
       data-slot="combobox-input-row"
       className={cn("flex w-auto items-center gap-2", className)}
     >
@@ -163,7 +164,7 @@ function ComboboxInput({
           <ComboboxChevron />
         </ComboboxPrimitive.Trigger>
       ) : null}
-    </div>
+    </ComboboxPrimitive.InputGroup>
   )
 }
 
@@ -246,6 +247,7 @@ function ComboboxPresenceBody({
             onPointerLeave={() => setActiveId(null)}
             render={
               <motion.div
+                layoutRoot
                 style={{ transformOrigin: droplet.origin }}
                 initial={isStatic ? false : droplet.initial}
                 animate={droplet.animate}
@@ -262,7 +264,7 @@ function ComboboxPresenceBody({
               />
             }
             className={cn(
-              "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-[calc(var(--anchor-width)+--spacing(7))] origin-(--transform-origin) overflow-hidden rounded-3xl bg-popover/82 text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.22)] ring-1 ring-foreground/8 backdrop-blur-2xl data-[chips=true]:min-w-(--anchor-width) *:data-[slot=input-group]:m-1.5 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/50 *:data-[slot=input-group]:shadow-none dark:bg-popover/78 dark:ring-white/12",
+              "group/combobox-content relative max-h-(--available-height) w-(--anchor-width) max-w-(--available-width) min-w-(--anchor-width) origin-(--transform-origin) overflow-hidden rounded-3xl bg-popover/82 text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.22)] ring-1 ring-foreground/8 backdrop-blur-2xl *:data-[slot=input-group]:m-1.5 *:data-[slot=input-group]:mb-0 *:data-[slot=input-group]:h-8 *:data-[slot=input-group]:border-input/30 *:data-[slot=input-group]:bg-input/50 *:data-[slot=input-group]:shadow-none dark:bg-popover/78 dark:ring-white/12",
               className
             )}
             {...props}
@@ -356,7 +358,7 @@ function ComboboxItem({
         onPointerMove?.(e)
       }}
       className={cn(
-        "relative flex w-full cursor-default items-center gap-2.5 rounded-2xl py-2 pr-8 pl-3 text-sm font-medium outline-hidden select-none data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex w-full cursor-default items-center gap-2.5 rounded-[15px] py-2 pr-8 pl-3 text-sm font-medium whitespace-nowrap outline-hidden select-none data-highlighted:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -365,7 +367,7 @@ function ComboboxItem({
         <motion.span
           layoutId={layoutEnabled ? `combobox-pill-${layoutId}` : undefined}
           transition={isStatic ? { duration: 0 } : gentle}
-          className="pointer-events-none absolute inset-0 rounded-2xl bg-accent/90"
+          className="pointer-events-none absolute inset-0 rounded-[15px] bg-accent/90"
         />
       ) : null}
       <span className="relative z-10 flex flex-1 items-center gap-2">

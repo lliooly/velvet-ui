@@ -123,11 +123,13 @@ function DropdownMenuPresenceBody({
 
   return (
     <MenuPrimitive.Positioner
+      render={<motion.div layoutRoot />}
       className="isolate z-50 outline-none"
       align={align}
       alignOffset={alignOffset}
       side={side}
       sideOffset={sideOffset}
+      collisionPadding={12}
     >
       <LayoutGroup id={`menu-group-${layoutId}`} inherit={false}>
         <MenuHoverContext.Provider
@@ -143,6 +145,7 @@ function DropdownMenuPresenceBody({
             onPointerLeave={() => setActiveId(null)}
             render={
               <motion.div
+                layoutScroll
                 style={{ transformOrigin: droplet.origin }}
                 initial={isStatic ? false : droplet.initial}
                 animate={droplet.animate}
@@ -159,7 +162,7 @@ function DropdownMenuPresenceBody({
               />
             }
             className={cn(
-              "z-50 max-h-(--available-height) w-(--anchor-width) min-w-48 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-3xl bg-popover/82 p-1.5 text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.22)] ring-1 ring-foreground/8 backdrop-blur-2xl outline-none dark:bg-popover/78 dark:ring-white/12",
+              "z-50 max-h-(--available-height) w-max min-w-[max(var(--anchor-width),10rem)] max-w-[min(24rem,var(--available-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-3xl bg-popover/82 p-1.5 text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.22)] ring-1 ring-foreground/8 backdrop-blur-2xl outline-none dark:bg-popover/78 dark:ring-white/12",
               className
             )}
             {...props}
@@ -233,7 +236,7 @@ function DropdownMenuLabel({
       data-slot="dropdown-menu-label"
       data-inset={inset}
       className={cn(
-        "px-3 py-2 text-xs font-medium text-muted-foreground data-inset:pl-9.5",
+        "px-3 py-2 text-xs font-medium whitespace-nowrap text-muted-foreground data-inset:pl-9.5",
         className
       )}
       {...props}
@@ -259,7 +262,7 @@ function MenuHighlightPill({
       layoutId={layoutEnabled ? `menu-pill-${layoutId}` : undefined}
       transition={isStatic ? { duration: 0 } : gentle}
       className={cn(
-        "pointer-events-none absolute inset-0 rounded-2xl",
+        "pointer-events-none absolute inset-0 rounded-[15px]",
         destructive
           ? "bg-destructive/12 dark:bg-destructive/22"
           : "bg-accent/90"
@@ -298,7 +301,7 @@ function DropdownMenuItem({
         onFocus?.(e)
       }}
       className={cn(
-        "group/dropdown-menu-item relative flex cursor-default items-center gap-2.5 rounded-2xl px-3 py-2 text-sm font-medium outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+        "group/dropdown-menu-item relative flex cursor-default items-center gap-2.5 rounded-[15px] px-3 py-2 text-sm font-medium whitespace-nowrap outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:text-destructive data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
         className
       )}
       {...props}
@@ -366,7 +369,7 @@ function DropdownMenuSubTrigger({
         onFocus?.(e)
       }}
       className={cn(
-        "relative flex cursor-default items-center gap-2 rounded-2xl px-3 py-2 text-sm font-medium outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-popup-open:bg-accent/70 data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-2 rounded-[15px] px-3 py-2 text-sm font-medium whitespace-nowrap outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-popup-open:bg-accent/70 data-popup-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -391,7 +394,7 @@ function DropdownMenuSubContent({
   return (
     <DropdownMenuContent
       data-slot="dropdown-menu-sub-content"
-      className={cn("w-auto min-w-36", className)}
+      className={cn("w-max min-w-40", className)}
       align={align}
       alignOffset={alignOffset}
       side={side}
@@ -429,7 +432,7 @@ function DropdownMenuCheckboxItem({
         onFocus?.(e)
       }}
       className={cn(
-        "relative flex cursor-default items-center gap-2.5 rounded-2xl py-2 pr-8 pl-3 text-sm font-medium outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-2.5 rounded-[15px] py-2 pr-8 pl-3 text-sm font-medium whitespace-nowrap outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       checked={checked}
@@ -444,7 +447,7 @@ function DropdownMenuCheckboxItem({
           <CheckIcon />
         </MenuPrimitive.CheckboxItemIndicator>
       </span>
-      <span className="relative z-10 flex items-center gap-2.5">
+      <span className="relative z-10 flex w-full items-center gap-2.5">
         {children}
       </span>
     </MenuPrimitive.CheckboxItem>
@@ -487,7 +490,7 @@ function DropdownMenuRadioItem({
         onFocus?.(e)
       }}
       className={cn(
-        "relative flex cursor-default items-center gap-2.5 rounded-2xl py-2 pr-8 pl-3 text-sm font-medium outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative flex cursor-default items-center gap-2.5 rounded-[15px] py-2 pr-8 pl-3 text-sm font-medium whitespace-nowrap outline-hidden select-none focus:text-accent-foreground data-inset:pl-9.5 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}
@@ -501,7 +504,7 @@ function DropdownMenuRadioItem({
           <CheckIcon />
         </MenuPrimitive.RadioItemIndicator>
       </span>
-      <span className="relative z-10 flex items-center gap-2.5">
+      <span className="relative z-10 flex w-full items-center gap-2.5">
         {children}
       </span>
     </MenuPrimitive.RadioItem>
@@ -529,7 +532,7 @@ function DropdownMenuShortcut({
     <span
       data-slot="dropdown-menu-shortcut"
       className={cn(
-        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        "ml-auto shrink-0 pl-4 text-xs tracking-widest whitespace-nowrap text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
         className
       )}
       {...props}

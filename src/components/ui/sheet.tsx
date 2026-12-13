@@ -136,6 +136,7 @@ function SheetPresenceBody({
         data-side={side}
         render={
           <motion.div
+            layoutRoot
             initial={
               isStatic
                 ? false

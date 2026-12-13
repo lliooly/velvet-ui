@@ -110,6 +110,7 @@ function TooltipContent({
             alignOffset={alignOffset}
             side={side}
             sideOffset={sideOffset}
+            collisionPadding={12}
             className="isolate z-50"
           >
             <TooltipPrimitive.Popup
@@ -150,7 +151,7 @@ function TooltipContent({
                 />
               }
               className={cn(
-                "z-50 inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/88 px-3 py-1.5 text-xs text-background shadow-[0_10px_28px_-6px_rgba(0,0,0,0.24)] backdrop-blur-xl has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-lg",
+                "z-50 inline-flex w-max max-w-[min(20rem,calc(100vw-1.5rem))] origin-(--transform-origin) items-center gap-1.5 rounded-full border border-foreground/10 bg-foreground/88 px-3 py-1.5 text-xs leading-snug text-balance text-background shadow-[0_10px_28px_-6px_rgba(0,0,0,0.24)] backdrop-blur-xl has-data-[slot=kbd]:pr-1.5 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-50 **:data-[slot=kbd]:rounded-lg",
                 className
               )}
               {...props}

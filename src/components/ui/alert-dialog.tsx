@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button"
 
 interface AlertDialogContextValue {
   open: boolean
+  isMorphing: boolean
   morphId: string
   hasTrigger: boolean
   registerTrigger: () => void
@@ -25,6 +26,7 @@ interface AlertDialogContextValue {
 
 const AlertDialogContext = React.createContext<AlertDialogContextValue>({
   open: false,
+  isMorphing: false,
   morphId: "velvet-alert-dialog",
   hasTrigger: false,
   registerTrigger: () => {},
@@ -39,6 +41,7 @@ function AlertDialog({
   children,
   ...props
 }: AlertDialogPrimitive.Root.Props) {
+  const { timeScale, disabled: globalDisabled } = useVelvetMotion()
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const [hasTrigger, setHasTrigger] = React.useState(false)
   const [triggerSize, setTriggerSize] = React.useState<{
@@ -49,6 +52,21 @@ function AlertDialog({
   const morphId = React.useId()
   const isControlled = controlledOpen !== undefined
   const open = isControlled ? controlledOpen : uncontrolledOpen
+
+  const [prevOpen, setPrevOpen] = React.useState(open)
+  const [isMorphing, setIsMorphing] = React.useState(false)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    setIsMorphing(true)
+  }
+
+  React.useEffect(() => {
+    if (!isMorphing || open) return
+    const ms = globalDisabled ? 0 : Math.round(520 / Math.max(0.25, timeScale))
+    const timer = setTimeout(() => setIsMorphing(false), ms)
+    return () => clearTimeout(timer)
+  }, [isMorphing, open, globalDisabled, timeScale])
 
   const registerTrigger = React.useCallback(() => {
     setHasTrigger(true)
@@ -63,10 +81,11 @@ function AlertDialog({
   }, [])
 
   return (
-    <LayoutGroup id={`alert-dialog-group-${morphId}`}>
+    <LayoutGroup id={`alert-dialog-group-${morphId}`} inherit={false}>
       <AlertDialogContext.Provider
         value={{
           open,
+          isMorphing,
           morphId: `alert-dialog-morph-${morphId}`,
           hasTrigger,
           registerTrigger,
@@ -97,8 +116,14 @@ function AlertDialogTrigger({
   onKeyDown,
   ...props
 }: AlertDialogPrimitive.Trigger.Props) {
-  const { open, morphId, registerTrigger, triggerSize, captureTriggerSize } =
-    React.useContext(AlertDialogContext)
+  const {
+    open,
+    isMorphing,
+    morphId,
+    registerTrigger,
+    triggerSize,
+    captureTriggerSize,
+  } = React.useContext(AlertDialogContext)
   const { disabled: globalDisabled } = useVelvetMotion()
   const gentle = useVelvetSpring("gentle")
   const wrapperRef = React.useRef<HTMLDivElement | null>(null)
@@ -127,7 +152,7 @@ function AlertDialogTrigger({
       ref={wrapperRef}
       layoutId={globalDisabled ? undefined : morphId}
       style={{ borderRadius: 18 }}
-      transition={globalDisabled ? { duration: 0 } : gentle}
+      transition={globalDisabled || !isMorphing ? { duration: 0 } : gentle}
       className="relative z-40 inline-flex"
     >
       <AlertDialogPrimitive.Trigger
@@ -235,6 +260,7 @@ function AlertDialogMorphPopup({
       >
         <VelvetLayoutGuard locked={!morphSettled}>
           <motion.div
+            layoutRoot
             initial={{ opacity: 0 }}
             animate={{
               opacity: 1,
@@ -291,8 +317,9 @@ function AlertDialogContent({
       ) : (
         <AnimatePresence>
           {open ? (
-            <div
+            <motion.div
               key="alert-dialog-fallback-wrap"
+              layoutRoot
               className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4"
             >
               <AlertDialogPrimitive.Popup
@@ -333,7 +360,7 @@ function AlertDialogContent({
               >
                 {children}
               </AlertDialogPrimitive.Popup>
-            </div>
+            </motion.div>
           ) : null}
         </AnimatePresence>
       )}

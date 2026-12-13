@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button"
 
 interface DialogContextValue {
   open: boolean
+  isMorphing: boolean
   morphId: string
   hasTrigger: boolean
   registerTrigger: () => void
@@ -26,6 +27,7 @@ interface DialogContextValue {
 
 const DialogContext = React.createContext<DialogContextValue>({
   open: false,
+  isMorphing: false,
   morphId: "velvet-dialog",
   hasTrigger: false,
   registerTrigger: () => {},
@@ -40,6 +42,7 @@ function Dialog({
   children,
   ...props
 }: DialogPrimitive.Root.Props) {
+  const { timeScale, disabled: globalDisabled } = useVelvetMotion()
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const [hasTrigger, setHasTrigger] = React.useState(false)
   const [triggerSize, setTriggerSize] = React.useState<{
@@ -50,6 +53,21 @@ function Dialog({
   const morphId = React.useId()
   const isControlled = controlledOpen !== undefined
   const open = isControlled ? controlledOpen : uncontrolledOpen
+
+  const [prevOpen, setPrevOpen] = React.useState(open)
+  const [isMorphing, setIsMorphing] = React.useState(false)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    setIsMorphing(true)
+  }
+
+  React.useEffect(() => {
+    if (!isMorphing || open) return
+    const ms = globalDisabled ? 0 : Math.round(520 / Math.max(0.25, timeScale))
+    const timer = setTimeout(() => setIsMorphing(false), ms)
+    return () => clearTimeout(timer)
+  }, [isMorphing, open, globalDisabled, timeScale])
 
   const registerTrigger = React.useCallback(() => {
     setHasTrigger(true)
@@ -64,10 +82,11 @@ function Dialog({
   }, [])
 
   return (
-    <LayoutGroup id={`dialog-group-${morphId}`}>
+    <LayoutGroup id={`dialog-group-${morphId}`} inherit={false}>
       <DialogContext.Provider
         value={{
           open,
+          isMorphing,
           morphId: `dialog-morph-${morphId}`,
           hasTrigger,
           registerTrigger,
@@ -98,8 +117,14 @@ function DialogTrigger({
   onKeyDown,
   ...props
 }: DialogPrimitive.Trigger.Props) {
-  const { open, morphId, registerTrigger, triggerSize, captureTriggerSize } =
-    React.useContext(DialogContext)
+  const {
+    open,
+    isMorphing,
+    morphId,
+    registerTrigger,
+    triggerSize,
+    captureTriggerSize,
+  } = React.useContext(DialogContext)
   const { disabled: globalDisabled } = useVelvetMotion()
   const gentle = useVelvetSpring("gentle")
   const wrapperRef = React.useRef<HTMLDivElement | null>(null)
@@ -128,7 +153,7 @@ function DialogTrigger({
       ref={wrapperRef}
       layoutId={globalDisabled ? undefined : morphId}
       style={{ borderRadius: 18 }}
-      transition={globalDisabled ? { duration: 0 } : gentle}
+      transition={globalDisabled || !isMorphing ? { duration: 0 } : gentle}
       className="relative z-40 inline-flex"
     >
       <DialogPrimitive.Trigger
@@ -237,6 +262,7 @@ function DialogMorphPopup({
       >
         <VelvetLayoutGuard locked={!morphSettled}>
           <motion.div
+            layoutRoot
             initial={{ opacity: 0 }}
             animate={{
               opacity: 1,
@@ -311,8 +337,9 @@ function DialogContent({
         /* Fallback centered scale+blur animation when controlled without DialogTrigger */
         <AnimatePresence>
           {open ? (
-            <div
+            <motion.div
               key="dialog-fallback-wrap"
+              layoutRoot
               className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center p-4"
             >
               <DialogPrimitive.Popup
@@ -367,7 +394,7 @@ function DialogContent({
                   </DialogPrimitive.Close>
                 )}
               </DialogPrimitive.Popup>
-            </div>
+            </motion.div>
           ) : null}
         </AnimatePresence>
       )}

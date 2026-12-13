@@ -126,7 +126,7 @@ function LiquidThumb({
         ) : null}
       </AnimatePresence>
 
-      {/* Deformable liquid glass thumb pill */}
+      {/* Deformable frosted thumb pill */}
       <motion.span
         style={isStatic ? undefined : { scaleX, scaleY }}
         className="block size-full rounded-full bg-white/95 shadow-[0_2px_8px_rgba(0,0,0,0.16)] ring-1 ring-black/10 backdrop-blur-sm transition-shadow duration-200 not-dark:bg-clip-padding group-hover/thumb:ring-4 group-hover/thumb:ring-ring/30 group-focus-visible/thumb:ring-4 group-focus-visible/thumb:ring-ring/30"

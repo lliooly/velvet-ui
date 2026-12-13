@@ -56,14 +56,14 @@ function ToggleGroup({
 }: ToggleGroupProps) {
   const indicatorId = React.useId()
 
-  // Single-select segmented group gets Liquid Glass press-lift + magnetic drag + frosted sheen on the whole bar
+  // Single-select segmented group gets tactile press-lift + bounded drag + frosted sheen on the whole bar
   const groupLiquid = useLiquidInteraction({
     disabled: disableMotion || multiple,
-    pressScale: 1.035,
-    maxDrag: 8,
-    dragFactor: 0.18,
+    pressScale: 1.024,
+    maxDrag: 6,
+    dragFactor: 0.14,
     sheenSize: 130,
-    sheenOpacity: 0.22,
+    sheenOpacity: 0.18,
   })
 
   return (
@@ -149,14 +149,14 @@ function ToggleGroupItem({
   const isMultiple = Boolean(context.multiple)
   const useSharedPill = !isMultiple && layoutEnabled && !!context.indicatorId
 
-  // Multiple selection items get individual Liquid Glass lift + magnetic drag + pointer sheen
+  // Multiple selection items get individual tactile lift + bounded drag + pointer sheen
   const liquid = useLiquidInteraction({
     disabled: isStatic || !isMultiple,
-    pressScale: 1.06,
-    maxDrag: 8,
-    dragFactor: 0.2,
+    pressScale: 1.038,
+    maxDrag: 6,
+    dragFactor: 0.14,
     sheenSize: 90,
-    sheenOpacity: 0.22,
+    sheenOpacity: 0.18,
   })
 
   return (

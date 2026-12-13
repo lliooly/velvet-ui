@@ -5,7 +5,7 @@ import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { motion } from "motion/react"
 
-import { useLiquidInteraction } from "@/lib/motion"
+import { useLiquidInteraction, useVelvetInGroup } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -47,7 +47,7 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends ButtonPrimitive.Props,
     VariantProps<typeof buttonVariants> {
-  /** Disable Liquid Glass press/drag/sheen animation for this button */
+  /** Disable tactile press/drag/sheen animation for this button */
   disableMotion?: boolean
 }
 
@@ -71,15 +71,18 @@ function Button({
     size === "icon-sm" ||
     size === "icon"
 
-  const isDisabledMotion = disableMotion || Boolean(disabled) || variant === "link"
+  const inGroup = useVelvetInGroup()
+  const isDisabledMotion =
+    disableMotion || Boolean(disabled) || variant === "link" || inGroup
 
-  const { isStatic, motionStyle, sheenStyle, handlers } = useLiquidInteraction({
+  const { isStatic, isActive, motionStyle, sheenStyle, handlers } =
+    useLiquidInteraction({
     disabled: isDisabledMotion,
-    pressScale: isCompact ? 1.07 : 1.045,
-    maxDrag: isCompact ? 7 : 10,
-    dragFactor: 0.2,
+    pressScale: isCompact ? 1.045 : 1.028,
+    maxDrag: isCompact ? 5 : 6,
+    dragFactor: 0.14,
     sheenSize: isCompact ? 72 : 120,
-    sheenOpacity: variant === "default" ? 0.26 : 0.2,
+    sheenOpacity: variant === "default" ? 0.22 : 0.18,
   })
 
   const motionRender = React.useMemo(() => {
@@ -112,7 +115,7 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     >
-      {!isStatic && !render ? (
+      {isActive && !render ? (
         <motion.span
           aria-hidden="true"
           style={sheenStyle}

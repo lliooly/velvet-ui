@@ -53,11 +53,11 @@ function Toggle({
 }: ToggleProps) {
   const { isStatic, motionStyle, sheenStyle, handlers } = useLiquidInteraction({
     disabled: disableMotion || Boolean(disabled),
-    pressScale: 1.05,
-    maxDrag: 8,
-    dragFactor: 0.2,
+    pressScale: 1.032,
+    maxDrag: 5,
+    dragFactor: 0.14,
     sheenSize: 100,
-    sheenOpacity: 0.22,
+    sheenOpacity: 0.18,
   })
 
   const motionRender = React.useMemo(() => {

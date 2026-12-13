@@ -132,8 +132,8 @@ function DrawerContent({
           data-snap-points={hasSnapPoints ? "" : undefined}
           style={{ transitionDuration: `${durationMs}ms` }}
           className={cn(
-            // Base frosted Liquid Glass surface + Q-elastic overshoot curve
-            "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col rounded-4xl border border-foreground/8 bg-popover/84 text-sm text-popover-foreground shadow-[0_24px_60px_-12px_rgba(0,0,0,0.24)] backdrop-blur-2xl transition-[transform,height,opacity,filter] ease-[cubic-bezier(0.22,1.12,0.36,1)] will-change-transform outline-none select-none [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] [--drawer-stacked-shadow:0_-20px_25px_-5px_rgb(0_0_0/0.1),0_-8px_10px_-6px_rgb(0_0_0/0.1)] [interpolate-size:allow-keywords] data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow) dark:border-white/12 dark:bg-popover/78",
+            // Base frosted glass surface with smooth deceleration curve
+            "group/drawer-popup pointer-events-auto fixed z-50 m-(--drawer-inset,0px) flex h-(--drawer-content-height) max-h-(--drawer-content-max-height,none) min-h-0 w-(--drawer-content-width,auto) transform-[translate3d(var(--translate-x,0px),var(--translate-y,0px),0)_scale(var(--stack-scale))] flex-col rounded-4xl border border-foreground/8 bg-popover/84 text-sm text-popover-foreground shadow-[0_24px_60px_-12px_rgba(0,0,0,0.24)] backdrop-blur-2xl transition-[transform,height,opacity,filter] ease-[cubic-bezier(0.22,1.02,0.36,1)] will-change-transform outline-none select-none [--drawer-bleed-background:transparent] [--drawer-inset:--spacing(2)] [--drawer-stacked-shadow:0_-20px_25px_-5px_rgb(0_0_0/0.1),0_-8px_10px_-6px_rgb(0_0_0/0.1)] [interpolate-size:allow-keywords] data-[swipe-direction=down]:data-nested-drawer-open:shadow-(--drawer-stacked-shadow) dark:border-white/12 dark:bg-popover/78",
             // Nested.
             "data-nested-drawer-open:overflow-hidden data-nested-drawer-open:brightness-95",
             // Bleed.
@@ -165,6 +165,7 @@ function DrawerContent({
             data-slot="drawer-content"
             render={
               <motion.div
+                layoutRoot
                 initial={disabled ? false : { opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={disabled ? { duration: 0 } : gentle}
