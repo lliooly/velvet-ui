@@ -74,10 +74,10 @@ export function Phase1Demos() {
 
   // Badge interactive tags
   const [tags, setTags] = React.useState([
-    "Liquid Glass",
-    "Base UI",
-    "Motion",
-    "Frosted",
+    "Production",
+    "API v2",
+    "Billing",
+    "Security",
   ])
   const [tagCounter, setTagCounter] = React.useState(1)
 
@@ -93,7 +93,6 @@ export function Phase1Demos() {
       <div id="demo-button" className="scroll-mt-20">
         <MotionLab
           title="Button"
-          description="Liquid frosted glass feel: press & hold to lift and drag magnetically, with pointer-following sheen."
           spring="gentle"
         >
           <div className="flex flex-col items-center gap-5">
@@ -152,7 +151,6 @@ export function Phase1Demos() {
       <div id="demo-switch" className="scroll-mt-20">
         <MotionLab
           title="Switch"
-          description="Supports both click AND drag-to-toggle, with volumetric thumb pop-up on press and Q-elastic settle."
           spring="gentle"
         >
           <div className="flex flex-wrap items-center justify-center gap-8 select-none">
@@ -188,7 +186,6 @@ export function Phase1Demos() {
       >
         <MotionLab
           title="Checkbox"
-          description="Left-to-right checkmark draw, right-to-left uncheck, and smooth SVG morph between (−) and (✓)."
           spring="gentle"
         >
           <div className="flex w-full max-w-xs flex-col gap-3">
@@ -241,7 +238,6 @@ export function Phase1Demos() {
 
         <MotionLab
           title="Radio Group"
-          description="Full RadioGroupCard responds to press-lift, magnetic drag, and pointer-following frosted sheen."
           spring="gentle"
         >
           <RadioGroup
@@ -251,19 +247,19 @@ export function Phase1Demos() {
           >
             {[
               {
-                value: "gentle",
-                label: "Gentle",
-                hint: "Silky unhurried Liquid Glass bounce",
+                value: "starter",
+                label: "Starter · $19/mo",
+                hint: "Up to 5 team members and 100 GB bandwidth",
               },
               {
-                value: "velvet",
-                label: "Velvet",
-                hint: "Balanced elastic & restrained feel",
+                value: "pro",
+                label: "Pro · $49/mo",
+                hint: "Unlimited projects, previews, and analytics",
               },
               {
-                value: "snappy",
-                label: "Snappy",
-                hint: "Quick tactile response with light spring",
+                value: "enterprise",
+                label: "Enterprise · Custom",
+                hint: "Dedicated clusters, SAML SSO, and SLA",
               },
             ].map((item) => (
               <RadioGroupCard key={item.value}>
@@ -286,7 +282,6 @@ export function Phase1Demos() {
       <div id="demo-toggle" className="scroll-mt-20">
         <MotionLab
           title="Toggle & ToggleGroup"
-          description="Shared layoutId pill for single-select; Liquid Glass press-lift, drag & sheen for multiple and standalone."
           spring="gentle"
         >
           <div className="flex flex-wrap items-center justify-center gap-8">
@@ -357,7 +352,6 @@ export function Phase1Demos() {
       <div id="demo-slider" className="scroll-mt-20">
         <MotionLab
           title="Slider"
-          description="Steady track with liquid-deformable thumb (stretches with drag velocity + elastic overshoot) and floating value bubble."
           spring="gentle"
         >
           <div className="flex w-full max-w-md flex-col gap-8 pt-4">
@@ -400,7 +394,6 @@ export function Phase1Demos() {
       <div id="demo-input" className="scroll-mt-20">
         <MotionLab
           title="Input & Textarea"
-          description="Subtle elastic pop-up on click that springs back to rest, plus restrained horizontal shake on aria-invalid."
           spring="gentle"
         >
           <div className="flex w-full max-w-md flex-col gap-4">
@@ -468,7 +461,6 @@ export function Phase1Demos() {
       >
         <MotionLab
           title="Badge"
-          description="Layout-aware Q-elastic insertion: new badges pop into place and gently nudge existing neighbors."
           spring="gentle"
         >
           <div className="flex w-full max-w-sm flex-col items-center gap-5">
@@ -528,7 +520,6 @@ export function Phase1Demos() {
 
         <MotionLab
           title="Progress"
-          description="Gentle spring momentum on value jumps + clean indeterminate-to-determinate transition."
           spring="gentle"
         >
           <div className="flex w-full max-w-sm flex-col gap-5">
@@ -574,7 +565,6 @@ export function Phase1Demos() {
       <div id="demo-loading" className="scroll-mt-20">
         <MotionLab
           title="Skeleton & Spinner"
-          description="Directional Velvet shimmer wave (instead of abrupt pulse) + spring-in continuous spinner."
           spring="micro"
         >
           <div className="flex w-full max-w-lg flex-col items-center gap-6 sm:flex-row sm:justify-between">

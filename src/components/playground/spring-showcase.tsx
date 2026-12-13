@@ -3,12 +3,14 @@
 import * as React from "react"
 import { motion } from "motion/react"
 
+import { useSiteTranslations } from "@/data/site-i18n"
 import {
   useVelvetSpring,
-  velvetSprings,
   type VelvetSpringName,
 } from "@/lib/motion"
 import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Card } from "@/components/ui/card"
 
 const SPRING_META: {
   name: VelvetSpringName
@@ -16,24 +18,24 @@ const SPRING_META: {
   usage: string
 }[] = [
   {
-    name: "micro",
-    label: "Micro",
-    usage: "Icon nudges, badges, OTP cells",
-  },
-  {
-    name: "snappy",
-    label: "Snappy",
-    usage: "Button tap, Switch, Checkbox, Toggle",
+    name: "gentle",
+    label: "Gentle",
+    usage: "Default fluid surfaces and panels",
   },
   {
     name: "velvet",
     label: "Velvet",
-    usage: "Dialog, Popover, Dropdown, Tabs",
+    usage: "Overlays, tabs, and shared layouts",
   },
   {
-    name: "gentle",
-    label: "Gentle",
-    usage: "Accordion, Sheet, Drawer, height",
+    name: "snappy",
+    label: "Snappy",
+    usage: "Responsive interactive controls",
+  },
+  {
+    name: "micro",
+    label: "Micro",
+    usage: "Badges, tooltips, and keycaps",
   },
 ]
 
@@ -51,50 +53,53 @@ function SpringTrack({
   onToggle: () => void
 }) {
   const spring = useVelvetSpring(name)
-  const raw = velvetSprings[name]
 
   return (
-    <button
-      type="button"
+    <Card
+      interactive
+      size="sm"
+      role="button"
+      tabIndex={0}
       onClick={onToggle}
-      className="group flex flex-col gap-3 rounded-xl border border-border bg-background/80 p-3.5 text-left transition-colors hover:bg-muted/40"
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault()
+          onToggle()
+        }
+      }}
+      className="gap-3 rounded-3xl p-4 text-left shadow-none"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-foreground">{label}</span>
-        <span className="font-mono text-[10px] text-muted-foreground">
-          k={raw.stiffness} d={raw.damping} m={raw.mass}
-        </span>
       </div>
 
-      <div className="relative h-7 w-full overflow-hidden rounded-full border border-border bg-muted/50 p-1">
+      <div className="relative h-7 w-full overflow-hidden rounded-full border border-border/80 bg-muted/55 p-1">
         <motion.div
-          animate={{ x: active ? "calc(100% - 0px)" : "0%" }}
+          animate={{ x: active ? "100%" : "0%" }}
           transition={spring}
-          className="h-full w-1/2 rounded-full bg-primary shadow-xs"
+          className="h-full w-1/2 rounded-full bg-primary"
         />
       </div>
 
-      <span className="text-[11px] text-muted-foreground">{usage}</span>
-    </button>
+      <span className="text-xs text-muted-foreground">{usage}</span>
+    </Card>
   )
 }
 
 export function SpringShowcase({ className }: { className?: string }) {
+  const tChrome = useSiteTranslations("docsChrome")
   const [toggled, setToggled] = React.useState(false)
 
   return (
     <div className={cn("flex w-full flex-col gap-4", className)}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs text-muted-foreground">
-          Click any track to compare all four Velvet spring presets side-by-side.
-        </p>
-        <button
-          type="button"
+      <div className="flex justify-end">
+        <Button
+          size="xs"
+          variant="outline"
           onClick={() => setToggled((prev) => !prev)}
-          className="text-xs font-medium text-foreground underline underline-offset-4 hover:text-primary/80"
         >
-          Trigger all
-        </button>
+          {tChrome("triggerAll")}
+        </Button>
       </div>
       <div className="grid w-full grid-cols-1 gap-3 sm:grid-cols-2">
         {SPRING_META.map((item) => (

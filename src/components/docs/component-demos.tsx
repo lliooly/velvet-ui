@@ -18,11 +18,20 @@ import {
 } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 
-import type { ComponentSlug } from "@/data/docs-nav"
+import type { Phase2Slug } from "@/data/components-phase2"
+import { COMPONENT_PHASE_MAP, type ComponentSlug } from "@/data/docs-nav"
 import {
   ComponentExampleDemoPhase2,
   ComponentPrimaryDemoPhase2,
 } from "@/components/docs/component-demos-phase2"
+import {
+  ComponentExampleDemoPhase3,
+  ComponentPrimaryDemoPhase3,
+} from "@/components/docs/component-demos-phase3"
+import {
+  ComponentExampleDemoPhase4,
+  ComponentPrimaryDemoPhase4,
+} from "@/components/docs/component-demos-phase4"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -61,10 +70,10 @@ function BadgePrimaryDemo() {
 
 function BadgeTagsDemo() {
   const [tags, setTags] = React.useState([
-    "Liquid Glass",
-    "Base UI",
-    "Motion",
-    "Frosted",
+    "Production",
+    "API v2",
+    "Billing",
+    "Security",
   ])
   const [count, setCount] = React.useState(1)
 
@@ -206,7 +215,7 @@ function CheckboxPrimaryDemo() {
           checked={checks.motion}
           onCheckedChange={(v) => setChecks((p) => ({ ...p, motion: v }))}
         />
-        <span>Q-elastic spring physics</span>
+        <span>Deployment status alerts</span>
       </label>
 
       <label className="flex cursor-pointer items-center gap-2.5 pl-4 text-sm">
@@ -214,7 +223,7 @@ function CheckboxPrimaryDemo() {
           checked={checks.reduced}
           onCheckedChange={(v) => setChecks((p) => ({ ...p, reduced: v }))}
         />
-        <span>Frosted glass sheen</span>
+        <span>Weekly usage summary</span>
       </label>
 
       <label className="flex cursor-pointer items-center gap-2.5 pl-4 text-sm">
@@ -222,7 +231,7 @@ function CheckboxPrimaryDemo() {
           checked={checks.haptics}
           onCheckedChange={(v) => setChecks((p) => ({ ...p, haptics: v }))}
         />
-        <span>Pointer-follow magnetism</span>
+        <span>Security &amp; audit logs</span>
       </label>
     </div>
   )
@@ -337,7 +346,7 @@ function ProgressPrimaryDemo() {
 }
 
 function RadioGroupPrimaryDemo() {
-  const [plan, setPlan] = React.useState("velvet")
+  const [plan, setPlan] = React.useState("pro")
 
   return (
     <RadioGroup
@@ -347,19 +356,19 @@ function RadioGroupPrimaryDemo() {
     >
       {[
         {
-          value: "gentle",
-          label: "Gentle",
-          hint: "Silky unhurried Liquid Glass bounce",
+          value: "starter",
+          label: "Starter · $19/mo",
+          hint: "Up to 5 team members and 100 GB bandwidth",
         },
         {
-          value: "velvet",
-          label: "Velvet",
-          hint: "Balanced elastic & restrained feel",
+          value: "pro",
+          label: "Pro · $49/mo",
+          hint: "Unlimited projects, previews, and analytics",
         },
         {
-          value: "snappy",
-          label: "Snappy",
-          hint: "Quick tactile response with light spring",
+          value: "enterprise",
+          label: "Enterprise · Custom",
+          hint: "Dedicated clusters, SAML SSO, and SLA",
         },
       ].map((item) => (
         <RadioGroupCard key={item.value}>
@@ -586,7 +595,7 @@ function ToggleGroupPrimaryDemo() {
     <div className="flex flex-wrap items-center justify-center gap-8">
       <div className="flex flex-col items-center gap-2">
         <span className="text-xs text-muted-foreground">
-          Single (shared layoutId)
+          Text Alignment
         </span>
         <ToggleGroup
           value={alignment}
@@ -610,7 +619,7 @@ function ToggleGroupPrimaryDemo() {
 
       <div className="flex flex-col items-center gap-2">
         <span className="text-xs text-muted-foreground">
-          Multiple (Liquid lift + drag)
+          Text Formatting
         </span>
         <ToggleGroup
           multiple
@@ -664,8 +673,12 @@ export function ComponentPrimaryDemo({ slug }: { slug: ComponentSlug }) {
       return <TogglePrimaryDemo />
     case "toggle-group":
       return <ToggleGroupPrimaryDemo />
-    default:
-      return <ComponentPrimaryDemoPhase2 slug={slug} />
+    default: {
+      const phase = COMPONENT_PHASE_MAP[slug]
+      if (phase === 2) return <ComponentPrimaryDemoPhase2 slug={slug as Phase2Slug} />
+      if (phase === 3) return <ComponentPrimaryDemoPhase3 slug={slug} />
+      return <ComponentPrimaryDemoPhase4 slug={slug} />
+    }
   }
 }
 
@@ -687,6 +700,11 @@ export function ComponentExampleDemo({ exampleId }: { exampleId: string }) {
       return <SkeletonCardDemo />
     case "spinner-button":
       return <SpinnerInlineDemo />
+    case "tabs-line":
+      return <ComponentExampleDemoPhase3 exampleId={exampleId} />
+    case "chart-area":
+    case "chart-line":
+      return <ComponentExampleDemoPhase4 exampleId={exampleId} />
     default:
       return <ComponentExampleDemoPhase2 exampleId={exampleId} />
   }

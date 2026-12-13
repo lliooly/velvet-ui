@@ -238,10 +238,9 @@ function DrawerDemo() {
       </DrawerTrigger>
       <DrawerContent className="mx-auto max-w-lg">
         <DrawerHeader>
-          <DrawerTitle>Liquid Glass Drawer</DrawerTitle>
+          <DrawerTitle>Display Settings</DrawerTitle>
           <DrawerDescription>
-            Drag downward on the handle or panel to dismiss smoothly, or release
-            to spring back.
+            Adjust surface contrast or drag downward to dismiss smoothly.
           </DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-4 p-6">
@@ -277,14 +276,14 @@ function PopoverDemo() {
           </PopoverTrigger>
           <PopoverContent side={side} className="w-76">
             <PopoverHeader>
-              <PopoverTitle>Motion Tuning</PopoverTitle>
+              <PopoverTitle>Rate Limit Threshold</PopoverTitle>
               <PopoverDescription>
-                Direction-aware frosted popover anchored to {side}.
+                Configure requests per second for your {side} edge region.
               </PopoverDescription>
             </PopoverHeader>
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-medium">Stiffness</span>
+                <span className="font-medium">Max req/sec</span>
                 <span className="font-mono text-muted-foreground tabular-nums">
                   {stiffness}
                 </span>
@@ -327,7 +326,7 @@ function HoverCardDemo() {
     <HoverCard>
       <HoverCardTrigger render={<Button variant="outline" />}>
         <SparklesIcon data-icon="inline-start" />
-        @velvet-ui
+        @acme-cloud
       </HoverCardTrigger>
       <HoverCardContent className="w-80">
         <div className="flex flex-col gap-3">
@@ -337,17 +336,17 @@ function HoverCardDemo() {
                 <SparklesIcon className="size-4" />
               </span>
               <div className="flex flex-col">
-                <span className="text-sm font-semibold">Velvet UI</span>
+                <span className="text-sm font-semibold">Acme Cloud</span>
                 <span className="text-xs text-muted-foreground">
-                  @velvet-ui
+                  @acme-cloud
                 </span>
               </div>
             </div>
-            <Badge variant="secondary">base-luma</Badge>
+            <Badge variant="secondary">Enterprise</Badge>
           </div>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            Motion-crafted shadcn/ui components built on Base UI primitives with
-            Apple Liquid Glass spring elasticity and frosted surfaces.
+            Managed edge infrastructure, automated CI/CD previews, and real-time
+            observability for modern engineering teams.
           </p>
         </div>
       </HoverCardContent>
@@ -556,7 +555,7 @@ function CommandDemo() {
           </CommandItem>
           <CommandItem>
             <SparklesIcon />
-            <span>Open Motion Lab</span>
+            <span>Open Showcase</span>
             <CommandShortcut>⌘M</CommandShortcut>
           </CommandItem>
           <CommandItem>
