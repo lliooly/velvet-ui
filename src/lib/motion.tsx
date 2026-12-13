@@ -12,36 +12,36 @@ import {
 
 /**
  * Velvet UI spring presets.
- * Calibrated around an Apple Liquid Glass feel:
- * unhurried, Q-elastic, fluid, and restrained (single gentle overshoot, zero jitter).
+ * Calibrated for a fluid, tactile, and restrained feel:
+ * silky deceleration with quasi-critical damping so surfaces never overshoot off-screen.
  */
 export const velvetSprings = {
-  /** Primary unhurried Q-elastic feel (signature Velvet default) */
+  /** Primary unhurried, silky feel (signature Velvet default) */
   gentle: {
     type: "spring" as const,
-    stiffness: 150,
-    damping: 16,
+    stiffness: 170,
+    damping: 23,
     mass: 1,
   },
-  /** Balanced Liquid Glass spring for overlays, shared layouts, and morphs */
+  /** Balanced spring for overlays, shared layouts, and morphs */
   velvet: {
     type: "spring" as const,
-    stiffness: 175,
-    damping: 17,
+    stiffness: 200,
+    damping: 24,
     mass: 0.95,
   },
-  /** Responsive tactile spring for interactive controls (still silky & Q-elastic) */
+  /** Responsive tactile spring for interactive controls */
   snappy: {
     type: "spring" as const,
-    stiffness: 210,
-    damping: 18,
+    stiffness: 240,
+    damping: 25,
     mass: 0.9,
   },
   /** Crisp micro-feedback for badges, tooltips, and icon transitions */
   micro: {
     type: "spring" as const,
-    stiffness: 250,
-    damping: 20,
+    stiffness: 280,
+    damping: 27,
     mass: 0.85,
   },
 } as const
@@ -93,8 +93,8 @@ export function getSideOrigin(side: VelvetSide = "bottom"): string {
 }
 
 /**
- * Anisotropic Apple Liquid Glass droplet morph keyframes for dropdowns & popovers.
- * Condenses into a rounded droplet neck at the trigger edge and blooms elastically.
+ * Anisotropic droplet expansion keyframes for dropdowns & popovers.
+ * Condenses smoothly at the trigger edge and blooms cleanly into place.
  */
 export function getDropletMotion(side: VelvetSide = "bottom") {
   const isVertical = side === "top" || side === "bottom"
@@ -282,13 +282,23 @@ export function useVelvetLayoutEnabled(localDisabled = false): boolean {
   return !localDisabled && !globalDisabled && !ancestorLocked
 }
 
+/**
+ * Context used by unified group containers (e.g. ButtonGroup) so child controls
+ * defer press-lift, magnetic drag, and sheen to the whole group as a single unit.
+ */
+export const VelvetGroupMotionContext = React.createContext<boolean>(false)
+
+export function useVelvetInGroup(): boolean {
+  return React.useContext(VelvetGroupMotionContext)
+}
+
 export interface LiquidInteractionOptions {
   disabled?: boolean
-  /** Scale applied while pressed (Liquid Glass lens lift) */
+  /** Subtle scale applied while pressed */
   pressScale?: number
   /** Maximum magnetic drag offset in px while held */
   maxDrag?: number
-  /** Magnetic drag resistance factor (0.1 - 0.35) */
+  /** Magnetic drag resistance factor (0.08 - 0.25) */
   dragFactor?: number
   /** Radius of the pointer-following frosted sheen in px */
   sheenSize?: number
@@ -297,18 +307,18 @@ export interface LiquidInteractionOptions {
 }
 
 /**
- * Shared Apple Liquid Glass interaction hook:
+ * Shared Velvet tactile glass interaction hook:
  * - Pointer-following frosted sheen light (works with both mouse hover & touch press)
- * - Press-to-enlarge lens lift + magnetic rubber-band drag in any direction while held
- * - Q-elastic spring snap-back on release
+ * - Subtle press lift + bounded magnetic drag while held
+ * - Smooth spring snap-back on release
  */
 export function useLiquidInteraction({
   disabled = false,
-  pressScale = 1.04,
-  maxDrag = 8,
-  dragFactor = 0.18,
+  pressScale = 1.028,
+  maxDrag = 6,
+  dragFactor = 0.14,
   sheenSize = 110,
-  sheenOpacity = 0.24,
+  sheenOpacity = 0.2,
 }: LiquidInteractionOptions = {}) {
   const { timeScale, disabled: globalDisabled } = useVelvetMotion()
   const isStatic = disabled || globalDisabled
@@ -342,6 +352,28 @@ export function useLiquidInteraction({
   const originRef = React.useRef<{ x: number; y: number } | null>(null)
   const elementRef = React.useRef<HTMLElement | null>(null)
   const isPressedRef = React.useRef(false)
+  const isHoveredRef = React.useRef(false)
+  const idleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+  const detachWindowListenersRef = React.useRef<(() => void) | null>(null)
+  const [engaged, setEngaged] = React.useState(false)
+
+  const clearIdleTimer = React.useCallback(() => {
+    if (idleTimerRef.current !== null) {
+      clearTimeout(idleTimerRef.current)
+      idleTimerRef.current = null
+    }
+  }, [])
+
+  const scheduleDisengage = React.useCallback(() => {
+    clearIdleTimer()
+    const settleMs = Math.round(420 / Math.max(0.25, timeScale))
+    idleTimerRef.current = setTimeout(() => {
+      idleTimerRef.current = null
+      if (!isPressedRef.current && !isHoveredRef.current) {
+        setEngaged(false)
+      }
+    }, settleMs)
+  }, [clearIdleTimer, timeScale])
 
   const updateSheen = React.useCallback(
     (clientX: number, clientY: number, el?: HTMLElement | null) => {
@@ -354,20 +386,38 @@ export function useLiquidInteraction({
     [sheenX, sheenY]
   )
 
+  const detachWindowListeners = React.useCallback(() => {
+    detachWindowListenersRef.current?.()
+    detachWindowListenersRef.current = null
+  }, [])
+
   const resetPress = React.useCallback(() => {
     isPressedRef.current = false
     originRef.current = null
+    detachWindowListeners()
     rawX.set(0)
     rawY.set(0)
     rawScale.set(1)
-  }, [rawX, rawY, rawScale])
+  }, [detachWindowListeners, rawX, rawY, rawScale])
 
   React.useEffect(() => {
     if (isStatic) {
+      isHoveredRef.current = false
+      clearIdleTimer()
       resetPress()
       sheenOpacityVal.set(0)
-      return
     }
+  }, [isStatic, clearIdleTimer, resetPress, sheenOpacityVal])
+
+  React.useEffect(() => {
+    return () => {
+      clearIdleTimer()
+      detachWindowListeners()
+    }
+  }, [clearIdleTimer, detachWindowListeners])
+
+  const attachWindowListeners = React.useCallback(() => {
+    detachWindowListeners()
 
     const handleWindowMove = (e: PointerEvent) => {
       if (!isPressedRef.current || !originRef.current) return
@@ -384,25 +434,30 @@ export function useLiquidInteraction({
     const handleWindowUp = () => {
       if (!isPressedRef.current) return
       resetPress()
-      // Keep sheen softly visible if pointer is still hovering; fade out on touch
-      sheenOpacityVal.set(0)
+      sheenOpacityVal.set(isHoveredRef.current ? sheenOpacity * 0.75 : 0)
+      if (!isHoveredRef.current) {
+        scheduleDisengage()
+      }
     }
 
     window.addEventListener("pointermove", handleWindowMove, { passive: true })
     window.addEventListener("pointerup", handleWindowUp)
     window.addEventListener("pointercancel", handleWindowUp)
-    return () => {
+
+    detachWindowListenersRef.current = () => {
       window.removeEventListener("pointermove", handleWindowMove)
       window.removeEventListener("pointerup", handleWindowUp)
       window.removeEventListener("pointercancel", handleWindowUp)
     }
   }, [
-    isStatic,
+    detachWindowListeners,
     dragFactor,
     maxDrag,
     rawX,
     rawY,
     resetPress,
+    scheduleDisengage,
+    sheenOpacity,
     sheenOpacityVal,
     updateSheen,
   ])
@@ -411,6 +466,9 @@ export function useLiquidInteraction({
     () => ({
       onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
         if (isStatic) return
+        isHoveredRef.current = true
+        clearIdleTimer()
+        setEngaged(true)
         elementRef.current = e.currentTarget
         updateSheen(e.clientX, e.clientY, e.currentTarget)
         sheenOpacityVal.set(sheenOpacity * 0.75)
@@ -422,28 +480,45 @@ export function useLiquidInteraction({
       },
       onPointerLeave: () => {
         if (isStatic) return
+        isHoveredRef.current = false
         if (!isPressedRef.current) {
           sheenOpacityVal.set(0)
+          scheduleDisengage()
         }
       },
       onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
         if (isStatic) return
+        clearIdleTimer()
+        setEngaged(true)
         elementRef.current = e.currentTarget
         isPressedRef.current = true
         originRef.current = { x: e.clientX, y: e.clientY }
+        attachWindowListeners()
         updateSheen(e.clientX, e.clientY, e.currentTarget)
         sheenOpacityVal.set(sheenOpacity)
         rawScale.set(pressScale)
       },
     }),
-    [isStatic, pressScale, sheenOpacity, sheenOpacityVal, rawScale, updateSheen]
+    [
+      isStatic,
+      attachWindowListeners,
+      clearIdleTimer,
+      pressScale,
+      scheduleDisengage,
+      sheenOpacity,
+      sheenOpacityVal,
+      rawScale,
+      updateSheen,
+    ]
   )
 
   const sheenBackground = useMotionTemplate`radial-gradient(${sheenSize}px circle at ${sheenX}px ${sheenY}px, color-mix(in oklch, var(--foreground) 16%, white 84%), transparent 72%)`
+  const isActive = !isStatic && engaged
 
   return {
     isStatic,
-    motionStyle: isStatic ? undefined : { x, y, scale },
+    isActive,
+    motionStyle: isActive ? { x, y, scale } : undefined,
     sheenStyle: {
       background: sheenBackground,
       opacity: isStatic ? 0 : smoothSheenOpacity,
