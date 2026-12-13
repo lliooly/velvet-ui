@@ -49,7 +49,7 @@ pnpm check
 pnpm build
 ```
 
-`pnpm check` 会依次执行 ESLint、Next.js 路由类型生成与 TypeScript 类型检查、`shadcn registry validate` 以及注册表零漂移检查。
+`pnpm check` 会依次执行 ESLint、Next.js 路由类型生成与 TypeScript 类型检查、`shadcn registry validate`、注册表零漂移检查以及 npm 包（`velvet-kit`）构建与导出校验。
 
 ## 依赖与维护
 

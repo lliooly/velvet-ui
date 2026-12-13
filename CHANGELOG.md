@@ -6,6 +6,17 @@
 
 - 暂无未发布变更。
 
+## [0.1.1] - 2026-12-13
+
+### Added
+
+- **`velvet-kit` npm 包分发**：新增零侵入构建脚本与导出校验（`pnpm pkg:build` / `pnpm pkg:check`），将全部 64 个注册表模块 + `utils` 编译为原生 ESM 与 `.d.ts`（73 个子路径导出），`velvet-kit/styles.css` 内置 Tailwind CSS v4 `@source`。
+- **自动化 OIDC 发布**：`Release` 工作流接入 npmjs.org OIDC Trusted Publishing（无需长期 `NPM_TOKEN`），`Code Check` 新增独立 `package` 构建与 `npm pack --dry-run` 校验任务。
+
+### Changed
+
+- 生产文档与注册表域名正式切换至 `https://velvet.shishishi.cc`，通过 `vercel.json` 为 `/r/*.json` 配置 CORS、边缘缓存与安全响应头。
+
 ## [0.1.0] - 2026-12-13
 
 ### Added
@@ -23,7 +34,8 @@
   - **Phase 4（反馈、数据与组合，15 项）**：`alert`、`avatar`、`button-group`、`calendar`、`chart`、`empty`、`field`、`input-group`、`input-otp`、`item`、`kbd`、`label`、`native-select`、`table`、`toast`。
 - **完整 shadcn Registry**：注册全部 64 个条目（`registry:lib` 4 项、`registry:hook` 1 项、`registry:ui` 59 项），源码目录与 `public/r/*.json` 构建输出保持单一事实来源。
 - **文档站与演示**：Next.js 16 + Turbopack 双语文档站（English / 简体中文），内置 `⌘K` 全局命令面板、Shiki 语法高亮、API 属性表、弹簧对比卡片与实时 Motion Lab。
-- **工程化与发布基础设施**：借鉴 shadcn/ui 的并行 CI 流水线（ESLint、TypeScript、Registry 校验与漂移检查、Next.js 生产构建）、自动化 SemVer Release 打包与 SHA-256 校验、Dependabot 每周依赖维护及社区治理文件。
+- **工程化与发布基础设施**：借鉴 shadcn/ui 的并行 CI 流水线（ESLint、TypeScript、Registry 校验与漂移检查、npm 包构建检验、Next.js 生产构建）、自动化 SemVer Release 打包与 SHA-256 校验、npm 包（`velvet-kit`）发布流水线、Dependabot 每周依赖维护及社区治理文件。
 
-[Unreleased]: https://github.com/lliooly/velvet-ui/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/lliooly/velvet-ui/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/lliooly/velvet-ui/releases/tag/v0.1.1
 [0.1.0]: https://github.com/lliooly/velvet-ui/releases/tag/v0.1.0

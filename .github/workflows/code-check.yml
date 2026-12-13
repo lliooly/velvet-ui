@@ -75,6 +75,25 @@ jobs:
           (cd /tmp/velvet-release-dry-run && sha256sum -c SHA256SUMS.txt)
           rm -rf /tmp/velvet-release-dry-run
 
+  package:
+    name: npm Package Build & Pack Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup environment
+        uses: ./.github/actions/setup-env
+
+      - name: Build and verify velvet-kit npm package
+        run: |
+          pnpm pkg:build
+          pnpm pkg:check
+          npm pack --dry-run ./dist/package
+
   build:
     name: Build (Next.js Production)
     runs-on: ubuntu-latest

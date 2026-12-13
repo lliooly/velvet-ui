@@ -2,13 +2,13 @@
   <img src="src/app/icon.svg" alt="Velvet UI" width="96" height="96">
   <h1>Velvet UI</h1>
   <p>为 shadcn/ui 注入物理弹簧与克制微交互</p>
-  <p><strong>0.1.0</strong> · 64 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
+  <p><strong>0.1.1</strong> · 64 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
   <p><a href="https://velvet.shishishi.cc">在线文档</a> · <a href="#安装">快速安装</a> · <a href="#特性与模块">系统与组件</a> · <a href="#从源码构建">从源码构建</a> · <a href="CHANGELOG.md">更新记录</a></p>
 </div>
 
 Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/react`）与 **Tailwind CSS v4** 构建的 shadcn/ui 动效组件注册表。所有组件围绕「流动、微弹、克制」的物理手感打磨，在保留无障碍交互与可拷贝源码特性的同时，提供 55 个文档化 UI 组件、5 个系统级模块、中英双语文档站与实时 Motion Lab 调试器。
 
-## 0.1.0 概览
+## 0.1.1 概览
 
 - 提供统一动效核心 `VelvetMotionProvider`，内置 `gentle`、`velvet`、`snappy`、`micro` 四档准临界阻尼弹簧预设，支持精确 `timeScale` 慢放校准、手势拖拽、`VelvetLayoutGuard` 与 `prefers-reduced-motion` 自动降级。
 - 完成四阶段共 55 个文档化 UI 组件（基础与表单 13 项、浮层与弹出 12 项、导航与布局 15 项、反馈与数据 15 项），以及 `Progressive Blur`、`Dark Mode`、`Color Mode Picker`、`Locale Switcher` 4 个系统 UI 原语。
@@ -29,6 +29,31 @@ Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/rea
 | `registry:lib` | 4 | 核心引擎与工具：`motion`、`theme-transition`、`color-mode`、`i18n` |
 | `registry:hook` | 1 | 响应式视口 Hook：`use-mobile`（供 `sidebar` 等布局组件复用） |
 | `registry:ui` | 59 | 55 个文档化 UI 组件与 4 个系统控件：`progressive-blur`、`dark-mode`、`color-mode-picker`、`locale-switcher` |
+
+### 方式一：通过 pnpm 直接安装（`velvet-kit`）
+
+无需配置 Token 或 `.npmrc`，任何项目一句命令即可安装与升级（pnpm 默认自动补齐核心 peer 依赖 `@base-ui/react`、`motion`、`lucide-react`）：
+
+```sh
+pnpm add velvet-kit
+```
+
+在全局样式（如 `src/app/globals.css`）中引入主题样式（内置 Tailwind CSS v4 `@source`，自动扫描组件类名）：
+
+```css
+@import "tailwindcss";
+@import "velvet-kit/styles.css";
+```
+
+按子路径按需导入组件与动效引擎（仅在使用 `calendar`、`carousel`、`chart`、`command`、`dark-mode`、`input-otp`、`resizable` 时才需安装对应可选依赖）：
+
+```tsx
+import { Button } from "velvet-kit/button"
+import { Dialog, DialogContent, DialogTrigger } from "velvet-kit/dialog"
+import { VelvetMotionProvider } from "velvet-kit/motion"
+```
+
+### 方式二：通过 shadcn CLI 拷贝源码
 
 在项目的 `components.json` 中声明 `@velvet` 注册表命名空间：
 
@@ -116,7 +141,9 @@ pnpm dev
 pnpm registry:build     # 根据 registry.json 构建 public/r/*.json
 pnpm registry:validate  # 使用 shadcn CLI 校验注册表结构
 pnpm registry:check     # 核对清单完整性、文档导航覆盖及 public/r 零漂移
-pnpm check              # 依次执行 lint、typecheck、registry:validate 与 registry:check
+pnpm pkg:build          # 构建 npm 包 velvet-kit（输出至 dist/package/）
+pnpm pkg:check          # 校验子路径导出、相对 ESM 路径、"use client" 与 styles.css
+pnpm check              # 依次执行 lint、typecheck、registry 与 package 全量检查
 pnpm build              # 构建 Next.js 生产文档站
 pnpm release:prepare    # 生成离线注册表归档、清单、校验和与发布说明（输出至 dist/）
 ```

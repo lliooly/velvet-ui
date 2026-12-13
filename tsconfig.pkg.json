@@ -1,0 +1,34 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": false,
+    "sourceMap": false,
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist/package",
+    "paths": {
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "src/components/ui/**/*.ts",
+    "src/components/ui/**/*.tsx",
+    "src/hooks/use-mobile.ts",
+    "src/lib/color-mode.tsx",
+    "src/lib/i18n.tsx",
+    "src/lib/motion.tsx",
+    "src/lib/theme-transition.ts",
+    "src/lib/utils.ts"
+  ],
+  "exclude": ["node_modules", ".next", "dist"]
+}

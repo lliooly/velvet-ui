@@ -272,6 +272,12 @@ const releaseNotesLines = [
   changelogSection ||
     `发布 Velvet UI ${version}，包含完整的 ${manifestItems.length} 个 shadcn 注册表条目（${typeSummary}）。`,
   "",
+  "### 通过 pnpm 安装（npmjs.org）",
+  "",
+  "```sh",
+  `pnpm add velvet-kit@${version}`,
+  "```",
+  "",
   "### 发布产物",
   "",
   "| 文件 | 大小 | 说明 |",
