@@ -5,7 +5,9 @@ import {
   DARK_MODE_CSS_SNIPPET,
   DARK_MODE_LAYOUT_SNIPPET,
   DARK_MODE_USAGE_SNIPPET,
+  SYSTEM_PACKAGE_IMPORTS,
 } from "@/data/system-snippets"
+import { buildVelvetPackageInstallTarget } from "@/lib/cli-commands"
 import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
 import { DarkModePageView } from "@/components/docs/system-pages-client"
 
@@ -22,6 +24,14 @@ export default function SystemDarkModePage() {
     <DarkModePageView
       darkModeSource={darkModeSource}
       transitionSource={transitionSource}
+      highlightedPackageCommands={highlightCliCommands(
+        "install",
+        buildVelvetPackageInstallTarget(["next-themes", "lucide-react", "motion"])
+      )}
+      highlightedPackageImport={highlightCode(
+        SYSTEM_PACKAGE_IMPORTS["dark-mode"],
+        "tsx"
+      )}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
         "https://velvet.shishishi.cc/r/dark-mode.json"

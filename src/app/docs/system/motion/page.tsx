@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
 
 import { readSystemLibSource } from "@/data/docs-source"
+import { SYSTEM_PACKAGE_IMPORTS } from "@/data/system-snippets"
+import { VELVET_NPM_PACKAGE } from "@/lib/cli-commands"
 import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
 import { MotionCorePageView } from "@/components/docs/system-pages-client"
 
@@ -15,6 +17,14 @@ export default function SystemMotionPage() {
     <MotionCorePageView
       motionSource={motionSource}
       highlightedMotionSource={highlightCode(motionSource, "tsx")}
+      highlightedPackageCommands={highlightCliCommands(
+        "install",
+        VELVET_NPM_PACKAGE
+      )}
+      highlightedPackageImport={highlightCode(
+        SYSTEM_PACKAGE_IMPORTS.motion,
+        "tsx"
+      )}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
         "https://velvet.shishishi.cc/r/motion.json"

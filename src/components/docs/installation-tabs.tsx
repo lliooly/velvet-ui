@@ -2,10 +2,14 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Code2Icon, TerminalIcon } from "lucide-react"
+import { Code2Icon, PackageIcon, TerminalIcon } from "lucide-react"
 
 import { useSiteTranslations } from "@/data/site-i18n"
-import { type PackageManager } from "@/lib/cli-commands"
+import {
+  buildVelvetPackageInstallTarget,
+  VELVET_NPM_PACKAGE,
+  type PackageManager,
+} from "@/lib/cli-commands"
 import { CliCommand } from "@/components/docs/cli-command"
 import { CodeBlock } from "@/components/docs/code-block"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -16,6 +20,9 @@ export interface InstallationTabsProps {
   dependencies: string[]
   sourceCode: string
   highlightedSourceCode?: string
+  highlightedPackageCommands?: Partial<Record<PackageManager, string>>
+  packageImportCode?: string
+  highlightedPackageImport?: string
   highlightedCliCommands?: Partial<Record<PackageManager, string>>
   highlightedInstallCommands?: Partial<Record<PackageManager, string>>
   sourceFilePath: string
@@ -23,20 +30,32 @@ export interface InstallationTabsProps {
 }
 
 export function InstallationTabs({
+  slug,
   registryUrl,
   dependencies,
   sourceCode,
   highlightedSourceCode,
+  highlightedPackageCommands,
+  packageImportCode,
+  highlightedPackageImport,
   highlightedCliCommands,
   highlightedInstallCommands,
   sourceFilePath,
   requiresMotionCore = true,
 }: InstallationTabsProps) {
   const tChrome = useSiteTranslations("docsChrome")
+  const packageInstallTarget = React.useMemo(
+    () => buildVelvetPackageInstallTarget(dependencies),
+    [dependencies]
+  )
 
   return (
-    <Tabs defaultValue="cli" className="w-full gap-4">
+    <Tabs defaultValue="package" className="w-full gap-4">
       <TabsList className="h-9">
+        <TabsTrigger value="package" className="gap-1.5 px-3 text-xs">
+          <PackageIcon className="size-3.5" />
+          {tChrome("packageTab")}
+        </TabsTrigger>
         <TabsTrigger value="cli" className="gap-1.5 px-3 text-xs">
           <TerminalIcon className="size-3.5" />
           {tChrome("cli")}
@@ -46,6 +65,24 @@ export function InstallationTabs({
           {tChrome("manual")}
         </TabsTrigger>
       </TabsList>
+
+      <TabsContent value="package">
+        <div className="flex flex-col gap-3">
+          <CliCommand
+            mode="install"
+            target={packageInstallTarget}
+            highlightedCommands={highlightedPackageCommands}
+          />
+          {packageImportCode ? (
+            <CodeBlock
+              code={packageImportCode}
+              highlightedHtml={highlightedPackageImport}
+              language="tsx"
+              filename={`${VELVET_NPM_PACKAGE}/${slug}`}
+            />
+          ) : null}
+        </div>
+      </TabsContent>
 
       <TabsContent value="cli">
         <CliCommand

@@ -7,6 +7,10 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 import { COMPONENT_DOCS, getComponentDoc } from "@/data/components"
 import { COMPONENT_SLUGS, type ComponentSlug } from "@/data/docs-nav"
 import { readUiComponentSource } from "@/data/docs-source"
+import {
+  buildVelvetPackageInstallTarget,
+  rewriteImportToVelvetPackage,
+} from "@/lib/cli-commands"
 import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
 import { CodeBlock } from "@/components/docs/code-block"
 import {
@@ -89,6 +93,12 @@ async function ComponentDocContent({
   const sourceCode = readUiComponentSource(doc.slug)
   const highlightedPreviewCode = highlightCode(doc.previewCode, "tsx")
   const highlightedSourceCode = highlightCode(sourceCode, "tsx")
+  const highlightedPackageCommands = highlightCliCommands(
+    "install",
+    buildVelvetPackageInstallTarget(doc.dependencies)
+  )
+  const packageImportCode = rewriteImportToVelvetPackage(doc.usageImport)
+  const highlightedPackageImport = highlightCode(packageImportCode, "tsx")
   const highlightedCliCommands = highlightCliCommands(
     "shadcn-add",
     doc.registryUrl
@@ -220,6 +230,9 @@ async function ComponentDocContent({
             dependencies={doc.dependencies}
             sourceCode={sourceCode}
             highlightedSourceCode={highlightedSourceCode}
+            highlightedPackageCommands={highlightedPackageCommands}
+            packageImportCode={packageImportCode}
+            highlightedPackageImport={highlightedPackageImport}
             highlightedCliCommands={highlightedCliCommands}
             highlightedInstallCommands={highlightedInstallCommands}
             sourceFilePath={doc.sourcePath}

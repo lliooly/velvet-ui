@@ -21,6 +21,7 @@ import {
   LOCALIZATION_SSR_SNIPPET,
   PROGRESSIVE_BLUR_PREVIEW_CODE,
   PROGRESSIVE_BLUR_USAGE_CODE,
+  SYSTEM_PACKAGE_IMPORTS,
 } from "@/data/system-snippets"
 import { type PackageManager } from "@/lib/cli-commands"
 import {
@@ -265,11 +266,15 @@ const MOTION_EXPORTS: PropDoc[] = [
 export function MotionCorePageView({
   motionSource,
   highlightedMotionSource,
+  highlightedPackageCommands,
+  highlightedPackageImport,
   highlightedCliCommands,
   highlightedInstallCommands,
 }: {
   motionSource: string
   highlightedMotionSource?: string
+  highlightedPackageCommands?: Partial<Record<PackageManager, string>>
+  highlightedPackageImport?: string
   highlightedCliCommands?: Partial<Record<PackageManager, string>>
   highlightedInstallCommands?: Partial<Record<PackageManager, string>>
 }) {
@@ -301,6 +306,9 @@ export function MotionCorePageView({
           dependencies={["motion"]}
           sourceCode={motionSource}
           highlightedSourceCode={highlightedMotionSource}
+          highlightedPackageCommands={highlightedPackageCommands}
+          packageImportCode={SYSTEM_PACKAGE_IMPORTS.motion}
+          highlightedPackageImport={highlightedPackageImport}
           highlightedCliCommands={highlightedCliCommands}
           highlightedInstallCommands={highlightedInstallCommands}
           sourceFilePath="src/lib/motion.tsx"
@@ -356,12 +364,16 @@ export function ProgressiveBlurPageView({
   highlightedPreviewCode,
   highlightedSourceCode,
   highlightedUsageCode,
+  highlightedPackageCommands,
+  highlightedPackageImport,
   highlightedCliCommands,
 }: {
   sourceCode: string
   highlightedPreviewCode?: string
   highlightedSourceCode?: string
   highlightedUsageCode?: string
+  highlightedPackageCommands?: Partial<Record<PackageManager, string>>
+  highlightedPackageImport?: string
   highlightedCliCommands?: Partial<Record<PackageManager, string>>
 }) {
   const t = useSiteTranslations("systemPages.progressiveBlur")
@@ -396,6 +408,9 @@ export function ProgressiveBlurPageView({
           dependencies={[]}
           sourceCode={sourceCode}
           highlightedSourceCode={highlightedSourceCode}
+          highlightedPackageCommands={highlightedPackageCommands}
+          packageImportCode={SYSTEM_PACKAGE_IMPORTS["progressive-blur"]}
+          highlightedPackageImport={highlightedPackageImport}
           highlightedCliCommands={highlightedCliCommands}
           sourceFilePath="src/components/ui/progressive-blur.tsx"
           requiresMotionCore={false}
@@ -469,6 +484,8 @@ const DARK_MODE_PROPS: PropDoc[] = [
 export function DarkModePageView({
   darkModeSource,
   transitionSource,
+  highlightedPackageCommands,
+  highlightedPackageImport,
   highlightedCliCommands,
   highlightedInstallCommands,
   highlightedCssSnippet,
@@ -479,6 +496,8 @@ export function DarkModePageView({
 }: {
   darkModeSource: string
   transitionSource: string
+  highlightedPackageCommands?: Partial<Record<PackageManager, string>>
+  highlightedPackageImport?: string
   highlightedCliCommands?: Partial<Record<PackageManager, string>>
   highlightedInstallCommands?: Partial<Record<PackageManager, string>>
   highlightedCssSnippet?: string
@@ -634,6 +653,9 @@ export function DarkModePageView({
           dependencies={["next-themes", "lucide-react", "motion"]}
           sourceCode={darkModeSource}
           highlightedSourceCode={highlightedDarkModeSource}
+          highlightedPackageCommands={highlightedPackageCommands}
+          packageImportCode={SYSTEM_PACKAGE_IMPORTS["dark-mode"]}
+          highlightedPackageImport={highlightedPackageImport}
           highlightedCliCommands={highlightedCliCommands}
           highlightedInstallCommands={highlightedInstallCommands}
           sourceFilePath="src/components/ui/dark-mode.tsx"
@@ -710,6 +732,8 @@ const COLOR_MODE_PROPS: PropDoc[] = [
 export function ColorModePageView({
   colorModeLibSource,
   colorModePickerSource,
+  highlightedPackageCommands,
+  highlightedPackageImport,
   highlightedCliCommands,
   highlightedInstallCommands,
   highlightedPickerSource,
@@ -718,6 +742,8 @@ export function ColorModePageView({
 }: {
   colorModeLibSource: string
   colorModePickerSource: string
+  highlightedPackageCommands?: Partial<Record<PackageManager, string>>
+  highlightedPackageImport?: string
   highlightedCliCommands?: Partial<Record<PackageManager, string>>
   highlightedInstallCommands?: Partial<Record<PackageManager, string>>
   highlightedPickerSource?: string
@@ -912,6 +938,9 @@ export function ColorModePageView({
           dependencies={["lucide-react", "motion"]}
           sourceCode={colorModePickerSource}
           highlightedSourceCode={highlightedPickerSource}
+          highlightedPackageCommands={highlightedPackageCommands}
+          packageImportCode={SYSTEM_PACKAGE_IMPORTS["color-mode-picker"]}
+          highlightedPackageImport={highlightedPackageImport}
           highlightedCliCommands={highlightedCliCommands}
           highlightedInstallCommands={highlightedInstallCommands}
           sourceFilePath="src/components/ui/color-mode-picker.tsx"
@@ -1347,6 +1376,8 @@ const LOCALIZATION_PROPS: PropDoc[] = [
 export function LocalizationPageView({
   i18nSource,
   switcherSource,
+  highlightedPackageCommands,
+  highlightedPackageImport,
   highlightedCliCommands,
   highlightedCatalogSnippet,
   highlightedMountSnippet,
@@ -1356,6 +1387,8 @@ export function LocalizationPageView({
 }: {
   i18nSource: string
   switcherSource: string
+  highlightedPackageCommands?: Partial<Record<PackageManager, string>>
+  highlightedPackageImport?: string
   highlightedCliCommands?: Partial<Record<PackageManager, string>>
   highlightedCatalogSnippet?: string
   highlightedMountSnippet?: string
@@ -1478,6 +1511,9 @@ export function LocalizationPageView({
           dependencies={[]}
           sourceCode={i18nSource}
           highlightedSourceCode={highlightedI18nSource}
+          highlightedPackageCommands={highlightedPackageCommands}
+          packageImportCode={SYSTEM_PACKAGE_IMPORTS.i18n}
+          highlightedPackageImport={highlightedPackageImport}
           highlightedCliCommands={highlightedCliCommands}
           sourceFilePath="src/lib/i18n.tsx"
           requiresMotionCore={false}

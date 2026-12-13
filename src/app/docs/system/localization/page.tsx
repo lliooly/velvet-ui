@@ -5,7 +5,9 @@ import {
   LOCALIZATION_CATALOG_SNIPPET,
   LOCALIZATION_MOUNT_SNIPPET,
   LOCALIZATION_SSR_SNIPPET,
+  SYSTEM_PACKAGE_IMPORTS,
 } from "@/data/system-snippets"
+import { VELVET_NPM_PACKAGE } from "@/lib/cli-commands"
 import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
 import { LocalizationPageView } from "@/components/docs/system-pages-client"
 
@@ -22,6 +24,14 @@ export default function SystemLocalizationPage() {
     <LocalizationPageView
       i18nSource={i18nSource}
       switcherSource={switcherSource}
+      highlightedPackageCommands={highlightCliCommands(
+        "install",
+        VELVET_NPM_PACKAGE
+      )}
+      highlightedPackageImport={highlightCode(
+        SYSTEM_PACKAGE_IMPORTS.i18n,
+        "tsx"
+      )}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
         "https://velvet.shishishi.cc/r/i18n.json"

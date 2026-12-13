@@ -4,7 +4,9 @@ import { readSystemUiSource } from "@/data/docs-source"
 import {
   PROGRESSIVE_BLUR_PREVIEW_CODE,
   PROGRESSIVE_BLUR_USAGE_CODE,
+  SYSTEM_PACKAGE_IMPORTS,
 } from "@/data/system-snippets"
+import { VELVET_NPM_PACKAGE } from "@/lib/cli-commands"
 import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
 import { ProgressiveBlurPageView } from "@/components/docs/system-pages-client"
 
@@ -25,6 +27,14 @@ export default function SystemProgressiveBlurPage() {
       )}
       highlightedSourceCode={highlightCode(sourceCode, "tsx")}
       highlightedUsageCode={highlightCode(PROGRESSIVE_BLUR_USAGE_CODE, "tsx")}
+      highlightedPackageCommands={highlightCliCommands(
+        "install",
+        VELVET_NPM_PACKAGE
+      )}
+      highlightedPackageImport={highlightCode(
+        SYSTEM_PACKAGE_IMPORTS["progressive-blur"],
+        "tsx"
+      )}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
         "https://velvet.shishishi.cc/r/progressive-blur.json"

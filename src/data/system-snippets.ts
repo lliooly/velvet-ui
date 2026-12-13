@@ -1,3 +1,40 @@
+export const INSTALLATION_PACKAGE_STYLES_SNIPPET = `@import "tailwindcss";
+@import "velvet-kit/styles.css";`
+
+export const INSTALLATION_PACKAGE_PROVIDER_SNIPPET = `import { VelvetMotionProvider } from "velvet-kit/motion"
+import { ColorModeProvider } from "velvet-kit/color-mode"
+import { DarkModeProvider } from "velvet-kit/dark-mode"
+
+export function Providers({
+  children,
+}: {
+  children: React.ReactNode
+}) {
+  return (
+    <DarkModeProvider>
+      <ColorModeProvider>
+        <VelvetMotionProvider reducedMotion="user">
+          {children}
+        </VelvetMotionProvider>
+      </ColorModeProvider>
+    </DarkModeProvider>
+  )
+}`
+
+export const INSTALLATION_PACKAGE_USAGE_SNIPPET = `import { Button } from "velvet-kit/button"
+
+export function Example() {
+  return <Button>Get Started</Button>
+}`
+
+export const SYSTEM_PACKAGE_IMPORTS = {
+  motion: `import { VelvetMotionProvider, velvetSprings } from "velvet-kit/motion"`,
+  "progressive-blur": `import { ProgressiveBlur } from "velvet-kit/progressive-blur"`,
+  "dark-mode": `import { DarkModeProvider, ModeSwitcher, ModeToggle } from "velvet-kit/dark-mode"`,
+  "color-mode-picker": `import { ColorModeProvider } from "velvet-kit/color-mode"\nimport { ColorModePicker } from "velvet-kit/color-mode-picker"`,
+  i18n: `import { createTypedI18n, defineCatalog, defineMessages } from "velvet-kit/i18n"\nimport { LocaleSwitcher } from "velvet-kit/locale-switcher"`,
+} as const
+
 export const INSTALLATION_COMPONENTS_JSON_SNIPPET = `{
   "$schema": "https://ui.shadcn.com/schema.json",
   "style": "base-luma",

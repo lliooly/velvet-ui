@@ -1,7 +1,11 @@
 import type { Metadata } from "next"
 
 import { readSystemLibSource, readSystemUiSource } from "@/data/docs-source"
-import { COLOR_MODE_ANTI_FOUC_SNIPPET } from "@/data/system-snippets"
+import {
+  COLOR_MODE_ANTI_FOUC_SNIPPET,
+  SYSTEM_PACKAGE_IMPORTS,
+} from "@/data/system-snippets"
+import { VELVET_NPM_PACKAGE } from "@/lib/cli-commands"
 import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
 import { ColorModePageView } from "@/components/docs/system-pages-client"
 
@@ -17,6 +21,14 @@ export default function SystemColorModePage() {
     <ColorModePageView
       colorModeLibSource={colorModeLibSource}
       colorModePickerSource={colorModePickerSource}
+      highlightedPackageCommands={highlightCliCommands(
+        "install",
+        VELVET_NPM_PACKAGE
+      )}
+      highlightedPackageImport={highlightCode(
+        SYSTEM_PACKAGE_IMPORTS["color-mode-picker"],
+        "tsx"
+      )}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
         "https://velvet.shishishi.cc/r/color-mode-picker.json"
