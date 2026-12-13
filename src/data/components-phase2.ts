@@ -21,7 +21,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
     slug: "dialog",
     title: "Dialog",
     description:
-      "Frosted Liquid Glass modal dialog with gentle Q-elastic scale, subtle blur entrance, and full AnimatePresence exit.",
+      "Frosted glass modal dialog with Button-to-Card shared morph, restrained scale, and smooth exit.",
     spring: "gentle",
     dependencies: ["@base-ui/react", "lucide-react", "motion"],
     registryUrl: `${REGISTRY_BASE}/dialog.json`,
@@ -36,7 +36,9 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   DialogTrigger,
 } from "@/components/ui/dialog"`,
     usageCode: `<Dialog>
-  <DialogTrigger render={<Button variant="outline" />}>Open Dialog</DialogTrigger>
+  <DialogTrigger render={<Button variant="outline" />}>
+    Open Dialog
+  </DialogTrigger>
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Edit profile</DialogTitle>
@@ -47,11 +49,13 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
     </DialogFooter>
   </DialogContent>
 </Dialog>`,
-    previewTitle: "Frosted Liquid Glass Dialog",
+    previewTitle: "Frosted Morphing Dialog",
     previewDescription:
       "Backdrop blur fade paired with Q-elastic scale + y-glide + blur settle. Switch to 0.25× to inspect the entrance and exit.",
     previewCode: `<Dialog>
-  <DialogTrigger render={<Button variant="outline" />}>Edit Profile</DialogTrigger>
+  <DialogTrigger render={<Button variant="outline" />}>
+    Edit Profile
+  </DialogTrigger>
   <DialogContent>
     <DialogHeader>
       <DialogTitle>Edit profile</DialogTitle>
@@ -94,7 +98,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
     slug: "alert-dialog",
     title: "Alert Dialog",
     description:
-      "Frosted Liquid Glass confirmation modal for destructive or high-stakes actions with Q-elastic spring pop.",
+      "Frosted glass confirmation modal for destructive or high-stakes actions with smooth spring transition.",
     spring: "gentle",
     dependencies: ["@base-ui/react", "motion"],
     registryUrl: `${REGISTRY_BASE}/alert-dialog.json`,
@@ -129,7 +133,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
 </AlertDialog>`,
     previewTitle: "Confirmation Alert Dialog",
     previewDescription:
-      "Restrained scale + blur pop with frosted backdrop and Liquid Glass action buttons.",
+      "Restrained scale morph with frosted backdrop and tactile action buttons.",
     previewCode: `<AlertDialog>
   <AlertDialogTrigger render={<Button variant="destructive" />}>
     Delete Workspace
@@ -183,7 +187,9 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   SheetTrigger,
 } from "@/components/ui/sheet"`,
     usageCode: `<Sheet>
-  <SheetTrigger render={<Button variant="outline" />}>Open Sheet</SheetTrigger>
+  <SheetTrigger render={<Button variant="outline" />}>
+    Open Sheet
+  </SheetTrigger>
   <SheetContent side="right">
     <SheetHeader>
       <SheetTitle>Inspector</SheetTitle>
@@ -250,11 +256,15 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   DrawerTrigger,
 } from "@/components/ui/drawer"`,
     usageCode: `<Drawer>
-  <DrawerTrigger render={<Button variant="outline" />}>Open Drawer</DrawerTrigger>
+  <DrawerTrigger render={<Button variant="outline" />}>
+    Open Drawer
+  </DrawerTrigger>
   <DrawerContent>
     <DrawerHeader>
       <DrawerTitle>Quick Settings</DrawerTitle>
-      <DrawerDescription>Drag down anywhere on the handle to dismiss.</DrawerDescription>
+      <DrawerDescription>
+        Drag down anywhere on the handle to dismiss.
+      </DrawerDescription>
     </DrawerHeader>
     <DrawerFooter>
       <DrawerClose render={<Button />}>Done</DrawerClose>
@@ -270,7 +280,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   </DrawerTrigger>
   <DrawerContent>
     <DrawerHeader>
-      <DrawerTitle>Liquid Glass Drawer</DrawerTitle>
+      <DrawerTitle>Display Settings</DrawerTitle>
       <DrawerDescription>
         Drag downward smoothly to dismiss, or release to spring back.
       </DrawerDescription>
@@ -318,11 +328,15 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   PopoverTrigger,
 } from "@/components/ui/popover"`,
     usageCode: `<Popover>
-  <PopoverTrigger render={<Button variant="outline" />}>Open Popover</PopoverTrigger>
+  <PopoverTrigger render={<Button variant="outline" />}>
+    Open Popover
+  </PopoverTrigger>
   <PopoverContent>
     <PopoverHeader>
       <PopoverTitle>Dimensions</PopoverTitle>
-      <PopoverDescription>Set the spring stiffness and damping.</PopoverDescription>
+      <PopoverDescription>
+        Set the spring stiffness and damping.
+      </PopoverDescription>
     </PopoverHeader>
   </PopoverContent>
 </Popover>`,
@@ -383,7 +397,9 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
 } from "@/components/ui/tooltip"`,
     usageCode: `<TooltipProvider>
   <Tooltip>
-    <TooltipTrigger render={<Button variant="outline" />}>Hover me</TooltipTrigger>
+    <TooltipTrigger render={<Button variant="outline" />}>
+      Hover me
+    </TooltipTrigger>
     <TooltipContent>Frosted Velvet Tooltip</TooltipContent>
   </Tooltip>
 </TooltipProvider>`,
@@ -429,7 +445,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
     slug: "hover-card",
     title: "Hover Card",
     description:
-      "Frosted Liquid Glass preview card with side-aware Q-elastic entrance and smooth blur fade-out.",
+      "Frosted glass preview card with side-aware spring entrance and smooth fade-out.",
     spring: "gentle",
     dependencies: ["@base-ui/react", "motion"],
     registryUrl: `${REGISTRY_BASE}/hover-card.json`,
@@ -440,7 +456,9 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   HoverCardTrigger,
 } from "@/components/ui/hover-card"`,
     usageCode: `<HoverCard>
-  <HoverCardTrigger render={<Button variant="link" />}>@velvet-ui</HoverCardTrigger>
+  <HoverCardTrigger render={<Button variant="link" />}>
+    @velvet-ui
+  </HoverCardTrigger>
   <HoverCardContent>
     Liquid frosted glass components powered by Base UI and Motion.
   </HoverCardContent>
@@ -497,7 +515,9 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"`,
     usageCode: `<DropdownMenu>
-  <DropdownMenuTrigger render={<Button variant="outline" />}>Open Menu</DropdownMenuTrigger>
+  <DropdownMenuTrigger render={<Button variant="outline" />}>
+    Open Menu
+  </DropdownMenuTrigger>
   <DropdownMenuContent>
     <DropdownMenuGroup>
       <DropdownMenuLabel>My Account</DropdownMenuLabel>
@@ -559,7 +579,9 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu"`,
     usageCode: `<ContextMenu>
-  <ContextMenuTrigger className="flex h-36 w-72 items-center justify-center rounded-3xl border border-dashed">
+  <ContextMenuTrigger
+    className="flex h-36 w-72 items-center justify-center rounded-3xl border border-dashed"
+  >
     Right click here
   </ContextMenuTrigger>
   <ContextMenuContent>
@@ -571,7 +593,9 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
     previewDescription:
       "Right-click inside the dashed zone to spawn the frosted menu with gliding item highlights.",
     previewCode: `<ContextMenu>
-  <ContextMenuTrigger className="flex h-36 w-72 items-center justify-center rounded-3xl border border-dashed border-border bg-background/60 text-sm text-muted-foreground">
+  <ContextMenuTrigger
+    className="flex h-36 w-72 items-center justify-center rounded-3xl border border-dashed bg-background/60 text-sm text-muted-foreground"
+  >
     Right-click anywhere here
   </ContextMenuTrigger>
   <ContextMenuContent className="w-52">
@@ -596,7 +620,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
     slug: "select",
     title: "Select",
     description:
-      "Animated Base UI select with Liquid Glass trigger, rotating chevron, frosted popup, and gliding item highlight.",
+      "Animated Base UI select with frosted trigger, rotating chevron, fluid popup, and gliding item highlight.",
     spring: "gentle",
     dependencies: ["@base-ui/react", "lucide-react", "motion"],
     registryUrl: `${REGISTRY_BASE}/select.json`,
@@ -621,13 +645,17 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
   </SelectTrigger>
   <SelectContent>
     <SelectGroup>
-      {items.filter((i) => i.value !== null).map((item) => (
-        <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>
-      ))}
+      {items
+        .filter((i) => i.value !== null)
+        .map((item) => (
+          <SelectItem key={item.value} value={item.value}>
+            {item.label}
+          </SelectItem>
+        ))}
     </SelectGroup>
   </SelectContent>
 </Select>`,
-    previewTitle: "Liquid Glass Select",
+    previewTitle: "Animated Select",
     previewDescription:
       "Press-lift trigger with smooth chevron rotation, frosted menu popup, and gliding hover highlight.",
     previewCode: `const springs = [
@@ -706,11 +734,21 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
 </Combobox>`,
     previewTitle: "Searchable Frosted Combobox",
     previewDescription:
-      "Type to filter options inside a frosted Liquid Glass popup with gliding highlight.",
-    previewCode: `const frameworks = ["Next.js", "Vite", "Astro", "TanStack Start", "React Router"]
+      "Type to filter options inside a frosted glass popup with gliding highlight.",
+    previewCode: `const frameworks = [
+  "Next.js",
+  "Vite",
+  "Astro",
+  "TanStack Start",
+  "React Router",
+]
 
 <Combobox items={frameworks}>
-  <ComboboxInput placeholder="Pick a framework..." showClear className="w-64" />
+  <ComboboxInput
+    placeholder="Pick a framework..."
+    showClear
+    className="w-64"
+  />
   <ComboboxContent>
     <ComboboxEmpty>No results found.</ComboboxEmpty>
     <ComboboxList>
@@ -781,7 +819,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
     <CommandGroup heading="Quick Actions">
       <CommandItem>New Component</CommandItem>
       <CommandItem>Toggle Theme</CommandItem>
-      <CommandItem>Open Motion Lab</CommandItem>
+      <CommandItem>Open Showcase</CommandItem>
     </CommandGroup>
   </CommandList>
 </Command>`,
@@ -790,7 +828,7 @@ export const PHASE2_COMPONENT_DOCS: Record<Phase2Slug, ComponentDoc> = {
         id: "command-dialog",
         title: "Command Dialog",
         description:
-          "Command palette wrapped inside Velvet's frosted Liquid Glass Dialog.",
+          "Command palette wrapped inside Velvet's frosted morphing Dialog.",
         code: `const [open, setOpen] = React.useState(false)
 
 <Button variant="outline" onClick={() => setOpen(true)}>

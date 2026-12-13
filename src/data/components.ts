@@ -1,5 +1,7 @@
 import type { ComponentSlug } from "@/data/docs-nav"
 import { PHASE2_COMPONENT_DOCS } from "@/data/components-phase2"
+import { PHASE3_COMPONENT_DOCS } from "@/data/components-phase3"
+import { PHASE4_COMPONENT_DOCS } from "@/data/components-phase4"
 import type { PropDoc } from "@/components/docs/props-table"
 import type { VelvetSpringName } from "@/lib/motion"
 
@@ -73,7 +75,12 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
 export function BadgeTagsDemo() {
-  const [tags, setTags] = React.useState(["Liquid Glass", "Base UI", "Motion", "Frosted"])
+  const [tags, setTags] = React.useState([
+    "Production",
+    "API v2",
+    "Billing",
+    "Security",
+  ])
   const [count, setCount] = React.useState(1)
 
   return (
@@ -157,7 +164,7 @@ export function BadgeTagsDemo() {
     usageCode: `<Button variant="outline">Button</Button>`,
     previewTitle: "Button Variants",
     previewDescription:
-      "Press and hold to feel the Liquid Glass lens lift, subtle magnetic drag, and pointer-following frosted sheen.",
+      "Press and hold to feel the subtle tactile lift, bounded magnetic drag, and pointer-following frosted sheen.",
     previewCode: `import { ArrowRightIcon, Trash2Icon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -258,7 +265,7 @@ export function ButtonLoadingDemo() {
         name: "disableMotion",
         type: "boolean",
         defaultValue: "false",
-        description: "Disables Liquid Glass press, drag, and sheen interactions.",
+        description: "Disables tactile press, drag, and sheen interactions.",
       },
       {
         name: "disabled",
@@ -301,7 +308,9 @@ export function CheckboxDemo() {
 
   return (
     <div className="flex w-full max-w-xs flex-col gap-3">
-      <label className="flex cursor-pointer items-center gap-2.5 border-b border-border pb-2.5 text-sm font-medium">
+      <label
+        className="flex cursor-pointer items-center gap-2.5 border-b border-border pb-2.5 text-sm font-medium"
+      >
         <Checkbox
           checked={allChecked}
           indeterminate={someChecked}
@@ -352,7 +361,9 @@ export function CheckboxStatesDemo() {
         <Checkbox defaultChecked />
         <span>Checked</span>
       </label>
-      <label className="flex cursor-not-allowed items-center gap-2 text-sm text-muted-foreground">
+      <label
+        className="flex cursor-not-allowed items-center gap-2 text-sm text-muted-foreground"
+      >
         <Checkbox disabled defaultChecked />
         <span>Disabled</span>
       </label>
@@ -444,7 +455,9 @@ export function InputDemo() {
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
-          {invalid ? "Invalid email address" : "Try clicking or triggering error"}
+          {invalid
+            ? "Invalid email address"
+            : "Try clicking or triggering error"}
         </span>
         <Button
           size="sm"
@@ -510,7 +523,11 @@ export function InputDisabledDemo() {
     dependencies: ["@base-ui/react", "motion"],
     registryUrl: `${REGISTRY_BASE}/progress.json`,
     sourcePath: "src/components/ui/progress.tsx",
-    usageImport: `import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"`,
+    usageImport: `import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@/components/ui/progress"`,
     usageCode: `<Progress value={62}>
   <ProgressLabel>Upload progress</ProgressLabel>
   <ProgressValue />
@@ -524,7 +541,11 @@ import * as React from "react"
 import { ShuffleIcon } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
-import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress"
+import {
+  Progress,
+  ProgressLabel,
+  ProgressValue,
+} from "@/components/ui/progress"
 
 export function ProgressDemo() {
   const [progress, setProgress] = React.useState<number | null>(62)
@@ -595,19 +616,23 @@ export function ProgressDemo() {
     slug: "radio-group",
     title: "Radio Group",
     description:
-      "Animated Base UI radio group with spring-scaled selection dot and interactive Liquid Glass RadioGroupCard.",
+      "Animated Base UI radio group with spring-scaled selection dot and interactive frosted RadioGroupCard.",
     spring: "gentle",
     dependencies: ["@base-ui/react", "motion"],
     registryUrl: `${REGISTRY_BASE}/radio-group.json`,
     sourcePath: "src/components/ui/radio-group.tsx",
-    usageImport: `import { RadioGroup, RadioGroupCard, RadioGroupItem } from "@/components/ui/radio-group"`,
+    usageImport: `import {
+  RadioGroup,
+  RadioGroupCard,
+  RadioGroupItem,
+} from "@/components/ui/radio-group"`,
     usageCode: `<RadioGroup defaultValue="velvet">
   <RadioGroupCard>
     <RadioGroupItem value="velvet" />
     <span>Velvet</span>
   </RadioGroupCard>
 </RadioGroup>`,
-    previewTitle: "Liquid Glass Radio Cards",
+    previewTitle: "Interactive Radio Cards",
     previewDescription:
       "Full RadioGroupCard responds to press-lift, magnetic drag, and pointer-following frosted sheen.",
     previewCode: `"use client"
@@ -630,9 +655,21 @@ export function RadioGroupDemo() {
       className="w-full max-w-xs"
     >
       {[
-        { value: "gentle", label: "Gentle", hint: "Silky unhurried Liquid Glass bounce" },
-        { value: "velvet", label: "Velvet", hint: "Balanced elastic & restrained feel" },
-        { value: "snappy", label: "Snappy", hint: "Quick tactile response with light spring" },
+        {
+          value: "starter",
+          label: "Starter · $19/mo",
+          hint: "Up to 5 seats and 100 GB bandwidth",
+        },
+        {
+          value: "velvet",
+          label: "Velvet",
+          hint: "Balanced elastic & restrained feel",
+        },
+        {
+          value: "snappy",
+          label: "Snappy",
+          hint: "Quick tactile response with light spring",
+        },
       ].map((item) => (
         <RadioGroupCard key={item.value}>
           <RadioGroupItem value={item.value} className="mt-0.5" />
@@ -718,7 +755,9 @@ export function RadioGroupCompactDemo() {
 
 export function SkeletonDemo() {
   return (
-    <div className="flex w-full max-w-xs items-center gap-3.5 rounded-2xl border border-border bg-background/80 p-4">
+    <div
+      className="flex w-full max-w-xs items-center gap-3.5 rounded-2xl border bg-background/80 p-4"
+    >
       <Skeleton className="size-11 shrink-0 rounded-full" />
       <div className="flex flex-1 flex-col gap-2">
         <Skeleton className="h-3.5 w-3/4 rounded-full" />
@@ -966,16 +1005,25 @@ export function SwitchDemo() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-8 select-none">
       <label className="flex cursor-pointer items-center gap-3 text-sm font-medium">
-        <Switch checked={notifications} onCheckedChange={setNotifications} />
+        <Switch
+          checked={notifications}
+          onCheckedChange={setNotifications}
+        />
         <span>Drag or Click ({notifications ? "On" : "Off"})</span>
       </label>
 
       <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
-        <Switch size="sm" checked={compact} onCheckedChange={setCompact} />
+        <Switch
+          size="sm"
+          checked={compact}
+          onCheckedChange={setCompact}
+        />
         <span>Small ({compact ? "On" : "Off"})</span>
       </label>
 
-      <label className="flex cursor-not-allowed items-center gap-3 text-sm text-muted-foreground">
+      <label
+        className="flex cursor-not-allowed items-center gap-3 text-sm text-muted-foreground"
+      >
         <Switch disabled defaultChecked />
         <span>Disabled</span>
       </label>
@@ -1061,7 +1109,9 @@ export function TextareaDemo() {
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs text-muted-foreground">
-          {invalid ? "Please enter a valid note" : "Click or trigger validation shake"}
+          {invalid
+            ? "Please enter a valid note"
+            : "Click or trigger validation shake"}
         </span>
         <Button
           size="sm"
@@ -1101,7 +1151,7 @@ export function TextareaDemo() {
     slug: "toggle",
     title: "Toggle",
     description:
-      "Two-state animated Base UI toggle button with Liquid Glass press-lift, magnetic drag, and pointer-following sheen.",
+      "Two-state animated Base UI toggle button with tactile press lift, bounded drag, and pointer-following sheen.",
     spring: "gentle",
     dependencies: ["@base-ui/react", "class-variance-authority", "motion"],
     registryUrl: `${REGISTRY_BASE}/toggle.json`,
@@ -1113,7 +1163,7 @@ export function TextareaDemo() {
 </Toggle>`,
     previewTitle: "Standalone Toggle",
     previewDescription:
-      "Press and hold to feel the Liquid Glass lift and magnetic drag across default and outline variants.",
+      "Press and hold to feel the subtle tactile lift and bounded drag across default and outline variants.",
     previewCode: `import { BoldIcon, BookmarkIcon, ItalicIcon } from "lucide-react"
 
 import { Toggle } from "@/components/ui/toggle"
@@ -1162,7 +1212,7 @@ export function ToggleDemo() {
         name: "disableMotion",
         type: "boolean",
         defaultValue: "false",
-        description: "Disables Liquid Glass lift, drag, and sheen.",
+        description: "Disables tactile lift, drag, and sheen.",
       },
     ],
   },
@@ -1171,7 +1221,7 @@ export function ToggleDemo() {
     slug: "toggle-group",
     title: "Toggle Group",
     description:
-      "Segmented toggle group with a shared layoutId gliding pill for single-select, and individual Liquid Glass lift for multi-select.",
+      "Segmented toggle group with a shared layoutId gliding pill for single-select, and individual tactile lift for multi-select.",
     spring: "gentle",
     dependencies: ["@base-ui/react", "class-variance-authority", "motion"],
     registryUrl: `${REGISTRY_BASE}/toggle-group.json`,
@@ -1190,7 +1240,7 @@ export function ToggleDemo() {
 </ToggleGroup>`,
     previewTitle: "Single & Multiple Toggle Groups",
     previewDescription:
-      "Single-select uses a shared layoutId pill + whole-bar Liquid Glass lift; multi-select gives each button independent magnetic lift.",
+      "Single-select uses a shared layoutId pill + whole-bar tactile lift; multi-select gives each button independent press lift.",
     previewCode: `"use client"
 
 import * as React from "react"
@@ -1296,11 +1346,13 @@ export function ToggleGroupDemo() {
         name: "disableMotion",
         type: "boolean",
         defaultValue: "false",
-        description: "Disables shared pill and Liquid Glass interactions for the group.",
+        description: "Disables shared pill and tactile interactions for the group.",
       },
     ],
   },
   ...PHASE2_COMPONENT_DOCS,
+  ...PHASE3_COMPONENT_DOCS,
+  ...PHASE4_COMPONENT_DOCS,
 }
 
 export function getComponentDoc(slug: string): ComponentDoc | undefined {
