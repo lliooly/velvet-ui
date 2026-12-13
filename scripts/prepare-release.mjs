@@ -182,7 +182,7 @@ const releaseManifest = {
   commit: commitSha,
   builtAt: new Date().toISOString(),
   repository: repoUrl,
-  homepage: builtIndex.homepage || pkg.homepage || "https://velvet-ui.dev",
+  homepage: builtIndex.homepage || pkg.homepage || "https://velvet.shishishi.cc",
   license: pkg.license || "MIT",
   toolchain: {
     node: process.version,

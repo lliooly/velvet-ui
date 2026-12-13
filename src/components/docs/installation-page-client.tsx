@@ -84,7 +84,7 @@ export function InstallationPageClient({
           </h2>
           <CliCommand
             mode="shadcn-add"
-            target="https://velvet-ui.dev/r/motion.json"
+            target="https://velvet.shishishi.cc/r/motion.json"
             highlightedCommands={highlightedMotionCli}
           />
         </section>
@@ -113,7 +113,7 @@ export function InstallationPageClient({
           </h2>
           <CliCommand
             mode="shadcn-add"
-            target="https://velvet-ui.dev/r/button.json"
+            target="https://velvet.shishishi.cc/r/button.json"
             highlightedCommands={highlightedButtonCli}
           />
         </section>

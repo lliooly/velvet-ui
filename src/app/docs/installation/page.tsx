@@ -24,11 +24,11 @@ export default function InstallationPage() {
   )
   const highlightedMotionCli = highlightCliCommands(
     "shadcn-add",
-    "https://velvet-ui.dev/r/motion.json"
+    "https://velvet.shishishi.cc/r/motion.json"
   )
   const highlightedButtonCli = highlightCliCommands(
     "shadcn-add",
-    "https://velvet-ui.dev/r/button.json"
+    "https://velvet.shishishi.cc/r/button.json"
   )
 
   return (

@@ -4,7 +4,7 @@ export const INSTALLATION_COMPONENTS_JSON_SNIPPET = `{
   "rsc": true,
   "tsx": true,
   "registries": {
-    "@velvet": "https://velvet-ui.dev/r/{name}.json"
+    "@velvet": "https://velvet.shishishi.cc/r/{name}.json"
   }
 }`
 

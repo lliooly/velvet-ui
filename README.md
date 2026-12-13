@@ -3,7 +3,7 @@
   <h1>Velvet UI</h1>
   <p>为 shadcn/ui 注入物理弹簧与克制微交互</p>
   <p><strong>0.1.0</strong> · 64 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
-  <p><a href="#安装">快速安装</a> · <a href="#特性与模块">系统与组件</a> · <a href="#从源码构建">从源码构建</a> · <a href="CHANGELOG.md">更新记录</a></p>
+  <p><a href="https://velvet.shishishi.cc">在线文档</a> · <a href="#安装">快速安装</a> · <a href="#特性与模块">系统与组件</a> · <a href="#从源码构建">从源码构建</a> · <a href="CHANGELOG.md">更新记录</a></p>
 </div>
 
 Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/react`）与 **Tailwind CSS v4** 构建的 shadcn/ui 动效组件注册表。所有组件围绕「流动、微弹、克制」的物理手感打磨，在保留无障碍交互与可拷贝源码特性的同时，提供 55 个文档化 UI 组件、5 个系统级模块、中英双语文档站与实时 Motion Lab 调试器。
@@ -39,7 +39,7 @@ Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/rea
   "rsc": true,
   "tsx": true,
   "registries": {
-    "@velvet": "https://velvet-ui.dev/r/{name}.json"
+    "@velvet": "https://velvet.shishishi.cc/r/{name}.json"
   }
 }
 ```

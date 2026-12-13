@@ -27,7 +27,7 @@ export default function SystemProgressiveBlurPage() {
       highlightedUsageCode={highlightCode(PROGRESSIVE_BLUR_USAGE_CODE, "tsx")}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
-        "https://velvet-ui.dev/r/progressive-blur.json"
+        "https://velvet.shishishi.cc/r/progressive-blur.json"
       )}
     />
   )

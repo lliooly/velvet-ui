@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "velvet-ui",
-  "homepage": "https://velvet-ui.dev",
+  "homepage": "https://velvet.shishishi.cc",
   "items": [
     {
       "name": "motion",

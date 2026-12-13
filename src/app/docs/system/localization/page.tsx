@@ -24,7 +24,7 @@ export default function SystemLocalizationPage() {
       switcherSource={switcherSource}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
-        "https://velvet-ui.dev/r/i18n.json"
+        "https://velvet.shishishi.cc/r/i18n.json"
       )}
       highlightedCatalogSnippet={highlightCode(
         LOCALIZATION_CATALOG_SNIPPET,

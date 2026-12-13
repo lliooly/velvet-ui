@@ -4,7 +4,7 @@
   "description": "Motion-crafted shadcn/ui component registry powered by Base UI, Motion, and Tailwind CSS v4.",
   "license": "MIT",
   "private": true,
-  "homepage": "https://velvet-ui.dev",
+  "homepage": "https://velvet.shishishi.cc",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/lliooly/velvet-ui.git"

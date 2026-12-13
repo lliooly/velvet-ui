@@ -24,7 +24,7 @@ export default function SystemDarkModePage() {
       transitionSource={transitionSource}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
-        "https://velvet-ui.dev/r/dark-mode.json"
+        "https://velvet.shishishi.cc/r/dark-mode.json"
       )}
       highlightedInstallCommands={highlightCliCommands(
         "install",

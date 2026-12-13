@@ -19,7 +19,7 @@ export default function SystemColorModePage() {
       colorModePickerSource={colorModePickerSource}
       highlightedCliCommands={highlightCliCommands(
         "shadcn-add",
-        "https://velvet-ui.dev/r/color-mode-picker.json"
+        "https://velvet.shishishi.cc/r/color-mode-picker.json"
       )}
       highlightedInstallCommands={highlightCliCommands(
         "install",

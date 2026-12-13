@@ -29,7 +29,7 @@ export interface ComponentDoc {
   props: PropDoc[]
 }
 
-const REGISTRY_BASE = "https://velvet-ui.dev/r"
+const REGISTRY_BASE = "https://velvet.shishishi.cc/r"
 
 export const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
   badge: {

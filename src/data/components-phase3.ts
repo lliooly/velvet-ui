@@ -1,6 +1,6 @@
 import type { ComponentDoc } from "@/data/components"
 
-const REGISTRY_BASE = "https://velvet-ui.dev/r"
+const REGISTRY_BASE = "https://velvet.shishishi.cc/r"
 
 export type Phase3Slug =
   | "accordion"

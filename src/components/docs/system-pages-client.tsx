@@ -297,7 +297,7 @@ export function MotionCorePageView({
         </h2>
         <InstallationTabs
           slug="motion"
-          registryUrl="https://velvet-ui.dev/r/motion.json"
+          registryUrl="https://velvet.shishishi.cc/r/motion.json"
           dependencies={["motion"]}
           sourceCode={motionSource}
           highlightedSourceCode={highlightedMotionSource}
@@ -392,7 +392,7 @@ export function ProgressiveBlurPageView({
         </h2>
         <InstallationTabs
           slug="progressive-blur"
-          registryUrl="https://velvet-ui.dev/r/progressive-blur.json"
+          registryUrl="https://velvet.shishishi.cc/r/progressive-blur.json"
           dependencies={[]}
           sourceCode={sourceCode}
           highlightedSourceCode={highlightedSourceCode}
@@ -571,7 +571,7 @@ export function DarkModePageView({
             </h3>
             <CliCommand
               mode="shadcn-add"
-              target="https://velvet-ui.dev/r/dark-mode.json"
+              target="https://velvet.shishishi.cc/r/dark-mode.json"
               highlightedCommands={highlightedCliCommands}
             />
           </div>
@@ -630,7 +630,7 @@ export function DarkModePageView({
         </h2>
         <InstallationTabs
           slug="dark-mode"
-          registryUrl="https://velvet-ui.dev/r/dark-mode.json"
+          registryUrl="https://velvet.shishishi.cc/r/dark-mode.json"
           dependencies={["next-themes", "lucide-react", "motion"]}
           sourceCode={darkModeSource}
           highlightedSourceCode={highlightedDarkModeSource}
@@ -908,7 +908,7 @@ export function ColorModePageView({
         </h2>
         <InstallationTabs
           slug="color-mode-picker"
-          registryUrl="https://velvet-ui.dev/r/color-mode-picker.json"
+          registryUrl="https://velvet.shishishi.cc/r/color-mode-picker.json"
           dependencies={["lucide-react", "motion"]}
           sourceCode={colorModePickerSource}
           highlightedSourceCode={highlightedPickerSource}
@@ -1474,7 +1474,7 @@ export function LocalizationPageView({
         </h2>
         <InstallationTabs
           slug="i18n"
-          registryUrl="https://velvet-ui.dev/r/i18n.json"
+          registryUrl="https://velvet.shishishi.cc/r/i18n.json"
           dependencies={[]}
           sourceCode={i18nSource}
           highlightedSourceCode={highlightedI18nSource}
