@@ -1,0 +1,66 @@
+name: Refresh Dependabot PRs
+
+on:
+  push:
+    branches: [main]
+  # Release publishes with GITHUB_TOKEN, so release.published may not fire.
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dependabot-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Never check out or execute PR code with the comment token.
+      - name: Find outdated Dependabot branches
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          base=$(gh api "$repo/commits/main" --jq '.sha')
+          gh api --paginate "$repo/pulls?state=open&base=main&per_page=100" \
+            --jq '.[] | select(.user.login == "dependabot[bot]" and .head.repo.id == .base.repo.id and (.head.ref | startswith("dependabot/"))) | [.number, .head.sha] | @tsv' > candidates.tsv
+
+          outdated=()
+          while read -r number head; do
+            behind=$(gh api "$repo/compare/$base...$head?per_page=1" --jq '.behind_by')
+            if (( behind > 0 )); then
+              echo "PR #$number is $behind commits behind main"
+              outdated+=("$number")
+            fi
+          done < candidates.tsv
+          echo "numbers=${outdated[*]}" >> "$GITHUB_OUTPUT"
+
+      # Fine-grained PAT from a collaborator with write access, scoped to
+      # this repository with Pull requests: Read and write.
+      - name: Ask Dependabot to rebase
+        if: steps.find.outputs.numbers != ''
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_REBASE_TOKEN }}
+          NUMBERS: ${{ steps.find.outputs.numbers }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::error::Set the Actions secret DEPENDABOT_REBASE_TOKEN to enable rebase requests."
+            exit 1
+          fi
+          failed=0
+          for number in $NUMBERS; do
+            gh api --method POST "repos/$GITHUB_REPOSITORY/issues/$number/comments" \
+              -f body='@dependabot rebase' --jq '.html_url' || failed=1
+          done
+          exit "$failed"
