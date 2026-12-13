@@ -6,17 +6,14 @@ import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { COMPONENT_DOCS, getComponentDoc } from "@/data/components"
 import { COMPONENT_SLUGS, type ComponentSlug } from "@/data/docs-nav"
-import { readUiComponentSource } from "@/data/docs-source"
+import { readDemoSource, readUiComponentSource } from "@/data/docs-source"
 import {
   buildVelvetPackageInstallTarget,
   rewriteImportToVelvetPackage,
 } from "@/lib/cli-commands"
 import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
+import { DemoRenderer, type DemoId } from "@/components/demos"
 import { CodeBlock } from "@/components/docs/code-block"
-import {
-  ComponentExampleDemo,
-  ComponentPrimaryDemo,
-} from "@/components/docs/component-demos"
 import { ComponentPreview } from "@/components/docs/component-preview"
 import {
   DocsChromeLabel,
@@ -90,8 +87,10 @@ async function ComponentDocContent({
   const doc = getComponentDoc(slug)
   if (!doc) notFound()
 
+  const previewDemoId: DemoId = `${doc.slug}-demo`
+  const previewCode = readDemoSource(previewDemoId)
   const sourceCode = readUiComponentSource(doc.slug)
-  const highlightedPreviewCode = highlightCode(doc.previewCode, "tsx")
+  const highlightedPreviewCode = highlightCode(previewCode, "tsx")
   const highlightedSourceCode = highlightCode(sourceCode, "tsx")
   const highlightedPackageCommands = highlightCliCommands(
     "install",
@@ -109,9 +108,14 @@ async function ComponentDocContent({
       : undefined
   const highlightedUsageImport = highlightCode(doc.usageImport, "tsx")
   const highlightedUsageCode = highlightCode(doc.usageCode, "tsx")
-  const highlightedExamples = doc.examples.map((example) =>
-    highlightCode(example.code, "tsx")
-  )
+  const examplesWithCode = doc.examples.map((example) => {
+    const code = readDemoSource(example.id)
+    return {
+      example,
+      code,
+      highlightedCode: highlightCode(code, "tsx"),
+    }
+  })
   const index = COMPONENT_SLUGS.indexOf(doc.slug as ComponentSlug)
   const prevSlug = index > 0 ? COMPONENT_SLUGS[index - 1] : null
   const nextSlug =
@@ -211,11 +215,11 @@ async function ComponentDocContent({
             title={doc.previewTitle}
             spring={doc.spring}
             fullBleed={doc.slug === "sidebar" || doc.slug === "navbar"}
-            code={doc.previewCode}
+            code={previewCode}
             highlightedCode={highlightedPreviewCode}
-            filename={`${doc.slug}-demo.tsx`}
+            filename={`${previewDemoId}.tsx`}
           >
-            <ComponentPrimaryDemo slug={doc.slug} />
+            <DemoRenderer id={previewDemoId} />
           </ComponentPreview>
         </section>
 
@@ -267,7 +271,7 @@ async function ComponentDocContent({
               <DocsChromeLabel id="docsChrome.examples" />
             </h2>
             <div className="flex flex-col gap-8">
-              {doc.examples.map((example, exampleIndex) => (
+              {examplesWithCode.map(({ example, code, highlightedCode }) => (
                 <div key={example.id} className="flex flex-col gap-3">
                   <h3 className="text-base font-semibold text-foreground">
                     {example.title}
@@ -275,11 +279,11 @@ async function ComponentDocContent({
                   <ComponentPreview
                     title={example.title}
                     spring={doc.spring}
-                    code={example.code}
-                    highlightedCode={highlightedExamples[exampleIndex]}
+                    code={code}
+                    highlightedCode={highlightedCode}
                     filename={`${example.id}.tsx`}
                   >
-                    <ComponentExampleDemo exampleId={example.id} />
+                    <DemoRenderer id={example.id} />
                   </ComponentPreview>
                 </div>
               ))}

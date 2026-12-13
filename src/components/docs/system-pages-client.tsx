@@ -19,7 +19,6 @@ import {
   LOCALIZATION_CATALOG_SNIPPET,
   LOCALIZATION_MOUNT_SNIPPET,
   LOCALIZATION_SSR_SNIPPET,
-  PROGRESSIVE_BLUR_PREVIEW_CODE,
   PROGRESSIVE_BLUR_USAGE_CODE,
   SYSTEM_PACKAGE_IMPORTS,
 } from "@/data/system-snippets"
@@ -38,9 +37,9 @@ import {
   useLocale,
   useTranslations,
 } from "@/lib/i18n"
+import { ProgressiveBlurDemo } from "@/components/demos/progressive-blur-demo"
 import { CliCommand } from "@/components/docs/cli-command"
 import { CodeBlock } from "@/components/docs/code-block"
-import { ProgressiveBlurPrimaryDemo } from "@/components/docs/component-demos-phase3"
 import { ComponentPreview } from "@/components/docs/component-preview"
 import { InstallationTabs } from "@/components/docs/installation-tabs"
 import { PropsTable, type PropDoc } from "@/components/docs/props-table"
@@ -360,6 +359,7 @@ const PROGRESSIVE_BLUR_PROPS: PropDoc[] = [
 ]
 
 export function ProgressiveBlurPageView({
+  previewCode,
   sourceCode,
   highlightedPreviewCode,
   highlightedSourceCode,
@@ -368,6 +368,7 @@ export function ProgressiveBlurPageView({
   highlightedPackageImport,
   highlightedCliCommands,
 }: {
+  previewCode: string
   sourceCode: string
   highlightedPreviewCode?: string
   highlightedSourceCode?: string
@@ -390,11 +391,11 @@ export function ProgressiveBlurPageView({
           title={t("previewTitle")}
           spring="micro"
           fullBleed
-          code={PROGRESSIVE_BLUR_PREVIEW_CODE}
+          code={previewCode}
           highlightedCode={highlightedPreviewCode}
           filename="progressive-blur-demo.tsx"
         >
-          <ProgressiveBlurPrimaryDemo />
+          <ProgressiveBlurDemo />
         </ComponentPreview>
       </section>
 

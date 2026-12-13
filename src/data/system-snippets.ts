@@ -65,28 +65,6 @@ export function Providers({
   )
 }`
 
-export const PROGRESSIVE_BLUR_PREVIEW_CODE = `import { ProgressiveBlur } from "@/components/ui/progressive-blur"
-
-export function ProgressiveBlurDemo() {
-  return (
-    <div className="relative h-96 overflow-hidden rounded-3xl border">
-      <ProgressiveBlur
-        direction="top"
-        blur={20}
-        className="z-10 h-24"
-      />
-      <ProgressiveBlur
-        direction="bottom"
-        blur={20}
-        className="z-10 h-24"
-      />
-      <div className="h-full overflow-y-auto px-6 py-14">
-        {/* Scrollable content */}
-      </div>
-    </div>
-  )
-}`
-
 export const PROGRESSIVE_BLUR_USAGE_CODE = `import { ProgressiveBlur } from "@/components/ui/progressive-blur"
 
 <div className="relative h-80 overflow-hidden">

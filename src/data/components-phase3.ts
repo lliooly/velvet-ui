@@ -46,27 +46,12 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Draggable Gliding Pill & Line Tabs",
     previewDescription:
       "Click, press-hold to drag, or scrub across tabs to switch smoothly with shared layoutId Q-elastic springs.",
-    previewCode: `<Tabs defaultValue="overview" className="w-full max-w-md">
-  <TabsList>
-    <TabsTrigger value="overview">Overview</TabsTrigger>
-    <TabsTrigger value="physics">Physics</TabsTrigger>
-    <TabsTrigger value="tokens">Tokens</TabsTrigger>
-  </TabsList>
-  <TabsContent value="overview">...</TabsContent>
-</Tabs>`,
     examples: [
       {
         id: "tabs-line",
         title: "Underline Variant",
         description:
           "Use variant='line' on TabsList for a minimal gliding hairline indicator.",
-        code: `<Tabs defaultValue="design">
-  <TabsList variant="line">
-    <TabsTrigger value="design">Design</TabsTrigger>
-    <TabsTrigger value="code">Code</TabsTrigger>
-    <TabsTrigger value="inspect">Inspect</TabsTrigger>
-  </TabsList>
-</Tabs>`,
       },
     ],
     props: [
@@ -122,14 +107,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Elastic Auto-Height Accordion",
     previewDescription:
       "Toggle panels rapidly — height expansion and chevron rotation stay completely interruptible with zero layout jumps.",
-    previewCode: `<Accordion defaultValue={["physics"]} className="w-full max-w-md">
-  <AccordionItem value="physics">
-    <AccordionTrigger>Why Q-elastic gentle springs?</AccordionTrigger>
-    <AccordionContent>
-      You are billed monthly based on active workspace editors.
-    </AccordionContent>
-  </AccordionItem>
-</Accordion>`,
     examples: [],
     props: [
       {
@@ -175,12 +152,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Smooth Disclosure Panel",
     previewDescription:
       "Expands and collapses height with gentle spring physics and VelvetLayoutGuard protection.",
-    previewCode: `<Collapsible open={open} onOpenChange={setOpen}>
-  <CollapsibleTrigger render={<Button variant="outline" size="icon-sm" />}>
-    <ChevronsUpDownIcon />
-  </CollapsibleTrigger>
-  <CollapsibleContent>...</CollapsibleContent>
-</Collapsible>`,
     examples: [],
     props: [
       {
@@ -235,20 +206,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Progressive Blur Sticky Navbar",
     previewDescription:
       "Scroll the preview container to see content dissolve seamlessly behind the header while navigation links glide smoothly.",
-    previewCode: `<Navbar>
-  <NavbarContent>
-    <NavbarBrand>Acme Cloud</NavbarBrand>
-    <NavbarNav>
-      <NavbarLink href="#overview" isActive>Overview</NavbarLink>
-      <NavbarLink href="#features">Features</NavbarLink>
-      <NavbarLink href="#pricing">Pricing</NavbarLink>
-    </NavbarNav>
-    <NavbarActions>
-      <Button size="xs" variant="ghost">Log in</Button>
-      <Button size="xs">Get Started</Button>
-    </NavbarActions>
-  </NavbarContent>
-</Navbar>`,
     examples: [],
     props: [
       {
@@ -306,14 +263,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Morphing Frosted Navigation",
     previewDescription:
       "Hover across top-level triggers to watch the shared layoutId pill glide and the frosted viewport smoothly resize.",
-    previewCode: `<NavigationMenu>
-  <NavigationMenuList>
-    <NavigationMenuItem>
-      <NavigationMenuTrigger>Getting Started</NavigationMenuTrigger>
-      <NavigationMenuContent>...</NavigationMenuContent>
-    </NavigationMenuItem>
-  </NavigationMenuList>
-</NavigationMenu>`,
     examples: [],
     props: [
       {
@@ -353,12 +302,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Frosted Desktop Menubar",
     previewDescription:
       "Combines a gliding top-bar hover pill with droplet-morphing submenus and gliding menu item highlights.",
-    previewCode: `<Menubar>
-  <MenubarMenu>
-    <MenubarTrigger>File</MenubarTrigger>
-    <MenubarContent>...</MenubarContent>
-  </MenubarMenu>
-</Menubar>`,
     examples: [],
     props: [
       {
@@ -402,9 +345,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Interactive Sidebar Preview",
     previewDescription:
       "Switch active routes to see the shared layoutId active pill glide vertically, or toggle collapse.",
-    previewCode: `<SidebarProvider>
-  <Sidebar collapsible="icon" variant="floating">...</Sidebar>
-</SidebarProvider>`,
     examples: [],
     props: [
       {
@@ -459,21 +399,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Tactile Breadcrumb Trail",
     previewDescription:
       "Hover or click path segments to feel subtle spring pill feedback.",
-    previewCode: `<Breadcrumb>
-  <BreadcrumbList>
-    <BreadcrumbItem>
-      <BreadcrumbLink href="#">Workspace</BreadcrumbLink>
-    </BreadcrumbItem>
-    <BreadcrumbSeparator />
-    <BreadcrumbItem>
-      <BreadcrumbEllipsis />
-    </BreadcrumbItem>
-    <BreadcrumbSeparator />
-    <BreadcrumbItem>
-      <BreadcrumbPage>Motion</BreadcrumbPage>
-    </BreadcrumbItem>
-  </BreadcrumbList>
-</Breadcrumb>`,
     examples: [],
     props: [
       {
@@ -524,17 +449,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Gliding Active Page Pill",
     previewDescription:
       "Click page numbers or Previous/Next to see the active frosted glass ring glide between slots.",
-    previewCode: `<Pagination>
-  <PaginationContent>
-    {[1, 2, 3, 4, 5].map((p) => (
-      <PaginationItem key={p}>
-        <PaginationLink isActive={page === p} onClick={() => setPage(p)}>
-          {p}
-        </PaginationLink>
-      </PaginationItem>
-    ))}
-  </PaginationContent>
-</Pagination>`,
     examples: [],
     props: [
       {
@@ -575,14 +489,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Standard & Interactive Frosted Cards",
     previewDescription:
       "Pass interactive={true} to enable subtle press-lift, magnetic drag, and pointer-following frosted sheen.",
-    previewCode: `<Card interactive className="w-full max-w-sm">
-  <CardHeader>
-    <CardTitle>Pro Workspace</CardTitle>
-    <CardDescription>
-      Press and gently drag anywhere on this card.
-    </CardDescription>
-  </CardHeader>
-</Card>`,
     examples: [],
     props: [
       {
@@ -635,12 +541,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Carousel with Morphing Pill Dots",
     previewDescription:
       "Swipe or click the arrows to watch neighboring slides scale cleanly and the pagination dot stretch into a pill.",
-    previewCode: `<Carousel className="w-full max-w-xs">
-  <CarouselContent>...</CarouselContent>
-  <CarouselPrevious />
-  <CarouselNext />
-  <CarouselDots />
-</Carousel>`,
     examples: [],
     props: [
       {
@@ -679,14 +579,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Tactile Resizable Split Panes",
     previewDescription:
       "Hover and drag the pill grip handle to feel its gentle Q-elastic expansion while resizing.",
-    previewCode: `<ResizablePanelGroup
-  orientation="horizontal"
-  className="min-h-48 rounded-3xl border"
->
-  <ResizablePanel defaultSize={38}>...</ResizablePanel>
-  <ResizableHandle withHandle />
-  <ResizablePanel defaultSize={62}>...</ResizablePanel>
-</ResizablePanelGroup>`,
     examples: [],
     props: [
       {
@@ -720,11 +612,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Frosted Pill Scroll Area",
     previewDescription:
       "Hover or scroll the container to see the subtle translucent scrollbar fade smoothly into focus.",
-    previewCode: `<ScrollArea
-  className="h-56 w-full max-w-xs rounded-3xl border bg-card/80 p-4"
->
-  ...
-</ScrollArea>`,
     examples: [],
     props: [
       {
@@ -750,16 +637,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Animated Hairline Separator",
     previewDescription:
       "Pass animated={true} to smoothly draw horizontal or vertical dividers outward from center. Hit Replay to inspect.",
-    previewCode: `<div className="flex flex-col gap-3">
-  <Separator animated />
-  <div className="flex h-5 items-center gap-3 text-sm">
-    <span>Springs</span>
-    <Separator orientation="vertical" animated />
-    <span>Tokens</span>
-    <Separator orientation="vertical" animated />
-    <span>Registry</span>
-  </div>
-</div>`,
     examples: [],
     props: [
       {
@@ -793,13 +670,6 @@ export const PHASE3_COMPONENT_DOCS: Record<Phase3Slug, ComponentDoc> = {
     previewTitle: "Multi-Ratio Media Frames",
     previewDescription:
       "Switch across 16:9, 4:3, 1:1, 21:9, and 3:4 presets to inspect smooth aspect-ratio transitions.",
-    previewCode: `<AspectRatio
-  ratio={16 / 9}
-  animated
-  className="rounded-3xl border bg-muted/40"
->
-  ...
-</AspectRatio>`,
     examples: [],
     props: [
       {

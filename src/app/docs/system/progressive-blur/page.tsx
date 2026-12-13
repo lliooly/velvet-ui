@@ -1,8 +1,7 @@
 import type { Metadata } from "next"
 
-import { readSystemUiSource } from "@/data/docs-source"
+import { readDemoSource, readSystemUiSource } from "@/data/docs-source"
 import {
-  PROGRESSIVE_BLUR_PREVIEW_CODE,
   PROGRESSIVE_BLUR_USAGE_CODE,
   SYSTEM_PACKAGE_IMPORTS,
 } from "@/data/system-snippets"
@@ -17,14 +16,13 @@ export const metadata: Metadata = {
 }
 
 export default function SystemProgressiveBlurPage() {
+  const previewCode = readDemoSource("progressive-blur-demo")
   const sourceCode = readSystemUiSource("progressive-blur")
   return (
     <ProgressiveBlurPageView
+      previewCode={previewCode}
       sourceCode={sourceCode}
-      highlightedPreviewCode={highlightCode(
-        PROGRESSIVE_BLUR_PREVIEW_CODE,
-        "tsx"
-      )}
+      highlightedPreviewCode={highlightCode(previewCode, "tsx")}
       highlightedSourceCode={highlightCode(sourceCode, "tsx")}
       highlightedUsageCode={highlightCode(PROGRESSIVE_BLUR_USAGE_CODE, "tsx")}
       highlightedPackageCommands={highlightCliCommands(

@@ -39,18 +39,6 @@ toast.add({
     previewTitle: "Base UI Stacking Toasts",
     previewDescription:
       "Trigger multiple toasts to see Q-elastic stacking, hover to expand the stack, or drag/swipe to dismiss.",
-    previewCode: `<Button
-  variant="outline"
-  onClick={() =>
-    toast.add({
-      title: "Deployment complete",
-      description: "All 54 Velvet UI components are live.",
-      type: "success",
-    })
-  }
->
-  Show Success Toast
-</Button>`,
     examples: [],
     props: [
       {
@@ -94,11 +82,6 @@ toast.add({
     previewTitle: "Layout-Aware Alert Stack",
     previewDescription:
       "Dismiss any alert to see it scale out from center while remaining items glide up; insert at top to nudge siblings down.",
-    previewCode: `<Alert variant="destructive">
-  <AlertCircleIcon />
-  <AlertTitle>Session expired</AlertTitle>
-  <AlertDescription>Please sign in again to continue.</AlertDescription>
-</Alert>`,
     examples: [],
     props: [
       {
@@ -140,12 +123,6 @@ toast.add({
     previewTitle: "Avatars, Badges & Group Lift",
     previewDescription:
       "Hover over avatars in the overlapping stack to see each badge lift gently above its neighbors.",
-    previewCode: `<AvatarGroup>
-  <Avatar><AvatarFallback>AL</AvatarFallback></Avatar>
-  <Avatar><AvatarFallback>MK</AvatarFallback></Avatar>
-  <Avatar><AvatarFallback>SY</AvatarFallback></Avatar>
-  <AvatarGroupCount>+4</AvatarGroupCount>
-</AvatarGroup>`,
     examples: [],
     props: [
       {
@@ -177,7 +154,6 @@ toast.add({
     previewTitle: "Gliding Candidate & Selection Calendar",
     previewDescription:
       "Hover across dates to see the candidate ring glide smoothly between cells, and click to slide the primary selection pill with zero remount flicker.",
-    previewCode: `<Calendar mode="single" selected={date} onSelect={setDate} />`,
     examples: [],
     props: [
       {
@@ -225,7 +201,6 @@ toast.add({
     previewTitle: "Elastic Passcode Slots",
     previewDescription:
       "Type digits to watch each character pop into place and the active slot smoothly lift.",
-    previewCode: `<InputOTP maxLength={6} value={value} onChange={setValue}>...</InputOTP>`,
     examples: [],
     props: [
       {
@@ -276,7 +251,6 @@ toast.add({
     previewTitle: "Frosted Data Table",
     previewDescription:
       "Click rows to toggle selection or add a row to observe optional spring row entrance.",
-    previewCode: `<Table>...</Table>`,
     examples: [],
     props: [
       {
@@ -324,73 +298,18 @@ toast.add({
     previewTitle: "Bar Chart (Axes, Grid, Tooltip & Legend)",
     previewDescription:
       "Compose Recharts BarChart with ChartContainer, XAxis/YAxis, CartesianGrid, ChartLegendContent, and spring-animated frosted ChartTooltipContent.",
-    previewCode: `<ChartContainer config={chartConfig} className="h-56 w-full">
-  <BarChart data={chartData} accessibilityLayer>
-    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-    <XAxis dataKey="month" tickLine={false} tickMargin={8} axisLine={false} />
-    <YAxis tickLine={false} axisLine={false} tickMargin={8} width={32} />
-    <ChartTooltip content={<ChartTooltipContent indicator="dashed" />} />
-    <ChartLegend content={<ChartLegendContent />} />
-    <Bar dataKey="desktop" fill="var(--color-desktop)" radius={[6, 6, 0, 0]} />
-    <Bar dataKey="mobile" fill="var(--color-mobile)" radius={[6, 6, 0, 0]} />
-  </BarChart>
-</ChartContainer>`,
     examples: [
       {
         id: "chart-area",
         title: "Area Chart with Gradients",
         description:
           "Use Recharts AreaChart with SVG linearGradient defs referencing var(--color-<key>) tokens injected by ChartContainer.",
-        code: `<ChartContainer config={chartConfig} className="h-56 w-full">
-  <AreaChart data={chartData} accessibilityLayer>
-    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <YAxis tickLine={false} axisLine={false} width={32} />
-    <ChartTooltip content={<ChartTooltipContent indicator="dot" />} />
-    <ChartLegend content={<ChartLegendContent />} />
-    <Area
-      type="monotone"
-      dataKey="mobile"
-      stroke="var(--color-mobile)"
-      fill="url(#mobileGrad)"
-    />
-    <Area
-      type="monotone"
-      dataKey="desktop"
-      stroke="var(--color-desktop)"
-      fill="url(#desktopGrad)"
-    />
-  </AreaChart>
-</ChartContainer>`,
       },
       {
         id: "chart-line",
         title: "Line Chart with Line Tooltip Indicator",
         description:
           "Multi-series Recharts LineChart using indicator='line' on ChartTooltipContent and clean axis labels.",
-        code: `<ChartContainer config={chartConfig} className="h-56 w-full">
-  <LineChart data={chartData} accessibilityLayer>
-    <CartesianGrid vertical={false} strokeDasharray="3 3" />
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <YAxis tickLine={false} axisLine={false} width={32} />
-    <ChartTooltip content={<ChartTooltipContent indicator="line" />} />
-    <ChartLegend content={<ChartLegendContent />} />
-    <Line
-      type="monotone"
-      dataKey="desktop"
-      stroke="var(--color-desktop)"
-      strokeWidth={2}
-      dot={false}
-    />
-    <Line
-      type="monotone"
-      dataKey="mobile"
-      stroke="var(--color-mobile)"
-      strokeWidth={2}
-      dot={false}
-    />
-  </LineChart>
-</ChartContainer>`,
       },
     ],
     props: [
@@ -445,15 +364,6 @@ toast.add({
     previewTitle: "Form Field with Animated Error",
     previewDescription:
       "Toggle validation state to see FieldError expand smoothly without snapping surrounding controls.",
-    previewCode: `<FieldGroup>
-  <Field data-invalid={hasError || undefined}>
-    <FieldLabel htmlFor="handle">Handle</FieldLabel>
-    <Input id="handle" aria-invalid={hasError || undefined} />
-    <FieldError>
-      {hasError ? "Handle must be at least 3 characters." : null}
-    </FieldError>
-  </Field>
-</FieldGroup>`,
     examples: [],
     props: [
       {
@@ -498,10 +408,6 @@ toast.add({
     previewTitle: "Frosted Input Groups",
     previewDescription:
       "Zero seam artifacts thanks to unified container clipping and subtle elastic click feedback.",
-    previewCode: `<InputGroup>
-  <InputGroupAddon><InputGroupText>https://</InputGroupText></InputGroupAddon>
-  <InputGroupInput placeholder="velvet-ui.dev" />
-</InputGroup>`,
     examples: [],
     props: [
       {
@@ -540,7 +446,6 @@ toast.add({
     previewTitle: "Empty State Composition",
     previewDescription:
       "Click Replay to inspect the gentle entrance and icon pop.",
-    previewCode: `<Empty>...</Empty>`,
     examples: [],
     props: [
       {
@@ -582,7 +487,6 @@ toast.add({
     previewTitle: "Interactive List Items",
     previewDescription:
       "Press and hover any interactive item to feel the restrained press lift and pointer sheen.",
-    previewCode: `<ItemGroup>...</ItemGroup>`,
     examples: [],
     props: [
       {
@@ -617,10 +521,6 @@ toast.add({
     previewTitle: "Interactive Tactile Keycaps",
     previewDescription:
       "Click or hold the demo keys below (or press your real ⌘ / Shift / K keys) to watch the keycaps depress with a micro spring.",
-    previewCode: `<KbdGroup>
-  <Kbd pressed={cmdDown}>⌘</Kbd>
-  <Kbd pressed={kDown}>K</Kbd>
-</KbdGroup>`,
     examples: [],
     props: [
       {
@@ -649,12 +549,6 @@ toast.add({
     previewTitle: "Form Control Labels",
     previewDescription:
       "Pairs directly with Checkbox, Switch, and Input with automatic peer-disabled styling.",
-    previewCode: `<div className="flex items-center gap-2.5">
-  <Checkbox id="label-terms" defaultChecked />
-  <Label htmlFor="label-terms">
-    Receive production deployment notifications
-  </Label>
-</div>`,
     examples: [],
     props: [
       {
@@ -686,11 +580,6 @@ toast.add({
     previewTitle: "Connected Action Toolbars",
     previewDescription:
       "Group related actions in horizontal or vertical clusters with clean shared borders.",
-    previewCode: `<ButtonGroup>
-  <Button variant="outline" size="sm">Archive</Button>
-  <Button variant="outline" size="sm">Snooze</Button>
-  <Button variant="outline" size="sm">Delete</Button>
-</ButtonGroup>`,
     examples: [],
     props: [
       {
@@ -723,11 +612,6 @@ toast.add({
     previewTitle: "Frosted Native Select",
     previewDescription:
       "Matches Velvet Input's click pop and invalid shake while preserving zero-overhead OS picker menus.",
-    previewCode: `<NativeSelect defaultValue="gentle">
-  <NativeSelectOption value="gentle">Gentle</NativeSelectOption>
-  <NativeSelectOption value="velvet">Velvet</NativeSelectOption>
-  <NativeSelectOption value="snappy">Snappy</NativeSelectOption>
-</NativeSelect>`,
     examples: [],
     props: [
       {

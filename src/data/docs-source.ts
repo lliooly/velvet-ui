@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 
 import type { ComponentSlug } from "@/data/docs-nav"
+import type { DemoId } from "@/components/demos"
 
 /**
  * Reads a UI component's live source file from `src/components/ui/`.
@@ -61,6 +62,25 @@ export function readSystemLibSource(filename: SystemLibFileName): string {
     return fs.readFileSync(fullPath, "utf8").trimEnd()
   } catch {
     return `// Unable to read src/lib/${filename}`
+  }
+}
+
+/**
+ * Reads a demo's live source file from `src/components/demos/`.
+ * Statically scoped to `src/components/demos` so Turbopack only traces demo files.
+ */
+export function readDemoSource(demoId: DemoId): string {
+  const fullPath = path.join(
+    process.cwd(),
+    "src",
+    "components",
+    "demos",
+    `${demoId}.tsx`
+  )
+  try {
+    return fs.readFileSync(fullPath, "utf8").trimEnd()
+  } catch {
+    return `// Unable to read src/components/demos/${demoId}.tsx`
   }
 }
 

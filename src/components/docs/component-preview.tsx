@@ -68,6 +68,7 @@ export function ComponentPreview({
             filename ?? `${title.toLowerCase().replace(/\s+/g, "-")}-demo.tsx`
           }
           showLineNumbers
+          collapsible
         />
       </TabsContent>
     </Tabs>
