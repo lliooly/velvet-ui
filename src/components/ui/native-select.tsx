@@ -2,12 +2,9 @@
 
 import * as React from "react"
 import { ChevronDownIcon } from "lucide-react"
-import { motion, useAnimate } from "motion/react"
+import { motion, useAnimate, useMotionValue, useSpring } from "motion/react"
 
-import {
-  useVelvetMotion,
-  useVelvetSpring,
-} from "@/lib/motion"
+import { useVelvetMotion, velvetSprings } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
@@ -26,8 +23,27 @@ function NativeSelect({
 }: NativeSelectProps) {
   const { disabled: globalDisabled, timeScale } = useVelvetMotion()
   const isStatic = disableMotion || globalDisabled || Boolean(disabled)
-  const spring = useVelvetSpring("gentle")
   const [scope, animate] = useAnimate()
+
+  const springConfig = React.useMemo(() => {
+    const base = velvetSprings.gentle
+    if (isStatic) return { stiffness: 1000, damping: 100, mass: 0.1 }
+    return {
+      stiffness: base.stiffness * timeScale * timeScale,
+      damping: base.damping * timeScale,
+      mass: base.mass,
+    }
+  }, [isStatic, timeScale])
+
+  const rawScale = useMotionValue(1)
+  const scale = useSpring(rawScale, springConfig)
+  const pulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current)
+    }
+  }, [])
 
   const isInvalid = ariaInvalid === true || ariaInvalid === "true"
   const prevInvalidRef = React.useRef(isInvalid)
@@ -49,15 +65,12 @@ function NativeSelect({
   }, [isInvalid, isStatic, animate, scope, timeScale])
 
   const handlePointerDown = (e: React.PointerEvent<HTMLSelectElement>) => {
-    if (!isStatic && scope.current) {
-      animate(
-        scope.current,
-        { scale: [1, 1.022, 1] },
-        {
-          ...(spring as Record<string, unknown>),
-          duration: 0.28 / Math.max(timeScale, 0.1),
-        }
-      )
+    if (!isStatic) {
+      rawScale.set(1.022)
+      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current)
+      pulseTimerRef.current = setTimeout(() => {
+        rawScale.set(1)
+      }, Math.round(115 / Math.max(0.25, timeScale)))
     }
     onPointerDown?.(e)
   }
@@ -65,6 +78,7 @@ function NativeSelect({
   return (
     <motion.div
       ref={scope}
+      style={isStatic ? undefined : { scale }}
       className={cn(
         "group/native-select relative w-fit has-[select:disabled]:opacity-50",
         className
