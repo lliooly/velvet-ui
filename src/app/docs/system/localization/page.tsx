@@ -1,0 +1,39 @@
+import type { Metadata } from "next"
+
+import { readSystemLibSource, readSystemUiSource } from "@/data/docs-source"
+import {
+  LOCALIZATION_CATALOG_SNIPPET,
+  LOCALIZATION_MOUNT_SNIPPET,
+  LOCALIZATION_SSR_SNIPPET,
+} from "@/data/system-snippets"
+import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
+import { LocalizationPageView } from "@/components/docs/system-pages-client"
+
+export const metadata: Metadata = {
+  title: "i18n — Velvet UI",
+  description:
+    "Zero-dependency String Catalog i18n with Intl plurals, rich slots, formatters, and RTL.",
+}
+
+export default function SystemLocalizationPage() {
+  const i18nSource = readSystemLibSource("i18n.tsx")
+  const switcherSource = readSystemUiSource("locale-switcher")
+  return (
+    <LocalizationPageView
+      i18nSource={i18nSource}
+      switcherSource={switcherSource}
+      highlightedCliCommands={highlightCliCommands(
+        "shadcn-add",
+        "https://velvet-ui.dev/r/i18n.json"
+      )}
+      highlightedCatalogSnippet={highlightCode(
+        LOCALIZATION_CATALOG_SNIPPET,
+        "tsx"
+      )}
+      highlightedMountSnippet={highlightCode(LOCALIZATION_MOUNT_SNIPPET, "tsx")}
+      highlightedSsrSnippet={highlightCode(LOCALIZATION_SSR_SNIPPET, "tsx")}
+      highlightedI18nSource={highlightCode(i18nSource, "tsx")}
+      highlightedSwitcherSource={highlightCode(switcherSource, "tsx")}
+    />
+  )
+}

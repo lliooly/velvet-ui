@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" fill="none">
+  <style>
+    .bg { fill: #171717; }
+    .fg { stroke: #fafafa; }
+    .orb { fill: #fafafa; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #fafafa; }
+      .fg { stroke: #171717; }
+      .orb { fill: #171717; }
+    }
+  </style>
+  <rect width="256" height="256" rx="128" class="bg" />
+  <g transform="translate(128 128) scale(0.7) translate(-128 -128)">
+    <path d="M 40 58 C 52 106, 62 168, 86 168 C 114 168, 144 108, 204 48" class="fg" stroke-width="30" stroke-linecap="round" />
+    <path d="M 136 210 L 168 178" class="fg" stroke-width="30" stroke-linecap="round" />
+    <circle cx="216" cy="130" r="16" class="orb" />
+  </g>
+</svg>

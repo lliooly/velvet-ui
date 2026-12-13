@@ -2,25 +2,35 @@ import { Suspense } from "react"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ExternalLinkIcon,
-} from "lucide-react"
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { COMPONENT_DOCS, getComponentDoc } from "@/data/components"
 import { COMPONENT_SLUGS, type ComponentSlug } from "@/data/docs-nav"
 import { readUiComponentSource } from "@/data/docs-source"
+import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
 import { CodeBlock } from "@/components/docs/code-block"
 import {
   ComponentExampleDemo,
   ComponentPrimaryDemo,
 } from "@/components/docs/component-demos"
 import { ComponentPreview } from "@/components/docs/component-preview"
+import {
+  DocsChromeLabel,
+  type DocsChromeKey,
+} from "@/components/docs/docs-chrome-label"
 import { InstallationTabs } from "@/components/docs/installation-tabs"
 import { PropsTable } from "@/components/docs/props-table"
-import { Badge } from "@/components/ui/badge"
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
 import { Button } from "@/components/ui/button"
+import { ButtonGroup } from "@/components/ui/button-group"
+import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 
 export function generateStaticParams() {
@@ -51,10 +61,6 @@ function ComponentDocSkeleton() {
             <Skeleton className="h-9 w-56 rounded-2xl" />
             <Skeleton className="h-4 w-full max-w-xl rounded-full" />
           </div>
-          <div className="flex gap-2 pt-1">
-            <Skeleton className="h-6 w-28 rounded-full" />
-            <Skeleton className="h-6 w-32 rounded-full" />
-          </div>
         </div>
         <Skeleton className="h-72 w-full rounded-3xl" />
         <Skeleton className="h-40 w-full rounded-3xl" />
@@ -81,6 +87,21 @@ async function ComponentDocContent({
   if (!doc) notFound()
 
   const sourceCode = readUiComponentSource(doc.slug)
+  const highlightedPreviewCode = highlightCode(doc.previewCode, "tsx")
+  const highlightedSourceCode = highlightCode(sourceCode, "tsx")
+  const highlightedCliCommands = highlightCliCommands(
+    "shadcn-add",
+    doc.registryUrl
+  )
+  const highlightedInstallCommands =
+    doc.dependencies.length > 0
+      ? highlightCliCommands("install", doc.dependencies.join(" "))
+      : undefined
+  const highlightedUsageImport = highlightCode(doc.usageImport, "tsx")
+  const highlightedUsageCode = highlightCode(doc.usageCode, "tsx")
+  const highlightedExamples = doc.examples.map((example) =>
+    highlightCode(example.code, "tsx")
+  )
   const index = COMPONENT_SLUGS.indexOf(doc.slug as ComponentSlug)
   const prevSlug = index > 0 ? COMPONENT_SLUGS[index - 1] : null
   const nextSlug =
@@ -91,14 +112,14 @@ async function ComponentDocContent({
   const prevDoc = prevSlug ? COMPONENT_DOCS[prevSlug] : null
   const nextDoc = nextSlug ? COMPONENT_DOCS[nextSlug] : null
 
-  const tocItems = [
-    { href: "#preview", label: "Preview" },
-    { href: "#installation", label: "Installation" },
-    { href: "#usage", label: "Usage" },
+  const tocItems: { href: string; labelKey: DocsChromeKey }[] = [
+    { href: "#preview", labelKey: "docsChrome.preview" },
+    { href: "#installation", labelKey: "docsChrome.installation" },
+    { href: "#usage", labelKey: "docsChrome.usage" },
     ...(doc.examples.length > 0
-      ? [{ href: "#examples", label: "Examples" }]
+      ? [{ href: "#examples", labelKey: "docsChrome.examples" as const }]
       : []),
-    { href: "#api-reference", label: "API Reference" },
+    { href: "#api-reference", labelKey: "docsChrome.apiReference" },
   ]
 
   return (
@@ -108,40 +129,60 @@ async function ComponentDocContent({
         {/* Header */}
         <header className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-4">
-            <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Link href="/" className="hover:text-foreground">
-                Docs
-              </Link>
-              <span>/</span>
-              <span>Components</span>
-              <span>/</span>
-              <span className="font-medium text-foreground">{doc.title}</span>
-            </div>
+            <Breadcrumb>
+              <BreadcrumbList className="text-xs">
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<Link href="/" />}>
+                    <DocsChromeLabel id="nav.docs" />
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink
+                    render={<Link href="/docs/components/button" />}
+                  >
+                    <DocsChromeLabel id="nav.groups.components" />
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{doc.title}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
 
-            <div className="hidden items-center gap-1.5 sm:flex">
-              {prevDoc ? (
-                <Link href={`/docs/components/${prevDoc.slug}`}>
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    aria-label={`Previous: ${prevDoc.title}`}
-                  >
-                    <ChevronLeftIcon />
-                  </Button>
-                </Link>
-              ) : null}
-              {nextDoc ? (
-                <Link href={`/docs/components/${nextDoc.slug}`}>
-                  <Button
-                    variant="outline"
-                    size="icon-sm"
-                    aria-label={`Next: ${nextDoc.title}`}
-                  >
-                    <ChevronRightIcon />
-                  </Button>
-                </Link>
-              ) : null}
-            </div>
+            {prevDoc || nextDoc ? (
+              <div className="hidden sm:block">
+                <ButtonGroup>
+                  {prevDoc ? (
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      nativeButton={false}
+                      aria-label={`Previous: ${prevDoc.title}`}
+                      render={
+                        <Link href={`/docs/components/${prevDoc.slug}`} />
+                      }
+                    >
+                      <ChevronLeftIcon />
+                    </Button>
+                  ) : null}
+                  {nextDoc ? (
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      nativeButton={false}
+                      aria-label={`Next: ${nextDoc.title}`}
+                      render={
+                        <Link href={`/docs/components/${nextDoc.slug}`} />
+                      }
+                    >
+                      <ChevronRightIcon />
+                    </Button>
+                  ) : null}
+                </ButtonGroup>
+              </div>
+            ) : null}
           </div>
 
           <div className="flex flex-col gap-2">
@@ -152,51 +193,16 @@ async function ComponentDocContent({
               {doc.description}
             </p>
           </div>
-
-          {/* Metadata Badges using Velvet Badge */}
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Badge
-              variant="secondary"
-              disableMotion
-              className="h-6 px-2.5 font-mono text-[11px]"
-            >
-              spring: {doc.spring}
-            </Badge>
-            {doc.dependencies.map((dep) => (
-              <Badge
-                key={dep}
-                variant="outline"
-                disableMotion
-                className="h-6 px-2.5 font-mono text-[11px] text-muted-foreground"
-              >
-                {dep}
-              </Badge>
-            ))}
-            <a
-              href={`/r/${doc.slug}.json`}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex"
-            >
-              <Badge
-                variant="outline"
-                disableMotion
-                className="h-6 gap-1 px-2.5 font-mono text-[11px] text-muted-foreground hover:bg-muted hover:text-foreground"
-              >
-                registry.json
-                <ExternalLinkIcon className="size-2.5" />
-              </Badge>
-            </a>
-          </div>
         </header>
 
         {/* 1. Primary Preview & Code */}
         <section id="preview" className="scroll-mt-20">
           <ComponentPreview
             title={doc.previewTitle}
-            description={doc.previewDescription}
             spring={doc.spring}
+            fullBleed={doc.slug === "sidebar" || doc.slug === "navbar"}
             code={doc.previewCode}
+            highlightedCode={highlightedPreviewCode}
             filename={`${doc.slug}-demo.tsx`}
           >
             <ComponentPrimaryDemo slug={doc.slug} />
@@ -206,13 +212,16 @@ async function ComponentDocContent({
         {/* 2. Installation (CLI + Manual live source) */}
         <section id="installation" className="flex scroll-mt-20 flex-col gap-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            Installation
+            <DocsChromeLabel id="docsChrome.installation" />
           </h2>
           <InstallationTabs
             slug={doc.slug}
             registryUrl={doc.registryUrl}
             dependencies={doc.dependencies}
             sourceCode={sourceCode}
+            highlightedSourceCode={highlightedSourceCode}
+            highlightedCliCommands={highlightedCliCommands}
+            highlightedInstallCommands={highlightedInstallCommands}
             sourceFilePath={doc.sourcePath}
           />
         </section>
@@ -220,15 +229,21 @@ async function ComponentDocContent({
         {/* 3. Usage */}
         <section id="usage" className="flex scroll-mt-20 flex-col gap-4">
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            Usage
+            <DocsChromeLabel id="docsChrome.usage" />
           </h2>
           <div className="flex flex-col gap-3">
             <CodeBlock
               code={doc.usageImport}
+              highlightedHtml={highlightedUsageImport}
               language="tsx"
               filename="import"
             />
-            <CodeBlock code={doc.usageCode} language="tsx" filename="usage" />
+            <CodeBlock
+              code={doc.usageCode}
+              highlightedHtml={highlightedUsageCode}
+              language="tsx"
+              filename="usage"
+            />
           </div>
         </section>
 
@@ -236,23 +251,19 @@ async function ComponentDocContent({
         {doc.examples.length > 0 ? (
           <section id="examples" className="flex scroll-mt-20 flex-col gap-6">
             <h2 className="text-xl font-semibold tracking-tight text-foreground">
-              Examples
+              <DocsChromeLabel id="docsChrome.examples" />
             </h2>
             <div className="flex flex-col gap-8">
-              {doc.examples.map((example) => (
+              {doc.examples.map((example, exampleIndex) => (
                 <div key={example.id} className="flex flex-col gap-3">
-                  <div className="flex flex-col gap-1">
-                    <h3 className="text-base font-semibold text-foreground">
-                      {example.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      {example.description}
-                    </p>
-                  </div>
+                  <h3 className="text-base font-semibold text-foreground">
+                    {example.title}
+                  </h3>
                   <ComponentPreview
                     title={example.title}
                     spring={doc.spring}
                     code={example.code}
+                    highlightedCode={highlightedExamples[exampleIndex]}
                     filename={`${example.id}.tsx`}
                   >
                     <ComponentExampleDemo exampleId={example.id} />
@@ -269,34 +280,40 @@ async function ComponentDocContent({
           className="flex scroll-mt-20 flex-col gap-4"
         >
           <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            API Reference
+            <DocsChromeLabel id="docsChrome.apiReference" />
           </h2>
           <PropsTable propsList={doc.props} />
         </section>
 
+        <Separator />
+
         {/* Prev / Next Footer using Velvet Button */}
         <nav
           aria-label="Component pagination"
-          className="flex items-center justify-between gap-4 border-t border-border pt-6"
+          className="flex items-center justify-between gap-4"
         >
           {prevDoc ? (
-            <Link href={`/docs/components/${prevDoc.slug}`}>
-              <Button variant="outline">
-                <ChevronLeftIcon data-icon="inline-start" />
-                {prevDoc.title}
-              </Button>
-            </Link>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href={`/docs/components/${prevDoc.slug}`} />}
+            >
+              <ChevronLeftIcon data-icon="inline-start" />
+              {prevDoc.title}
+            </Button>
           ) : (
             <div />
           )}
 
           {nextDoc ? (
-            <Link href={`/docs/components/${nextDoc.slug}`}>
-              <Button variant="outline">
-                {nextDoc.title}
-                <ChevronRightIcon data-icon="inline-end" />
-              </Button>
-            </Link>
+            <Button
+              variant="outline"
+              nativeButton={false}
+              render={<Link href={`/docs/components/${nextDoc.slug}`} />}
+            >
+              {nextDoc.title}
+              <ChevronRightIcon data-icon="inline-end" />
+            </Button>
           ) : (
             <div />
           )}
@@ -307,7 +324,7 @@ async function ComponentDocContent({
       <aside className="sticky top-24 hidden w-44 shrink-0 xl:block">
         <div className="flex flex-col gap-2">
           <h4 className="text-xs font-semibold text-foreground">
-            On This Page
+            <DocsChromeLabel id="docsChrome.onThisPage" />
           </h4>
           <ul className="flex flex-col gap-1.5 border-l border-border/80 pl-3 text-xs text-muted-foreground">
             {tocItems.map((item) => (
@@ -316,7 +333,7 @@ async function ComponentDocContent({
                   href={item.href}
                   className="transition-colors hover:text-foreground"
                 >
-                  {item.label}
+                  <DocsChromeLabel id={item.labelKey} />
                 </a>
               </li>
             ))}

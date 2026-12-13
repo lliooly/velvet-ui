@@ -1,0 +1,25 @@
+import type { Metadata } from "next"
+
+import { readSystemLibSource } from "@/data/docs-source"
+import { highlightCliCommands, highlightCode } from "@/lib/highlight-code"
+import { MotionCorePageView } from "@/components/docs/system-pages-client"
+
+export const metadata: Metadata = {
+  title: "Motion — Velvet UI",
+  description: "Shared spring presets, playback scaling, and tactile hooks.",
+}
+
+export default function SystemMotionPage() {
+  const motionSource = readSystemLibSource("motion.tsx")
+  return (
+    <MotionCorePageView
+      motionSource={motionSource}
+      highlightedMotionSource={highlightCode(motionSource, "tsx")}
+      highlightedCliCommands={highlightCliCommands(
+        "shadcn-add",
+        "https://velvet-ui.dev/r/motion.json"
+      )}
+      highlightedInstallCommands={highlightCliCommands("install", "motion")}
+    />
+  )
+}
