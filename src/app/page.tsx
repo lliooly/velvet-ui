@@ -8,6 +8,7 @@ const DIRECTORY_ITEMS: DirectoryItem[] = COMPONENT_SLUGS.map((slug) => {
   return {
     slug,
     title: doc.title,
+    badge: doc.badge,
     description: doc.description,
     spring: doc.spring,
     phase: COMPONENT_PHASE_MAP[slug],

@@ -221,9 +221,9 @@ const MOTION_EXPORTS: PropDoc[] = [
   {
     name: "velvetSprings",
     type: "Record<VelvetSpringName, Spring>",
-    defaultValue: "gentle | velvet | snappy | micro",
+    defaultValue: "gentle | velvet | snappy | micro | bouncy",
     description:
-      "Four calibrated spring presets shared across all Velvet UI components.",
+      "Five calibrated spring presets shared across all Velvet UI and AI Elements components.",
   },
   {
     name: "VelvetMotionProvider",

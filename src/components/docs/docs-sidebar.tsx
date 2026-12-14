@@ -63,7 +63,8 @@ export function DocsSidebar() {
         items: group.items.filter(
           (item) =>
             item.title.toLowerCase().includes(normalized) ||
-            item.displayTitle.toLowerCase().includes(normalized)
+            item.displayTitle.toLowerCase().includes(normalized) ||
+            Boolean(item.badge?.toLowerCase().includes(normalized))
         ),
       }))
       .filter((group) => group.items.length > 0)

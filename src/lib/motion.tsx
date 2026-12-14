@@ -4,9 +4,11 @@ import * as React from "react"
 import {
   LayoutGroup,
   MotionConfig,
+  motion,
   useMotionTemplate,
   useMotionValue,
   useSpring,
+  useTransform,
   type Transition,
 } from "motion/react"
 
@@ -43,6 +45,13 @@ export const velvetSprings = {
     stiffness: 280,
     damping: 27,
     mass: 0.85,
+  },
+  /** Restrained elastic spring with subtle deceleration & ~4% rebound (AI fly-in & disclosures) */
+  bouncy: {
+    type: "spring" as const,
+    stiffness: 220,
+    damping: 19,
+    mass: 0.95,
   },
 } as const
 
@@ -524,5 +533,370 @@ export function useLiquidInteraction({
       opacity: isStatic ? 0 : smoothSheenOpacity,
     },
     handlers,
+  }
+}
+
+export interface VelvetSpringCollapseProps {
+  /** Whether the collapsible body is expanded */
+  open: boolean
+  /** Spring preset used when expanding (defaults to "bouncy" for a decelerating micro-rebound) */
+  spring?: VelvetSpringName
+  /** Disables height & opacity spring animations */
+  disableMotion?: boolean
+  /** Extra classes applied to the full-width inner measurement wrapper */
+  className?: string
+  children: React.ReactNode
+}
+
+/**
+ * Wrap-safe, non-linear spring disclosure container.
+ * Uses ResizeObserver on a full-width inner box + useSpring height tracking so
+ * text wrapping mid-expansion or during live token streaming smoothly interpolates
+ * without layout jumps, clipping, or abrupt snapping.
+ */
+export function VelvetSpringCollapse({
+  open,
+  spring = "bouncy",
+  disableMotion = false,
+  className,
+  children,
+}: VelvetSpringCollapseProps) {
+  const { timeScale, disabled: globalDisabled } = useVelvetMotion()
+  const isStatic = disableMotion || globalDisabled
+
+  const [prevOpen, setPrevOpen] = React.useState(open)
+  const [isClosing, setIsClosing] = React.useState(false)
+  const [hasMeasured, setHasMeasured] = React.useState(!open)
+  const [settled, setSettled] = React.useState(open)
+
+  if (open !== prevOpen) {
+    setPrevOpen(open)
+    if (open) {
+      setIsClosing(false)
+      setSettled(false)
+    } else {
+      setIsClosing(!isStatic)
+      setSettled(false)
+    }
+  }
+
+  const shouldRender = open || (!isStatic && isClosing)
+
+  const innerRef = React.useRef<HTMLDivElement | null>(null)
+  const openRef = React.useRef(open)
+  const initialOpenRef = React.useRef(open)
+  const hasMeasuredRef = React.useRef(!open)
+  const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  React.useEffect(() => {
+    openRef.current = open
+  }, [open])
+
+  const springConfig = React.useMemo(() => {
+    const base = velvetSprings[open ? spring : "velvet"]
+    if (isStatic) return { stiffness: 1000, damping: 100, mass: 0.1 }
+    return {
+      stiffness: base.stiffness * timeScale * timeScale,
+      damping: base.damping * timeScale,
+      mass: base.mass,
+    }
+  }, [isStatic, open, spring, timeScale])
+
+  const opacitySpringConfig = React.useMemo(() => {
+    const base = velvetSprings.velvet
+    if (isStatic) return { stiffness: 1000, damping: 100, mass: 0.1 }
+    return {
+      stiffness: base.stiffness * timeScale * timeScale,
+      damping: base.damping * timeScale,
+      mass: base.mass,
+    }
+  }, [isStatic, timeScale])
+
+  const rawHeight = useMotionValue(0)
+  const springHeight = useSpring(rawHeight, springConfig)
+  const clampedHeight = useTransform(springHeight, (v) => Math.max(0, v))
+
+  const rawOpacity = useMotionValue(open ? 1 : 0)
+  const springOpacity = useSpring(rawOpacity, opacitySpringConfig)
+
+  const rawSlideY = useMotionValue(open ? 0 : -4)
+  const springSlideY = useSpring(rawSlideY, springConfig)
+
+  const clearCloseTimer = React.useCallback(() => {
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current)
+      closeTimerRef.current = null
+    }
+  }, [])
+
+  React.useEffect(() => {
+    return () => clearCloseTimer()
+  }, [clearCloseTimer])
+
+  // Drive MotionValues and asynchronous settle/unmount timers
+  React.useEffect(() => {
+    if (isStatic) {
+      clearCloseTimer()
+      return
+    }
+
+    if (open) {
+      clearCloseTimer()
+      rawOpacity.set(1)
+      rawSlideY.set(0)
+      const settleTimer = setTimeout(
+        () => {
+          if (openRef.current) setSettled(true)
+        },
+        Math.round(460 / Math.max(0.25, timeScale))
+      )
+      return () => clearTimeout(settleTimer)
+    }
+
+    rawHeight.set(0)
+    rawOpacity.set(0)
+    rawSlideY.set(-4)
+
+    clearCloseTimer()
+    closeTimerRef.current = setTimeout(() => {
+      if (!openRef.current) {
+        setIsClosing(false)
+      }
+    }, Math.round(520 / Math.max(0.25, timeScale)))
+  }, [
+    open,
+    isStatic,
+    timeScale,
+    rawHeight,
+    rawOpacity,
+    rawSlideY,
+    clearCloseTimer,
+  ])
+
+  // Unmount early as soon as closing spring reaches 0
+  React.useEffect(() => {
+    if (isStatic || open || !shouldRender) return
+    const unsubscribe = springHeight.on("change", (latest) => {
+      if (!openRef.current && latest <= 0.6) {
+        clearCloseTimer()
+        setIsClosing(false)
+      }
+    })
+    return () => unsubscribe()
+  }, [isStatic, open, shouldRender, springHeight, clearCloseTimer])
+
+  // Continuously observe inner height so line wraps & streaming tokens never jump
+  React.useLayoutEffect(() => {
+    if (isStatic || !shouldRender) return
+    const el = innerRef.current
+    if (!el) return
+
+    const syncHeight = (fromObserver: boolean) => {
+      const nextHeight = el.offsetHeight
+      if (!openRef.current) return
+      if (initialOpenRef.current && !hasMeasuredRef.current) {
+        rawHeight.jump(nextHeight)
+        springHeight.jump(nextHeight)
+        rawOpacity.jump(1)
+        springOpacity.jump(1)
+        rawSlideY.jump(0)
+        springSlideY.jump(0)
+        initialOpenRef.current = false
+        hasMeasuredRef.current = true
+        if (fromObserver) setHasMeasured(true)
+        return
+      }
+      if (!hasMeasuredRef.current) {
+        hasMeasuredRef.current = true
+        if (fromObserver) setHasMeasured(true)
+      }
+      rawHeight.set(nextHeight)
+    }
+
+    syncHeight(false)
+
+    if (typeof ResizeObserver === "undefined") {
+      const raf = requestAnimationFrame(() => setHasMeasured(true))
+      return () => cancelAnimationFrame(raf)
+    }
+
+    const observer = new ResizeObserver(() => {
+      setHasMeasured(true)
+      syncHeight(true)
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [
+    isStatic,
+    shouldRender,
+    open,
+    rawHeight,
+    springHeight,
+    rawOpacity,
+    springOpacity,
+    rawSlideY,
+    springSlideY,
+  ])
+
+  if (isStatic) {
+    if (!open) return null
+    return <div className={className}>{children}</div>
+  }
+
+  if (!shouldRender) return null
+
+  return (
+    <motion.div
+      aria-hidden={!open}
+      style={{
+        height: hasMeasured || !open ? clampedHeight : "auto",
+        opacity: springOpacity,
+      }}
+      className={
+        open && settled
+          ? "overflow-visible will-change-[height,opacity]"
+          : "overflow-hidden will-change-[height,opacity]"
+      }
+    >
+      <motion.div
+        ref={innerRef}
+        style={{ y: springSlideY }}
+        className={className ? `w-full min-w-0 ${className}` : "w-full min-w-0"}
+      >
+        <VelvetLayoutGuard locked={!settled}>{children}</VelvetLayoutGuard>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+export interface UseVelvetAutoCollapseOptions {
+  /** Whether automatic expand/collapse transitions are enabled (defaults to true) */
+  enabled?: boolean
+  /** Active/running state — auto-expands when transitioning from false to true */
+  active?: boolean
+  /** Completed state — auto-collapses after delay when transitioning from false to true */
+  completed?: boolean
+  /** Auto-expands if completed resets from true to false (e.g. Plan or Queue replay) */
+  reopenOnReset?: boolean
+  /** Delay in ms before auto-collapsing after completion (defaults to 700) */
+  delay?: number
+  /** Controlled open state */
+  open?: boolean
+  /** Initial uncontrolled open state (defaults to true) */
+  defaultOpen?: boolean
+  /** External callback invoked when open state changes */
+  onOpenChange?: (open: boolean) => void
+}
+
+/**
+ * Shared auto-expand / auto-collapse controller for executable AI Elements
+ * (Reasoning, Plan, Task, Subagent, ToolCall, ToolChain, Terminal, TestResults, QueueSection).
+ * Uses ref-stabilized callbacks so inline `onOpenChange` props never cancel pending collapse timers,
+ * and always yields to explicit manual toggles by the user.
+ */
+export function useVelvetAutoCollapse({
+  enabled = true,
+  active = false,
+  completed = false,
+  reopenOnReset = false,
+  delay = 700,
+  open: controlledOpen,
+  defaultOpen = true,
+  onOpenChange,
+}: UseVelvetAutoCollapseOptions) {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
+  const isControlled = controlledOpen !== undefined
+  const resolvedOpen = isControlled ? controlledOpen : uncontrolledOpen
+
+  const isControlledRef = React.useRef(isControlled)
+  const onOpenChangeRef = React.useRef(onOpenChange)
+  const prevActiveRef = React.useRef(active)
+  const prevCompletedRef = React.useRef(completed)
+  const userToggledRef = React.useRef(false)
+  const timerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  React.useEffect(() => {
+    isControlledRef.current = isControlled
+    onOpenChangeRef.current = onOpenChange
+  }, [isControlled, onOpenChange])
+
+  const applyOpen = React.useCallback((next: boolean) => {
+    if (!isControlledRef.current) {
+      setUncontrolledOpen(next)
+    }
+    onOpenChangeRef.current?.(next)
+  }, [])
+
+  const setOpen = React.useCallback(
+    (next: boolean) => {
+      userToggledRef.current = true
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      applyOpen(next)
+    },
+    [applyOpen]
+  )
+
+  React.useEffect(() => {
+    const wasActive = prevActiveRef.current
+    const wasCompleted = prevCompletedRef.current
+    prevActiveRef.current = active
+    prevCompletedRef.current = completed
+
+    if (!enabled) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      return
+    }
+
+    if (active && !wasActive) {
+      userToggledRef.current = false
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      applyOpen(true)
+      return
+    }
+
+    if (reopenOnReset && !completed && wasCompleted) {
+      userToggledRef.current = false
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+      applyOpen(true)
+      return
+    }
+
+    if (completed && (!wasCompleted || (wasActive && !active))) {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+      }
+      timerRef.current = setTimeout(() => {
+        timerRef.current = null
+        if (!userToggledRef.current) {
+          applyOpen(false)
+        }
+      }, delay)
+    }
+  }, [enabled, active, completed, reopenOnReset, delay, applyOpen])
+
+  React.useEffect(() => {
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current)
+        timerRef.current = null
+      }
+    }
+  }, [])
+
+  return {
+    open: resolvedOpen,
+    setOpen,
   }
 }

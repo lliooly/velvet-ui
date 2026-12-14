@@ -8,6 +8,7 @@ const en = defineMessages({
       gettingStarted: "Guide",
       system: "System",
       components: "Components",
+      aiElements: "AI Elements",
     },
     items: {
       introduction: "Overview",
@@ -89,6 +90,7 @@ const en = defineMessages({
       overlays: "Overlays",
       layout: "Layout",
       data: "Data",
+      ai: "AI Elements",
     },
     systemCards: {
       motion: {
@@ -241,6 +243,7 @@ const zhHans = defineMessages({
       gettingStarted: "指南",
       system: "系统",
       components: "组件",
+      aiElements: "AI 组件",
     },
     items: {
       introduction: "概览",
@@ -322,6 +325,7 @@ const zhHans = defineMessages({
       overlays: "浮层",
       layout: "布局",
       data: "数据",
+      ai: "AI 组件",
     },
     systemCards: {
       motion: {

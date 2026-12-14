@@ -1,4 +1,8 @@
-export type NavGroupKey = "gettingStarted" | "system" | "components"
+export type NavGroupKey =
+  | "gettingStarted"
+  | "system"
+  | "components"
+  | "aiElements"
 
 export type NavItemKey =
   | "introduction"
@@ -80,15 +84,21 @@ export const COMPONENT_SLUGS = [
   "carousel",
   "chart",
   "checkbox",
+  "checkpoint",
+  "code-block",
   "collapsible",
   "combobox",
   "command",
+  "confirmation",
+  "context",
   "context-menu",
+  "conversation",
   "dialog",
   "drawer",
   "dropdown-menu",
   "empty",
   "field",
+  "file-tree",
   "hover-card",
   "input",
   "input-group",
@@ -97,42 +107,86 @@ export const COMPONENT_SLUGS = [
   "kbd",
   "label",
   "menubar",
+  "message",
+  "model-selector",
   "native-select",
   "navbar",
   "navigation-menu",
   "pagination",
+  "plan",
   "popover",
   "progress",
+  "prompt-input",
+  "prompt-suggestions",
+  "queue",
   "radio-group",
+  "reasoning",
   "resizable",
   "scroll-area",
   "select",
   "separator",
   "sheet",
+  "shimmer",
   "sidebar",
   "skeleton",
   "slider",
+  "sources",
   "spinner",
+  "stack-trace",
+  "subagent",
   "switch",
   "table",
   "tabs",
+  "task",
+  "terminal",
+  "test-results",
   "textarea",
   "toast",
   "toggle",
   "toggle-group",
+  "tool-call",
   "tooltip",
 ] as const
 
 export type ComponentSlug = (typeof COMPONENT_SLUGS)[number]
 
-export const COMPONENT_PHASE_MAP: Record<ComponentSlug, 1 | 2 | 3 | 4> = {
-  // Phase 1: Core & Form Micro-interactions (13)
+export const AI_ELEMENT_SLUGS = [
+  "checkpoint",
+  "confirmation",
+  "context",
+  "conversation",
+  "file-tree",
+  "message",
+  "model-selector",
+  "plan",
+  "prompt-input",
+  "prompt-suggestions",
+  "queue",
+  "reasoning",
+  "sources",
+  "stack-trace",
+  "subagent",
+  "task",
+  "terminal",
+  "test-results",
+  "tool-call",
+] as const
+
+export type AIElementSlug = (typeof AI_ELEMENT_SLUGS)[number]
+
+export function isAIElementSlug(slug: string): slug is AIElementSlug {
+  return (AI_ELEMENT_SLUGS as readonly string[]).includes(slug)
+}
+
+export const COMPONENT_PHASE_MAP: Record<ComponentSlug, 1 | 2 | 3 | 4 | 5> = {
+  // Phase 1: Core & Form Micro-interactions (14)
   badge: 1,
   button: 1,
   checkbox: 1,
   input: 1,
   progress: 1,
   "radio-group": 1,
+  shimmer: 1,
   skeleton: 1,
   slider: 1,
   spinner: 1,
@@ -172,12 +226,13 @@ export const COMPONENT_PHASE_MAP: Record<ComponentSlug, 1 | 2 | 3 | 4> = {
   sidebar: 3,
   tabs: 3,
 
-  // Phase 4: Feedback, Data Display & Composite (15)
+  // Phase 4: Feedback, Data Display & Composite (16)
   alert: 4,
   avatar: 4,
   "button-group": 4,
   calendar: 4,
   chart: 4,
+  "code-block": 4,
   empty: 4,
   field: 4,
   "input-group": 4,
@@ -188,6 +243,27 @@ export const COMPONENT_PHASE_MAP: Record<ComponentSlug, 1 | 2 | 3 | 4> = {
   "native-select": 4,
   table: 4,
   toast: 4,
+
+  // Phase 5: AI Elements (19)
+  checkpoint: 5,
+  confirmation: 5,
+  context: 5,
+  conversation: 5,
+  "file-tree": 5,
+  message: 5,
+  "model-selector": 5,
+  plan: 5,
+  "prompt-input": 5,
+  "prompt-suggestions": 5,
+  queue: 5,
+  reasoning: 5,
+  sources: 5,
+  "stack-trace": 5,
+  subagent: 5,
+  task: 5,
+  terminal: 5,
+  "test-results": 5,
+  "tool-call": 5,
 }
 
 export const COMPONENT_NAV: DocsNavItem[] = [
@@ -205,6 +281,7 @@ export const COMPONENT_NAV: DocsNavItem[] = [
   { title: "Carousel", href: "/docs/components/carousel" },
   { title: "Chart", href: "/docs/components/chart" },
   { title: "Checkbox", href: "/docs/components/checkbox" },
+  { title: "Code Block", href: "/docs/components/code-block" },
   { title: "Collapsible", href: "/docs/components/collapsible" },
   { title: "Combobox", href: "/docs/components/combobox" },
   { title: "Command", href: "/docs/components/command" },
@@ -238,6 +315,7 @@ export const COMPONENT_NAV: DocsNavItem[] = [
   { title: "Select", href: "/docs/components/select" },
   { title: "Separator", href: "/docs/components/separator" },
   { title: "Sheet", href: "/docs/components/sheet" },
+  { title: "Shimmer", href: "/docs/components/shimmer" },
   { title: "Sidebar", href: "/docs/components/sidebar" },
   { title: "Skeleton", href: "/docs/components/skeleton" },
   { title: "Slider", href: "/docs/components/slider" },
@@ -250,6 +328,38 @@ export const COMPONENT_NAV: DocsNavItem[] = [
   { title: "Toggle", href: "/docs/components/toggle" },
   { title: "Toggle Group", href: "/docs/components/toggle-group" },
   { title: "Tooltip", href: "/docs/components/tooltip" },
+]
+
+export const AI_ELEMENTS_NAV: DocsNavItem[] = [
+  { title: "Checkpoint", href: "/docs/components/checkpoint" },
+  { title: "Confirmation", href: "/docs/components/confirmation" },
+  { title: "Context", href: "/docs/components/context" },
+  { title: "Conversation", href: "/docs/components/conversation" },
+  { title: "File Tree", href: "/docs/components/file-tree" },
+  { title: "Message", href: "/docs/components/message" },
+  { title: "Model Selector", href: "/docs/components/model-selector" },
+  { title: "Plan", href: "/docs/components/plan" },
+  { title: "Prompt Input", href: "/docs/components/prompt-input" },
+  { title: "Prompt Suggestions", href: "/docs/components/prompt-suggestions" },
+  { title: "Queue", href: "/docs/components/queue" },
+  { title: "Reasoning", href: "/docs/components/reasoning" },
+  { title: "Sources", href: "/docs/components/sources" },
+  { title: "Stack Trace", href: "/docs/components/stack-trace" },
+  { title: "Subagent", href: "/docs/components/subagent" },
+  { title: "Task", href: "/docs/components/task" },
+  { title: "Terminal", href: "/docs/components/terminal" },
+  { title: "Test Results", href: "/docs/components/test-results" },
+  { title: "Tool Call", href: "/docs/components/tool-call" },
+]
+
+/** Ordered component slugs matching sidebar presentation (Components → AI Elements) */
+export const ORDERED_COMPONENT_SLUGS: ComponentSlug[] = [
+  ...COMPONENT_NAV.map(
+    (item) => item.href.replace("/docs/components/", "") as ComponentSlug
+  ),
+  ...AI_ELEMENTS_NAV.map(
+    (item) => item.href.replace("/docs/components/", "") as ComponentSlug
+  ),
 ]
 
 export const DOCS_NAV_GROUPS: DocsNavGroup[] = [
@@ -267,5 +377,10 @@ export const DOCS_NAV_GROUPS: DocsNavGroup[] = [
     title: "Components",
     groupKey: "components",
     items: COMPONENT_NAV,
+  },
+  {
+    title: "AI Elements",
+    groupKey: "aiElements",
+    items: AI_ELEMENTS_NAV,
   },
 ]

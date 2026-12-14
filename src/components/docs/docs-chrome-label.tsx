@@ -11,6 +11,7 @@ export type DocsChromeKey =
   | "docsChrome.onThisPage"
   | "nav.docs"
   | "nav.groups.components"
+  | "nav.groups.aiElements"
 
 export function DocsChromeLabel({ id }: { id: DocsChromeKey }) {
   const t = useSiteTranslations()

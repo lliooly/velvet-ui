@@ -12,6 +12,7 @@ const componentDataPaths = [
   "src/data/components-phase2.ts",
   "src/data/components-phase3.ts",
   "src/data/components-phase4.ts",
+  "src/data/components-ai.ts",
 ]
 
 const errors = []
@@ -70,7 +71,19 @@ for (const id of diskDemoSet) {
   }
 }
 
-// 3. Every component slug must have a primary "${slug}-demo"
+// Collect slugs explicitly marked with `hasDemo: false`
+const demoOptionalSlugs = new Set()
+for (const relPath of componentDataPaths) {
+  const fullPath = path.join(rootDir, relPath)
+  const content = fs.readFileSync(fullPath, "utf8")
+  for (const match of content.matchAll(
+    /slug:\s*"([^"]+)"[\s\S]{0,160}?hasDemo:\s*false/g
+  )) {
+    demoOptionalSlugs.add(match[1])
+  }
+}
+
+// 3. Every component slug must have a primary "${slug}-demo" unless marked hasDemo: false
 const docsNavSource = fs.readFileSync(docsNavPath, "utf8")
 const slugMatch = docsNavSource.match(
   /export const COMPONENT_SLUGS = \[([\s\S]*?)\] as const/
@@ -80,6 +93,7 @@ if (!slugMatch) {
 } else {
   const slugs = [...slugMatch[1].matchAll(/"([^"]+)"/g)].map((m) => m[1])
   for (const slug of slugs) {
+    if (demoOptionalSlugs.has(slug)) continue
     const demoId = `${slug}-demo`
     if (!registeredIds.has(demoId)) {
       errors.push(

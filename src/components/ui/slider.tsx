@@ -18,6 +18,10 @@ export interface SliderProps extends SliderPrimitive.Root.Props {
   showValueTooltip?: boolean
   /** Custom formatter for the thumb value tooltip */
   formatValue?: (value: number) => React.ReactNode
+  /** Renders subtle discrete stop dots inside the track when step divides (max - min) cleanly */
+  showStops?: boolean
+  /** Explicit number of evenly spaced stop dots inside the track (useful with fine/continuous step values) */
+  stops?: number
 }
 
 function LiquidThumb({
@@ -109,7 +113,7 @@ function LiquidThumb({
         setHovered(false)
         onHoverChange(false)
       }}
-      className="group/thumb relative flex h-4 w-6 shrink-0 items-center justify-center rounded-full outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-vertical:h-6 data-vertical:w-4"
+      className="group/thumb relative z-10 flex h-4 w-6 shrink-0 items-center justify-center rounded-full outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-vertical:h-6 data-vertical:w-4"
     >
       {/* Floating frosted value bubble */}
       <AnimatePresence>
@@ -141,9 +145,12 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  step = 1,
   onValueChange,
   disableMotion = false,
   showValueTooltip = true,
+  showStops = false,
+  stops,
   formatValue,
   disabled,
   ...props
@@ -239,6 +246,22 @@ function Slider({
     }
   }
 
+  const stopValues = React.useMemo(() => {
+    if (max <= min) return []
+    if (typeof stops === "number" && stops >= 2 && stops <= 13) {
+      return Array.from(
+        { length: stops },
+        (_, idx) => min + (idx / (stops - 1)) * (max - min)
+      )
+    }
+    if (!showStops || step <= 0) return []
+    const count = Math.round((max - min) / step)
+    if (count < 1 || count > 12) return []
+    return Array.from({ length: count + 1 }, (_, idx) => min + idx * step)
+  }, [stops, showStops, min, max, step])
+
+  const activeMaxValue = currentValues[currentValues.length - 1] ?? min
+
   return (
     <SliderPrimitive.Root
       className={cn("data-horizontal:w-full data-vertical:h-full", className)}
@@ -247,6 +270,7 @@ function Slider({
       value={value}
       min={min}
       max={max}
+      step={step}
       disabled={disabled}
       thumbAlignment="edge"
       onValueChange={(nextValue, details) => {
@@ -270,6 +294,27 @@ function Slider({
             data-slot="slider-range"
             className="bg-primary select-none data-horizontal:h-full data-vertical:w-full"
           />
+          {stopValues.length > 0 ? (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-[1] flex items-center justify-between px-2.5"
+            >
+              {stopValues.map((stopVal) => {
+                const isFilled = stopVal <= activeMaxValue
+                return (
+                  <span
+                    key={stopVal}
+                    className={cn(
+                      "size-1 rounded-full transition-colors duration-150",
+                      isFilled
+                        ? "bg-primary-foreground/65"
+                        : "bg-muted-foreground/45"
+                    )}
+                  />
+                )
+              })}
+            </div>
+          ) : null}
         </SliderPrimitive.Track>
         {currentValues.map((thumbVal, index) => (
           <LiquidThumb

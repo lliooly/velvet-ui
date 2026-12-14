@@ -1,4 +1,5 @@
 import type { ComponentSlug } from "@/data/docs-nav"
+import { AI_COMPONENT_DOCS } from "@/data/components-ai"
 import { PHASE2_COMPONENT_DOCS } from "@/data/components-phase2"
 import { PHASE3_COMPONENT_DOCS } from "@/data/components-phase3"
 import { PHASE4_COMPONENT_DOCS } from "@/data/components-phase4"
@@ -15,6 +16,8 @@ export interface ComponentExampleDoc {
 export interface ComponentDoc {
   slug: ComponentSlug
   title: string
+  badge?: string
+  hasDemo?: boolean
   description: string
   spring: VelvetSpringName
   dependencies: string[]
@@ -665,6 +668,7 @@ export const COMPONENT_DOCS: Record<ComponentSlug, ComponentDoc> = {
   ...PHASE2_COMPONENT_DOCS,
   ...PHASE3_COMPONENT_DOCS,
   ...PHASE4_COMPONENT_DOCS,
+  ...AI_COMPONENT_DOCS,
 }
 
 export function getComponentDoc(slug: string): ComponentDoc | undefined {

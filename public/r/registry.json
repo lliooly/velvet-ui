@@ -1036,6 +1036,366 @@
         }
       ],
       "type": "registry:ui"
+    },
+    {
+      "name": "shimmer",
+      "title": "Shimmer",
+      "description": "Restrained directional text shimmer and rolling AgentStatus ticker calibrated to Velvet Motion.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/shimmer.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "code-block",
+      "title": "Code Block",
+      "description": "Frosted code block shell with language header, soft wrap toggle, spring copy button, and ProgressiveBlur collapsible preview.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/code-block.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/progressive-blur.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "conversation",
+      "title": "Conversation",
+      "description": "Auto-sticking AI chat viewport with ProgressiveBlur edge masks, empty state, and spring scroll-to-bottom button.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/conversation.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/progressive-blur.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "prompt-input",
+      "title": "Prompt Input",
+      "description": "Multimodal AI prompt composer with auto-growing textarea, IME-safe submit, attachment chips, and status-aware submit/stop button.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/prompt-input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "prompt-suggestions",
+      "title": "Prompt Suggestions",
+      "description": "Staggered follow-up prompt pills with quick-insert corner arrows and starter cards with Velvet liquid pointer sheen.",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/prompt-suggestions.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "message",
+      "title": "Message",
+      "description": "Composable AI message primitives with role-aware surfaces, action toolbar, branch switcher, and react-markdown adapter layer.",
+      "dependencies": [
+        "class-variance-authority",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/message.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "reasoning",
+      "title": "Reasoning",
+      "description": "Collapsible chain-of-thought disclosure with streaming shimmer, elapsed thinking timer, and smooth auto-collapse.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/reasoning.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "tool-call",
+      "title": "Tool Call",
+      "description": "Collapsible agent tool invocation card, ToolChain execution timeline, JSON payload views, and human-in-the-loop approval bar.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/tool-call.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "sources",
+      "title": "Sources",
+      "description": "Hoverable inline citation badges and collapsible reference list for grounded AI responses.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/sources.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "model-selector",
+      "title": "Model Selector",
+      "description": "Morphing floating model & effort selector with Fast Mode squeeze animation, Velvet Slider discrete stops, and sidebar-style gliding hover pill.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/model-selector.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "context",
+      "title": "Context",
+      "description": "Circular token-budget ring indicator with spring progress arc and frosted hover breakdown card.",
+      "dependencies": [
+        "@base-ui/react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/context.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "checkpoint",
+      "title": "Checkpoint",
+      "description": "Minimal conversation timeline anchor with Velvet liquid restore trigger and checkmark micro-feedback.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/checkpoint.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "confirmation",
+      "title": "Confirmation",
+      "description": "Standalone agent tool-approval prompt with bouncy state transitions, command preview, and Allow/Deny controls.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/confirmation.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "plan",
+      "title": "Plan",
+      "description": "Collapsible agent implementation roadmap with streaming title shimmer, wrap-safe bouncy expansion, and step progress.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/plan.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "task",
+      "title": "Task",
+      "description": "Borderless agent checklist with ghost liquid trigger, wrap-safe expansion, and inline file reference pills.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/task.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "queue",
+      "title": "Queue",
+      "description": "Collapsible queued-prompts and todo manager with layout-animated reordering and quick promote/remove actions.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/queue.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "subagent",
+      "title": "Subagent",
+      "description": "Borderless nested subagent execution block with role/model header, live shimmer, and wrap-safe expandable trace.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/subagent.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "terminal",
+      "title": "Terminal",
+      "description": "Streaming command output viewport with auto-scroll, top ProgressiveBlur mask, exit-code badge, and copy action.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/terminal.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/progressive-blur.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "file-tree",
+      "title": "File Tree",
+      "description": "Agent file-change tree with bouncy folder expansion, Velvet hover sheen, git status codes, and line diff counts.",
+      "dependencies": [
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/file-tree.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "test-results",
+      "title": "Test Results",
+      "description": "Test suite runner report with spring proportional progress bar, collapsible suites, and inline failure diagnostics.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/test-results.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "stack-trace",
+      "title": "Stack Trace",
+      "description": "Structured JavaScript/TypeScript error stack inspector highlighting user frames with toggleable internal runtime frames.",
+      "dependencies": [
+        "@base-ui/react",
+        "lucide-react",
+        "motion"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/stack-trace.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
     }
   ]
 }

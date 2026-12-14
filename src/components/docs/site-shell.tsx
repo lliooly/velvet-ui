@@ -10,10 +10,12 @@ import {
   MonitorIcon,
   MoonIcon,
   SearchIcon,
+  SparklesIcon,
   SunIcon,
 } from "lucide-react"
 
 import {
+  AI_ELEMENTS_NAV,
   COMPONENT_NAV,
   GETTING_STARTED_NAV,
   SYSTEM_NAV,
@@ -209,7 +211,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                       {COMPONENT_NAV.map((item) => (
                         <CommandItem
                           key={item.href}
-                          value={`${item.title} component`}
+                          value={`${item.title} ${item.badge ?? ""} component`}
                           onSelect={() =>
                             runCommand(() => router.push(item.href))
                           }
@@ -227,6 +229,23 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                                 : item.badge}
                             </Badge>
                           ) : null}
+                        </CommandItem>
+                      ))}
+                    </CommandGroup>
+
+                    <CommandSeparator />
+
+                    <CommandGroup heading={tNav("groups.aiElements")}>
+                      {AI_ELEMENTS_NAV.map((item) => (
+                        <CommandItem
+                          key={item.href}
+                          value={`${item.title} ai elements agent`}
+                          onSelect={() =>
+                            runCommand(() => router.push(item.href))
+                          }
+                        >
+                          <SparklesIcon className="size-4 text-muted-foreground" />
+                          <span>{item.title}</span>
                         </CommandItem>
                       ))}
                     </CommandGroup>

@@ -5,7 +5,12 @@ import { notFound } from "next/navigation"
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react"
 
 import { COMPONENT_DOCS, getComponentDoc } from "@/data/components"
-import { COMPONENT_SLUGS, type ComponentSlug } from "@/data/docs-nav"
+import {
+  COMPONENT_SLUGS,
+  isAIElementSlug,
+  ORDERED_COMPONENT_SLUGS,
+  type ComponentSlug,
+} from "@/data/docs-nav"
 import { readDemoSource, readUiComponentSource } from "@/data/docs-source"
 import {
   buildVelvetPackageInstallTarget,
@@ -21,6 +26,7 @@ import {
 } from "@/components/docs/docs-chrome-label"
 import { InstallationTabs } from "@/components/docs/installation-tabs"
 import { PropsTable } from "@/components/docs/props-table"
+import { Badge } from "@/components/ui/badge"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -87,10 +93,13 @@ async function ComponentDocContent({
   const doc = getComponentDoc(slug)
   if (!doc) notFound()
 
-  const previewDemoId: DemoId = `${doc.slug}-demo`
-  const previewCode = readDemoSource(previewDemoId)
+  const hasDemo = doc.hasDemo !== false
+  const previewDemoId = hasDemo ? (`${doc.slug}-demo` as DemoId) : null
+  const previewCode = previewDemoId ? readDemoSource(previewDemoId) : null
   const sourceCode = readUiComponentSource(doc.slug)
-  const highlightedPreviewCode = highlightCode(previewCode, "tsx")
+  const highlightedPreviewCode = previewCode
+    ? highlightCode(previewCode, "tsx")
+    : null
   const highlightedSourceCode = highlightCode(sourceCode, "tsx")
   const highlightedPackageCommands = highlightCliCommands(
     "install",
@@ -116,18 +125,21 @@ async function ComponentDocContent({
       highlightedCode: highlightCode(code, "tsx"),
     }
   })
-  const index = COMPONENT_SLUGS.indexOf(doc.slug as ComponentSlug)
-  const prevSlug = index > 0 ? COMPONENT_SLUGS[index - 1] : null
+  const index = ORDERED_COMPONENT_SLUGS.indexOf(doc.slug as ComponentSlug)
+  const prevSlug = index > 0 ? ORDERED_COMPONENT_SLUGS[index - 1] : null
   const nextSlug =
-    index >= 0 && index < COMPONENT_SLUGS.length - 1
-      ? COMPONENT_SLUGS[index + 1]
+    index >= 0 && index < ORDERED_COMPONENT_SLUGS.length - 1
+      ? ORDERED_COMPONENT_SLUGS[index + 1]
       : null
+  const isAIElement = isAIElementSlug(doc.slug)
 
   const prevDoc = prevSlug ? COMPONENT_DOCS[prevSlug] : null
   const nextDoc = nextSlug ? COMPONENT_DOCS[nextSlug] : null
 
   const tocItems: { href: string; labelKey: DocsChromeKey }[] = [
-    { href: "#preview", labelKey: "docsChrome.preview" },
+    ...(hasDemo
+      ? [{ href: "#preview", labelKey: "docsChrome.preview" as const }]
+      : []),
     { href: "#installation", labelKey: "docsChrome.installation" },
     { href: "#usage", labelKey: "docsChrome.usage" },
     ...(doc.examples.length > 0
@@ -153,9 +165,23 @@ async function ComponentDocContent({
                 <BreadcrumbSeparator />
                 <BreadcrumbItem>
                   <BreadcrumbLink
-                    render={<Link href="/docs/components/button" />}
+                    render={
+                      <Link
+                        href={
+                          isAIElement
+                            ? "/docs/components/conversation"
+                            : "/docs/components/button"
+                        }
+                      />
+                    }
                   >
-                    <DocsChromeLabel id="nav.groups.components" />
+                    <DocsChromeLabel
+                      id={
+                        isAIElement
+                          ? "nav.groups.aiElements"
+                          : "nav.groups.components"
+                      }
+                    />
                   </BreadcrumbLink>
                 </BreadcrumbItem>
                 <BreadcrumbSeparator />
@@ -200,9 +226,20 @@ async function ComponentDocContent({
           </div>
 
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">
-              {doc.title}
-            </h1>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+                {doc.title}
+              </h1>
+              {doc.badge ? (
+                <Badge
+                  variant="outline"
+                  disableMotion
+                  className="h-5 px-2 font-mono text-[10.5px] text-muted-foreground"
+                >
+                  {doc.badge}
+                </Badge>
+              ) : null}
+            </div>
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
               {doc.description}
             </p>
@@ -210,18 +247,20 @@ async function ComponentDocContent({
         </header>
 
         {/* 1. Primary Preview & Code */}
-        <section id="preview" className="scroll-mt-20">
-          <ComponentPreview
-            title={doc.previewTitle}
-            spring={doc.spring}
-            fullBleed={doc.slug === "sidebar" || doc.slug === "navbar"}
-            code={previewCode}
-            highlightedCode={highlightedPreviewCode}
-            filename={`${previewDemoId}.tsx`}
-          >
-            <DemoRenderer id={previewDemoId} />
-          </ComponentPreview>
-        </section>
+        {previewDemoId && previewCode && highlightedPreviewCode ? (
+          <section id="preview" className="scroll-mt-20">
+            <ComponentPreview
+              title={doc.previewTitle}
+              spring={doc.spring}
+              fullBleed={doc.slug === "sidebar" || doc.slug === "navbar"}
+              code={previewCode}
+              highlightedCode={highlightedPreviewCode}
+              filename={`${previewDemoId}.tsx`}
+            >
+              <DemoRenderer id={previewDemoId} />
+            </ComponentPreview>
+          </section>
+        ) : null}
 
         {/* 2. Installation (CLI + Manual live source) */}
         <section id="installation" className="flex scroll-mt-20 flex-col gap-4">
