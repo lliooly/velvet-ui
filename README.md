@@ -176,7 +176,9 @@ pnpm release:prepare    # 生成离线注册表归档、清单、校验和与发
 
 在仓库根目录执行 `node packages/cli/index.mjs --help` 和 `pnpm cli:check`。本地 CLI 默认访问线上注册表。
 
-先部署更新后的 `public/r`，再发布 CLI。首次发布可在 `packages/cli` 使用已登录的 npm 账号执行 `npm publish --access public`，然后为 `velvet-cli` 单独配置 npm Trusted Publisher（GitHub Actions 工作流 `cli-release.yml`）。后续更新 `packages/cli/package.json` 的版本并推送匹配的稳定版标签（如 `cli-v0.1.1`）即可触发发布。组件包 `velvet-kit` 仍使用原来的发布流程。
+`velvet-cli` 和 `velvet-kit` 共用根目录 `package.json` 的版本号。执行 `pnpm release:version patch` 或指定版本（如 `pnpm release:version 0.3.0-beta.1`），CLI 的版本会自动同步。命令不会提交或创建标签。如果已手动修改根版本，运行 `node scripts/sync-cli-version.mjs` 同步即可。
+
+提交两个 `package.json` 和更新后的注册表，部署 `public/r` 后推送一个匹配的 `vX.Y.Z` 标签。`release.yml` 使用相同的 npm 发布通道发布两个包，重跑时会跳过已发布的版本。首次发布前确认两个包均已授权该工作流，或配置具有两个包发布权限的 `NPM_TOKEN`。
 
 ## 致谢与许可
 

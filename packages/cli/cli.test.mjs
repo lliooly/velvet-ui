@@ -7,6 +7,8 @@ import { engineOutput } from "./terminal.mjs"
 import { createProgram } from "./commands.mjs"
 import { componentUrls, registry } from "./registry.mjs"
 
+const { version } = JSON.parse(readFileSync("package.json", "utf8"))
+
 const run = (...args) => execFileSync(process.execPath, ["packages/cli/index.mjs", ...args], {
   encoding: "utf8",
   stdio: "pipe",
@@ -64,7 +66,7 @@ function fixture(t, answers = []) {
     return new Response(readFileSync(`public${new URL(url).pathname}`))
   })
   const execute = (...args) => createProgram({
-    version: "0.1.0",
+    version,
     run: args => calls.push(args),
     interactive: answers.length > 0,
     ask: async () => answers.shift(),
@@ -146,7 +148,9 @@ test("Velvet headings stay out of machine-readable output", () => {
   assert.match(run("add", "--help"), /◆ Velvet UI/)
   assert.match(run("info"), /◆ Velvet UI/)
   assert.equal(JSON.parse(run("info", "--json")).project, "velvet-ui")
-  assert.match(run("--version"), /^\d+\.\d+\.\d+\n$/)
+  assert.equal(run("--version").trim(), version, "Run node scripts/sync-cli-version.mjs")
+  assert.equal(JSON.parse(run("info", "--json")).version, version)
+  assert.ok(run("--help").includes(`v${version}`))
 })
 
 test("preview labels use short names and code payloads stay unchanged", () => {

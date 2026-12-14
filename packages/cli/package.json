@@ -1,6 +1,6 @@
 {
   "name": "velvet-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Install Velvet UI components as source code in your project.",
   "type": "module",
   "license": "MIT",

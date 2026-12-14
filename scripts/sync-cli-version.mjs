@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from "node:fs"
+
+const root = new URL("../package.json", import.meta.url)
+const cli = new URL("../packages/cli/package.json", import.meta.url)
+const { version } = JSON.parse(readFileSync(root, "utf8"))
+const source = readFileSync(cli, "utf8")
+const updated = source.replace(/^(  "version": )"[^"]+"/m, `$1"${version}"`)
+if (!version || JSON.parse(updated).version !== version) {
+  throw new Error("Could not synchronize packages/cli/package.json with the root version.")
+}
+if (source !== updated) writeFileSync(cli, updated)
+console.log(`velvet-cli@${version}`)
