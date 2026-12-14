@@ -6,6 +6,24 @@
 
 - 暂无未发布变更。
 
+## [0.2.0] - 2026-12-14
+
+### Added
+
+- **AI Elements 组件套件（21 项）**：新增面向 AI 对话与 Agent 工作流的完整动效组件集，全部支持 `velvet-kit/<name>` 子路径导出与 shadcn Registry 独立安装：
+  - **对话与输入**：`conversation`、`message`（含零依赖 `react-markdown` 结构化适配层）、`prompt-input`、`prompt-suggestions`、`model-selector`、`sources`、`shimmer`。
+  - **推理、规划与执行**：`reasoning`、`plan`、`task`、`queue`、`subagent`、`tool-call`、`confirmation`、`checkpoint`、`context`。
+  - **代码与诊断**：`code-block`、`file-tree`、`terminal`、`stack-trace`、`test-results`。
+- **动效核心扩展（`src/lib/motion.tsx`）**：新增 `VelvetSpringCollapse` 弹簧折叠容器与 `useVelvetAutoCollapse` 自动收起 Hook，服务于推理链、工具调用与任务流等动态展开区域。
+- **Slider 刻度点**：`Slider` 新增 `showStops` 与 `stops` 属性，支持在轨道内渲染离散停靠点。
+- **文档与单一事实来源示例体系**：文档站新增 **AI Elements** 分组与筛选，全部 89 个示例拆分为 `src/components/demos/` 单一事实来源文件，并新增 `pnpm demos:check` 零漂移校验。
+
+### Changed
+
+- **Spinner 性能优化**：将 `Spinner` 的持续旋转切换为与 `VelvetMotionProvider` `timeScale` 同步的 CSS 合成层动画（`animate-spin`），保留弹簧入场动效。
+- **注册表与 npm 包规模**：总注册表条目增至 **85 项**（`registry:lib` 4 项、`registry:hook` 1 项、`registry:ui` 80 项），`velvet-kit` npm 包提供 **94 个子路径导出**。
+- **依赖维护**：升级 `typescript` 至 `6.0.3`、`recharts` 至 `3.11.3`、`tailwindcss` / `@tailwindcss/turbopack` 至 `4.3.5`；文档安装区块默认展示 `velvet-kit` npm 包安装方式。
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
@@ -36,6 +54,7 @@
 - **文档站与演示**：Next.js 16 + Turbopack 双语文档站（English / 简体中文），内置 `⌘K` 全局命令面板、Shiki 语法高亮、API 属性表、弹簧对比卡片与实时 Motion Lab。
 - **工程化与发布基础设施**：借鉴 shadcn/ui 的并行 CI 流水线（ESLint、TypeScript、Registry 校验与漂移检查、npm 包构建检验、Next.js 生产构建）、自动化 SemVer Release 打包与 SHA-256 校验、npm 包（`velvet-kit`）发布流水线、Dependabot 每周依赖维护及社区治理文件。
 
-[Unreleased]: https://github.com/lliooly/velvet-ui/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/lliooly/velvet-ui/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/lliooly/velvet-ui/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/lliooly/velvet-ui/releases/tag/v0.1.1
 [0.1.0]: https://github.com/lliooly/velvet-ui/releases/tag/v0.1.0

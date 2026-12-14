@@ -69,6 +69,9 @@ jobs:
       - name: Verify registry integrity and zero drift against public/r
         run: pnpm registry:check
 
+      - name: Verify component demos integrity and zero drift
+        run: pnpm demos:check
+
       - name: Dry-run release packaging and checksum verification
         run: |
           pnpm release:prepare --out /tmp/velvet-release-dry-run

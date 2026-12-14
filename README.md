@@ -2,19 +2,19 @@
   <img src="src/app/icon.svg" alt="Velvet UI" width="96" height="96">
   <h1>Velvet UI</h1>
   <p>为 shadcn/ui 注入物理弹簧与克制微交互</p>
-  <p><strong>0.1.1</strong> · 64 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
+  <p><strong>0.2.0</strong> · 85 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
   <p><a href="https://velvet.shishishi.cc">在线文档</a> · <a href="#安装">快速安装</a> · <a href="#特性与模块">系统与组件</a> · <a href="#从源码构建">从源码构建</a> · <a href="CHANGELOG.md">更新记录</a></p>
 </div>
 
-Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/react`）与 **Tailwind CSS v4** 构建的 shadcn/ui 动效组件注册表。所有组件围绕「流动、微弹、克制」的物理手感打磨，在保留无障碍交互与可拷贝源码特性的同时，提供 55 个文档化 UI 组件、5 个系统级模块、中英双语文档站与实时 Motion Lab 调试器。
+Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/react`）与 **Tailwind CSS v4** 构建的 shadcn/ui 动效组件注册表。所有组件围绕「流动、微弹、克制」的物理手感打磨，在保留无障碍交互与可拷贝源码特性的同时，提供 76 个文档化 UI / AI 组件、5 个系统级模块、中英双语文档站与实时 Motion Lab 调试器。
 
-## 0.1.1 概览
+## 0.2.0 概览
 
+- 新增 21 个面向 AI 对话与 Agent 工作流的 **AI Elements** 组件（`conversation`、`message`、`prompt-input`、`reasoning`、`plan`、`tool-call`、`subagent`、`terminal`、`file-tree`、`code-block` 等），并扩展 `VelvetSpringCollapse` 与 `useVelvetAutoCollapse` 动效原语。
+- 完整覆盖基础四阶段共 55 个 UI 组件、21 个 AI Elements 组件，以及 `Progressive Blur`、`Dark Mode`、`Color Mode Picker`、`Locale Switcher` 4 个系统 UI 原语。
 - 提供统一动效核心 `VelvetMotionProvider`，内置 `gentle`、`velvet`、`snappy`、`micro` 四档准临界阻尼弹簧预设，支持精确 `timeScale` 慢放校准、手势拖拽、`VelvetLayoutGuard` 与 `prefers-reduced-motion` 自动降级。
-- 完成四阶段共 55 个文档化 UI 组件（基础与表单 13 项、浮层与弹出 12 项、导航与布局 15 项、反馈与数据 15 项），以及 `Progressive Blur`、`Dark Mode`、`Color Mode Picker`、`Locale Switcher` 4 个系统 UI 原语。
 - 内置完整系统模块：四向多层渐进模糊、View Transitions API 径向深色模式、8 套明暗解耦 OKLCH 主题色板，以及零依赖强类型 String Catalog 国际化方案（支持 `Intl` 复数、富文本插槽、格式化与 RTL）。
-- 注册表全部 64 个条目以 `src/` 为单一事实来源，自动构建输出至 `public/r/*.json`，与 shadcn CLI v4 完整兼容。
-- 配套 Next.js 16 + Turbopack 中英双语文档站（支持 `⌘K` 全局检索、Shiki 代码高亮与实时弹簧实验室），以及并行 CI 校验、零漂移检测与自动化 Release 归档流水线。
+- 注册表全部 85 个条目以 `src/` 为单一事实来源，自动同步输出 `public/r/*.json`（兼容 shadcn CLI v4）与 `velvet-kit` npm 包（94 个子路径导出），配套 Next.js 16 + Turbopack 双语文档站、89 个单一事实来源示例与全自动 OIDC Release 流水线。
 
 完整变更详见 [更新记录](CHANGELOG.md)，注册表入口定义见 [registry.json](registry.json)。
 
@@ -22,13 +22,13 @@ Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/rea
 
 需要 **React 19、Tailwind CSS v4、Base UI（`@base-ui/react`）与 Motion（`motion`）**，兼容 **shadcn CLI v4**（默认样式 `base-luma`，图标库 `lucide`）。
 
-注册表共包含 **64 个独立条目**，可按需单独安装：
+注册表共包含 **85 个独立条目**，可按需单独安装：
 
 | 类别 | 数量 | 说明与代表条目 |
 | --- | --- | --- |
 | `registry:lib` | 4 | 核心引擎与工具：`motion`、`theme-transition`、`color-mode`、`i18n` |
 | `registry:hook` | 1 | 响应式视口 Hook：`use-mobile`（供 `sidebar` 等布局组件复用） |
-| `registry:ui` | 59 | 55 个文档化 UI 组件与 4 个系统控件：`progressive-blur`、`dark-mode`、`color-mode-picker`、`locale-switcher` |
+| `registry:ui` | 80 | 55 个基础 UI 组件、21 个 AI Elements 组件与 4 个系统控件：`progressive-blur`、`dark-mode`、`color-mode-picker`、`locale-switcher` |
 
 ### 方式一：通过 pnpm 直接安装（`velvet-kit`）
 
@@ -123,6 +123,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 | Phase 2 · 浮层与弹出 | 12 | `alert-dialog`、`combobox`、`command`、`context-menu`、`dialog`、`drawer`、`dropdown-menu`、`hover-card`、`popover`、`select`、`sheet`、`tooltip` |
 | Phase 3 · 导航与布局 | 15 | `accordion`、`aspect-ratio`、`breadcrumb`、`card`、`carousel`、`collapsible`、`menubar`、`navbar`、`navigation-menu`、`pagination`、`resizable`、`scroll-area`、`separator`、`sidebar`、`tabs` |
 | Phase 4 · 反馈与数据 | 15 | `alert`、`avatar`、`button-group`、`calendar`、`chart`、`empty`、`field`、`input-group`、`input-otp`、`item`、`kbd`、`label`、`native-select`、`table`、`toast` |
+| AI Elements · 智能体与对话 | 21 | `checkpoint`、`code-block`、`confirmation`、`context`、`conversation`、`file-tree`、`message`、`model-selector`、`plan`、`prompt-input`、`prompt-suggestions`、`queue`、`reasoning`、`shimmer`、`sources`、`stack-trace`、`subagent`、`task`、`terminal`、`test-results`、`tool-call` |
 
 ## 从源码构建
 
@@ -141,6 +142,7 @@ pnpm dev
 pnpm registry:build     # 根据 registry.json 构建 public/r/*.json
 pnpm registry:validate  # 使用 shadcn CLI 校验注册表结构
 pnpm registry:check     # 核对清单完整性、文档导航覆盖及 public/r 零漂移
+pnpm demos:check        # 校验全部单一事实来源示例文件与注册映射零漂移
 pnpm pkg:build          # 构建 npm 包 velvet-kit（输出至 dist/package/）
 pnpm pkg:check          # 校验子路径导出、相对 ESM 路径、"use client" 与 styles.css
 pnpm check              # 依次执行 lint、typecheck、registry 与 package 全量检查
