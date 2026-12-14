@@ -121,7 +121,7 @@ export function highlightCode(code: string, language = "tsx"): string {
  * Pre-highlights all 4 package-manager variants for `<CliCommand />` on the server.
  */
 export function highlightCliCommands(
-  mode: CliCommandMode = "shadcn-add",
+  mode: CliCommandMode = "velvet-add",
   target = "",
   custom?: Record<PackageManager, string>
 ): Record<PackageManager, string> {

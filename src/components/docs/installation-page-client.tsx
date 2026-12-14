@@ -5,7 +5,6 @@ import { ArrowRightIcon, PackageIcon, TerminalIcon } from "lucide-react"
 
 import { useSiteTranslations } from "@/data/site-i18n"
 import {
-  INSTALLATION_COMPONENTS_JSON_SNIPPET,
   INSTALLATION_PACKAGE_PROVIDER_SNIPPET,
   INSTALLATION_PACKAGE_STYLES_SNIPPET,
   INSTALLATION_PACKAGE_USAGE_SNIPPET,
@@ -31,9 +30,9 @@ export interface InstallationPageClientProps {
   highlightedPackageStyles: string
   highlightedPackageProvider: string
   highlightedPackageUsage: string
-  highlightedComponentsJson: string
+  highlightedInitCli: Record<PackageManager, string>
   highlightedProvider: string
-  highlightedMotionCli: Record<PackageManager, string>
+  highlightedCoreCli: Record<PackageManager, string>
   highlightedButtonCli: Record<PackageManager, string>
 }
 
@@ -42,9 +41,9 @@ export function InstallationPageClient({
   highlightedPackageStyles,
   highlightedPackageProvider,
   highlightedPackageUsage,
-  highlightedComponentsJson,
+  highlightedInitCli,
   highlightedProvider,
-  highlightedMotionCli,
+  highlightedCoreCli,
   highlightedButtonCli,
 }: InstallationPageClientProps) {
   const t = useSiteTranslations("installationPage")
@@ -155,11 +154,9 @@ export function InstallationPageClient({
               <h2 className="text-base font-semibold text-foreground">
                 {t("step1Title")}
               </h2>
-              <CodeBlock
-                code={INSTALLATION_COMPONENTS_JSON_SNIPPET}
-                highlightedHtml={highlightedComponentsJson}
-                language="json"
-                filename="components.json"
+              <CliCommand
+                mode="velvet-init"
+                highlightedCommands={highlightedInitCli}
               />
             </section>
 
@@ -171,9 +168,9 @@ export function InstallationPageClient({
                 {t("step2Title")}
               </h2>
               <CliCommand
-                mode="shadcn-add"
-                target="https://velvet.shishishi.cc/r/motion.json"
-                highlightedCommands={highlightedMotionCli}
+                mode="velvet-add"
+                target="motion dark-mode color-mode"
+                highlightedCommands={highlightedCoreCli}
               />
             </section>
 
@@ -200,8 +197,8 @@ export function InstallationPageClient({
                 {t("step4Title")}
               </h2>
               <CliCommand
-                mode="shadcn-add"
-                target="https://velvet.shishishi.cc/r/button.json"
+                mode="velvet-add"
+                target="button dialog"
                 highlightedCommands={highlightedButtonCli}
               />
             </section>

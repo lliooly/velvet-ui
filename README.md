@@ -53,7 +53,21 @@ import { Dialog, DialogContent, DialogTrigger } from "velvet-kit/dialog"
 import { VelvetMotionProvider } from "velvet-kit/motion"
 ```
 
-### 方式二：通过 shadcn CLI 拷贝源码
+### 方式二：通过 Velvet CLI 安装源码
+
+已有 shadcn `components.json` 的项目可以跳过初始化。Velvet CLI 默认使用 Base UI 和 Luma 预设，无需配置注册表地址。
+
+```sh
+pnpm dlx velvet-cli@latest init
+pnpm dlx velvet-cli@latest add trace code-block
+# 使用 npm
+npx velvet-cli@latest add trace code-block
+```
+
+直接运行 `pnpm dlx velvet-cli@latest add` 可搜索并多选组件。加上 `--dry-run` 可预览安装内容。别名 `trace` 对应 `stack-trace.tsx`。
+
+<details>
+<summary>继续使用 shadcn CLI</summary>
 
 在项目的 `components.json` 中声明 `@velvet` 注册表命名空间：
 
@@ -76,7 +90,13 @@ pnpm dlx shadcn@latest add @velvet/motion
 pnpm dlx shadcn@latest add @velvet/button @velvet/dialog
 ```
 
-在应用根部挂载 `VelvetMotionProvider`（可按需组合 `DarkModeProvider` 与 `ColorModeProvider`）：
+</details>
+
+需要全局动效和主题控制时，先安装示例用到的模块，再在应用根部挂载 Provider。
+
+```sh
+pnpm dlx velvet-cli@latest add motion dark-mode color-mode
+```
 
 ```tsx
 import { DarkModeProvider } from "@/components/ui/dark-mode"
@@ -151,6 +171,12 @@ pnpm release:prepare    # 生成离线注册表归档、清单、校验和与发
 ```
 
 仓库采用单一事实来源架构：`src/lib/`、`src/hooks/` 与 `src/components/ui/` 直接驱动文档站演示，同时经 `registry.json` 生成 `public/r/*.json`。每次 Push 到 `main` 与提交 PR 均会触发并行 CI 流水线（ESLint、TypeScript、Registry 校验与零漂移检测、Next.js 生产构建）；推送 `vX.Y.Z` 标签或手动触发 Release 工作流会自动完成全量验证并发布带校验和的 GitHub Release。参与开发请参见 [贡献指南](CONTRIBUTING.md)。
+
+### Velvet CLI 开发与发布
+
+在仓库根目录执行 `node packages/cli/index.mjs --help` 和 `pnpm cli:check`。本地 CLI 默认访问线上注册表。
+
+先部署更新后的 `public/r`，再发布 CLI。首次发布可在 `packages/cli` 使用已登录的 npm 账号执行 `npm publish --access public`，然后为 `velvet-cli` 单独配置 npm Trusted Publisher（GitHub Actions 工作流 `cli-release.yml`）。后续更新 `packages/cli/package.json` 的版本并推送匹配的稳定版标签（如 `cli-v0.1.1`）即可触发发布。组件包 `velvet-kit` 仍使用原来的发布流程。
 
 ## 致谢与许可
 

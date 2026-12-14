@@ -7,6 +7,11 @@
     "class-variance-authority",
     "motion"
   ],
+  "registryDependencies": [
+    "https://velvet.shishishi.cc/r/motion.json",
+    "https://velvet.shishishi.cc/r/label.json",
+    "https://velvet.shishishi.cc/r/separator.json"
+  ],
   "files": [
     {
       "path": "src/components/ui/field.tsx",

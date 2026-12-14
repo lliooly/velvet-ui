@@ -26,7 +26,7 @@ export default function SystemMotionPage() {
         "tsx"
       )}
       highlightedCliCommands={highlightCliCommands(
-        "shadcn-add",
+        "velvet-add",
         "https://velvet.shishishi.cc/r/motion.json"
       )}
       highlightedInstallCommands={highlightCliCommands("install", "motion")}

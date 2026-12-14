@@ -7,6 +7,10 @@
     "@base-ui/react",
     "motion"
   ],
+  "registryDependencies": [
+    "https://velvet.shishishi.cc/r/motion.json",
+    "https://velvet.shishishi.cc/r/button.json"
+  ],
   "files": [
     {
       "path": "src/components/ui/alert-dialog.tsx",

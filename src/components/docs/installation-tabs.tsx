@@ -86,7 +86,7 @@ export function InstallationTabs({
 
       <TabsContent value="cli">
         <CliCommand
-          mode="shadcn-add"
+          mode="velvet-add"
           target={registryUrl}
           highlightedCommands={highlightedCliCommands}
         />

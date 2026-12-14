@@ -1,0 +1,21 @@
+{
+  "name": "velvet-cli",
+  "version": "0.1.0",
+  "description": "Install Velvet UI components as source code in your project.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://velvet.shishishi.cc",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lliooly/velvet-ui.git",
+    "directory": "packages/cli"
+  },
+  "engines": { "node": ">=20.19.0" },
+  "bin": { "velvet-cli": "./index.mjs" },
+  "files": ["index.mjs", "registry.mjs"],
+  "dependencies": {
+    "commander": "^14.0.3",
+    "prompts": "^2.4.2",
+    "shadcn": "4.24.1"
+  }
+}

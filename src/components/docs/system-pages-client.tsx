@@ -590,7 +590,7 @@ export function DarkModePageView({
               {t("step1Title")}
             </h3>
             <CliCommand
-              mode="shadcn-add"
+              mode="velvet-add"
               target="https://velvet.shishishi.cc/r/dark-mode.json"
               highlightedCommands={highlightedCliCommands}
             />

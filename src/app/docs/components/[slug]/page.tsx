@@ -108,7 +108,7 @@ async function ComponentDocContent({
   const packageImportCode = rewriteImportToVelvetPackage(doc.usageImport)
   const highlightedPackageImport = highlightCode(packageImportCode, "tsx")
   const highlightedCliCommands = highlightCliCommands(
-    "shadcn-add",
+    "velvet-add",
     doc.registryUrl
   )
   const highlightedInstallCommands =

@@ -42,10 +42,10 @@ export function rewriteImportToVelvetPackage(code: string): string {
   )
 }
 
-export type CliCommandMode = "shadcn-add" | "install" | "custom"
+export type CliCommandMode = "velvet-add" | "velvet-init" | "install" | "custom"
 
 export function buildCliCommands(
-  mode: CliCommandMode = "shadcn-add",
+  mode: CliCommandMode = "velvet-add",
   target = "",
   custom?: Record<PackageManager, string>
 ): Record<PackageManager, string> {
@@ -60,10 +60,12 @@ export function buildCliCommands(
     }
   }
 
+  const name = target.replace(/^https:\/\/velvet\.shishishi\.cc\/r\/([a-z0-9-]+)\.json$/, "$1")
+  const command = mode === "velvet-init" ? "init" : `add ${name}`.trim()
   return {
-    pnpm: `pnpm dlx shadcn@latest add ${target}`,
-    npm: `npx shadcn@latest add ${target}`,
-    yarn: `yarn dlx shadcn@latest add ${target}`,
-    bun: `bunx --bun shadcn@latest add ${target}`,
+    pnpm: `pnpm dlx velvet-cli@latest ${command}`,
+    npm: `npx velvet-cli@latest ${command}`,
+    yarn: `yarn dlx velvet-cli@latest ${command}`,
+    bun: `bunx velvet-cli@latest ${command}`,
   }
 }

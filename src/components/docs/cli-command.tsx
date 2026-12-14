@@ -71,7 +71,7 @@ function renderFallbackShellTokens(command: string) {
 }
 
 export function CliCommand({
-  mode = "shadcn-add",
+  mode = "velvet-add",
   target = "",
   commands,
   highlightedCommands,

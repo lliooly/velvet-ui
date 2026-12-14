@@ -7,6 +7,12 @@
     "class-variance-authority",
     "motion"
   ],
+  "registryDependencies": [
+    "https://velvet.shishishi.cc/r/motion.json",
+    "https://velvet.shishishi.cc/r/button.json",
+    "https://velvet.shishishi.cc/r/input.json",
+    "https://velvet.shishishi.cc/r/textarea.json"
+  ],
   "files": [
     {
       "path": "src/components/ui/input-group.tsx",

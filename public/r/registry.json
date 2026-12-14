@@ -82,6 +82,9 @@
         "class-variance-authority",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/button.tsx",
@@ -97,6 +100,9 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -114,6 +120,9 @@
         "@base-ui/react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/checkbox.tsx",
@@ -129,6 +138,9 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -147,6 +159,9 @@
         "class-variance-authority",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/toggle.tsx",
@@ -164,6 +179,10 @@
         "class-variance-authority",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/toggle.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/toggle-group.tsx",
@@ -179,6 +198,9 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -196,6 +218,9 @@
         "@base-ui/react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/input.tsx",
@@ -210,6 +235,9 @@
       "description": "Animated textarea with subtle click pop and restrained invalid shake.",
       "dependencies": [
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -228,6 +256,9 @@
         "class-variance-authority",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/badge.tsx",
@@ -244,6 +275,9 @@
         "@base-ui/react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/progress.tsx",
@@ -258,6 +292,9 @@
       "description": "Animated skeleton placeholder with directional Velvet shimmer wave.",
       "dependencies": [
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -274,6 +311,9 @@
       "dependencies": [
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -292,6 +332,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/dialog.tsx",
@@ -307,6 +351,10 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
       ],
       "files": [
         {
@@ -325,6 +373,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/sheet.tsx",
@@ -340,6 +392,9 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -357,6 +412,9 @@
         "@base-ui/react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/popover.tsx",
@@ -373,6 +431,9 @@
         "@base-ui/react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/tooltip.tsx",
@@ -388,6 +449,9 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -406,6 +470,9 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/dropdown-menu.tsx",
@@ -422,6 +489,9 @@
         "@base-ui/react",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -440,6 +510,9 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/select.tsx",
@@ -456,6 +529,12 @@
         "@base-ui/react",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/input.json",
+        "https://velvet.shishishi.cc/r/textarea.json"
       ],
       "files": [
         {
@@ -478,6 +557,11 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/dialog.json",
+        "https://velvet.shishishi.cc/r/input-group.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/command.tsx",
@@ -494,6 +578,9 @@
         "@base-ui/react",
         "class-variance-authority",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -512,6 +599,9 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/accordion.tsx",
@@ -527,6 +617,9 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -546,6 +639,9 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/navigation-menu.tsx",
@@ -562,6 +658,10 @@
         "@base-ui/react",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/dropdown-menu.json"
       ],
       "files": [
         {
@@ -581,6 +681,16 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/use-mobile.json",
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/input.json",
+        "https://velvet.shishishi.cc/r/separator.json",
+        "https://velvet.shishishi.cc/r/sheet.json",
+        "https://velvet.shishishi.cc/r/skeleton.json",
+        "https://velvet.shishishi.cc/r/tooltip.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/sidebar.tsx",
@@ -598,6 +708,9 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/breadcrumb.tsx",
@@ -614,6 +727,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/pagination.tsx",
@@ -628,6 +745,9 @@
       "description": "Frosted glass card container with optional interactive press lift and pointer sheen.",
       "dependencies": [
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -646,6 +766,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/carousel.tsx",
@@ -661,6 +785,9 @@
       "dependencies": [
         "react-resizable-panels",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -693,6 +820,9 @@
         "@base-ui/react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/separator.tsx",
@@ -707,6 +837,9 @@
       "description": "Ratio-locked responsive media frame with optional spring mount settle.",
       "dependencies": [
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -725,6 +858,11 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/toast.tsx",
@@ -741,6 +879,9 @@
         "class-variance-authority",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/alert.tsx",
@@ -756,6 +897,9 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -774,6 +918,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/calendar.tsx",
@@ -791,6 +939,9 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/input-otp.tsx",
@@ -805,6 +956,9 @@
       "description": "Frosted rounded data table with semantic dividers and optional spring-animated dynamic rows.",
       "dependencies": [
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -822,6 +976,9 @@
         "recharts",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/chart.tsx",
@@ -837,6 +994,11 @@
       "dependencies": [
         "class-variance-authority",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/label.json",
+        "https://velvet.shishishi.cc/r/separator.json"
       ],
       "files": [
         {
@@ -854,6 +1016,12 @@
         "class-variance-authority",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/input.json",
+        "https://velvet.shishishi.cc/r/textarea.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/input-group.tsx",
@@ -869,6 +1037,9 @@
       "dependencies": [
         "class-variance-authority",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -887,6 +1058,10 @@
         "class-variance-authority",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/separator.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/item.tsx",
@@ -901,6 +1076,9 @@
       "description": "Frosted tactile keycap with physical micro-spring press animation.",
       "dependencies": [
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -931,6 +1109,10 @@
         "@base-ui/react",
         "class-variance-authority"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/separator.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/button-group.tsx",
@@ -946,6 +1128,9 @@
       "dependencies": [
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -976,6 +1161,9 @@
         "@base-ui/react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/navbar.tsx",
@@ -997,6 +1185,14 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/theme-transition.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/dropdown-menu.json",
+        "https://velvet.shishishi.cc/r/tabs.json",
+        "https://velvet.shishishi.cc/r/tooltip.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/dark-mode.tsx",
@@ -1012,6 +1208,14 @@
       "dependencies": [
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/color-mode.json",
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/theme-transition.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/dropdown-menu.json",
+        "https://velvet.shishishi.cc/r/tooltip.json"
       ],
       "files": [
         {
@@ -1029,6 +1233,13 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/i18n.json",
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/dropdown-menu.json",
+        "https://velvet.shishishi.cc/r/tooltip.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/locale-switcher.tsx",
@@ -1045,6 +1256,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/shimmer.tsx",
@@ -1060,6 +1275,10 @@
       "dependencies": [
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
       ],
       "files": [
         {
@@ -1081,6 +1300,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/conversation.tsx",
@@ -1101,6 +1324,11 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/prompt-input.tsx",
@@ -1117,6 +1345,9 @@
         "class-variance-authority",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
       ],
       "files": [
         {
@@ -1135,6 +1366,12 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/code-block.json",
+        "https://velvet.shishishi.cc/r/tooltip.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/message.tsx",
@@ -1151,6 +1388,11 @@
         "@base-ui/react",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/collapsible.json",
+        "https://velvet.shishishi.cc/r/shimmer.json"
       ],
       "files": [
         {
@@ -1169,6 +1411,14 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/badge.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/collapsible.json",
+        "https://velvet.shishishi.cc/r/shimmer.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/tool-call.tsx",
@@ -1185,6 +1435,11 @@
         "@base-ui/react",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/collapsible.json",
+        "https://velvet.shishishi.cc/r/hover-card.json"
       ],
       "files": [
         {
@@ -1203,6 +1458,14 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/badge.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/popover.json",
+        "https://velvet.shishishi.cc/r/slider.json",
+        "https://velvet.shishishi.cc/r/tooltip.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/model-selector.tsx",
@@ -1218,6 +1481,10 @@
       "dependencies": [
         "@base-ui/react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/hover-card.json"
       ],
       "files": [
         {
@@ -1235,6 +1502,10 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/checkpoint.tsx",
@@ -1250,6 +1521,10 @@
       "dependencies": [
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json"
       ],
       "files": [
         {
@@ -1268,6 +1543,12 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/collapsible.json",
+        "https://velvet.shishishi.cc/r/shimmer.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/plan.tsx",
@@ -1284,6 +1565,12 @@
         "@base-ui/react",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/collapsible.json",
+        "https://velvet.shishishi.cc/r/shimmer.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
       ],
       "files": [
         {
@@ -1302,6 +1589,11 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/collapsible.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/queue.tsx",
@@ -1319,6 +1611,12 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/collapsible.json",
+        "https://velvet.shishishi.cc/r/shimmer.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/subagent.tsx",
@@ -1334,6 +1632,13 @@
       "dependencies": [
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/badge.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/shimmer.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
       ],
       "files": [
         {
@@ -1355,6 +1660,9 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/file-tree.tsx",
@@ -1372,6 +1680,12 @@
         "lucide-react",
         "motion"
       ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/collapsible.json",
+        "https://velvet.shishishi.cc/r/shimmer.json",
+        "https://velvet.shishishi.cc/r/spinner.json"
+      ],
       "files": [
         {
           "path": "src/components/ui/test-results.tsx",
@@ -1388,6 +1702,11 @@
         "@base-ui/react",
         "lucide-react",
         "motion"
+      ],
+      "registryDependencies": [
+        "https://velvet.shishishi.cc/r/motion.json",
+        "https://velvet.shishishi.cc/r/button.json",
+        "https://velvet.shishishi.cc/r/collapsible.json"
       ],
       "files": [
         {

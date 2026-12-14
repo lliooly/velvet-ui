@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 
 import {
-  INSTALLATION_COMPONENTS_JSON_SNIPPET,
   INSTALLATION_PACKAGE_PROVIDER_SNIPPET,
   INSTALLATION_PACKAGE_STYLES_SNIPPET,
   INSTALLATION_PACKAGE_USAGE_SNIPPET,
@@ -14,7 +13,7 @@ import { InstallationPageClient } from "@/components/docs/installation-page-clie
 export const metadata: Metadata = {
   title: "Installation — Velvet UI",
   description:
-    "Install Velvet UI via the velvet-kit npm package, shadcn CLI registry, or manual copy.",
+    "Install Velvet UI via the velvet-kit npm package, Velvet CLI, or manual copy.",
 }
 
 export default function InstallationPage() {
@@ -35,21 +34,18 @@ export default function InstallationPage() {
     "tsx"
   )
 
-  const highlightedComponentsJson = highlightCode(
-    INSTALLATION_COMPONENTS_JSON_SNIPPET,
-    "json"
-  )
+  const highlightedInitCli = highlightCliCommands("velvet-init", "")
   const highlightedProvider = highlightCode(
     INSTALLATION_PROVIDER_SNIPPET,
     "tsx"
   )
-  const highlightedMotionCli = highlightCliCommands(
-    "shadcn-add",
-    "https://velvet.shishishi.cc/r/motion.json"
+  const highlightedCoreCli = highlightCliCommands(
+    "velvet-add",
+    "motion dark-mode color-mode"
   )
   const highlightedButtonCli = highlightCliCommands(
-    "shadcn-add",
-    "https://velvet.shishishi.cc/r/button.json"
+    "velvet-add",
+    "button dialog"
   )
 
   return (
@@ -58,9 +54,9 @@ export default function InstallationPage() {
       highlightedPackageStyles={highlightedPackageStyles}
       highlightedPackageProvider={highlightedPackageProvider}
       highlightedPackageUsage={highlightedPackageUsage}
-      highlightedComponentsJson={highlightedComponentsJson}
+      highlightedInitCli={highlightedInitCli}
       highlightedProvider={highlightedProvider}
-      highlightedMotionCli={highlightedMotionCli}
+      highlightedCoreCli={highlightedCoreCli}
       highlightedButtonCli={highlightedButtonCli}
     />
   )

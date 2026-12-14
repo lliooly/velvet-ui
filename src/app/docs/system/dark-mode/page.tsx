@@ -33,7 +33,7 @@ export default function SystemDarkModePage() {
         "tsx"
       )}
       highlightedCliCommands={highlightCliCommands(
-        "shadcn-add",
+        "velvet-add",
         "https://velvet.shishishi.cc/r/dark-mode.json"
       )}
       highlightedInstallCommands={highlightCliCommands(

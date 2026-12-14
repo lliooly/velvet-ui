@@ -22,6 +22,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
+    "cli:check": "node --test packages/cli/cli.test.mjs && npm pack ./packages/cli --dry-run",
     "registry:build": "shadcn build registry.json --output public/r",
     "registry:validate": "shadcn registry validate ./registry.json",
     "registry:check": "node scripts/verify-registry.mjs",
@@ -29,7 +30,7 @@
     "pkg:build": "node scripts/build-package.mjs",
     "pkg:check": "node scripts/verify-package.mjs",
     "release:prepare": "node scripts/prepare-release.mjs",
-    "check": "pnpm lint && pnpm typecheck && pnpm demos:check && pnpm registry:validate && pnpm registry:check && pnpm pkg:build && pnpm pkg:check"
+    "check": "pnpm lint && pnpm typecheck && pnpm demos:check && pnpm registry:validate && pnpm registry:check && pnpm cli:check && pnpm pkg:build && pnpm pkg:check"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
