@@ -59,12 +59,12 @@ import { VelvetMotionProvider } from "velvet-kit/motion"
 
 ```sh
 pnpm dlx velvet-cli@latest init
-pnpm dlx velvet-cli@latest add trace code-block
+pnpm dlx velvet-cli@latest add stack-trace code-block
 # 使用 npm
-npx velvet-cli@latest add trace code-block
+npx velvet-cli@latest add stack-trace code-block
 ```
 
-直接运行 `pnpm dlx velvet-cli@latest add` 可搜索并多选组件。加上 `--dry-run` 可预览安装内容。别名 `trace` 对应 `stack-trace.tsx`。
+直接运行 `pnpm dlx velvet-cli@latest add` 可搜索并多选组件。加上 `--dry-run` 可预览安装内容。
 
 <details>
 <summary>继续使用 shadcn CLI</summary>

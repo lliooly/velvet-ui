@@ -1,7 +1,10 @@
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
+import { fileURLToPath } from "node:url"
+import { engineOutput } from "./terminal.mjs"
+import { createProgram } from "./commands.mjs"
 import { componentUrls, registry } from "./registry.mjs"
 
 const run = (...args) => execFileSync(process.execPath, ["packages/cli/index.mjs", ...args], {
@@ -16,8 +19,8 @@ test("help and non-interactive input", () => {
   assert.throws(() => run("add", "button", "--all"), /separately/)
 })
 
-test("resolve Velvet names, aliases and duplicates only", () => {
-  assert.deepEqual(componentUrls(["trace", "@velvet/code-block", "stack-trace"]), [
+test("resolve Velvet names and deduplicate namespaced components", () => {
+  assert.deepEqual(componentUrls(["stack-trace", "@velvet/code-block", "@velvet/stack-trace"]), [
     `${registry}/stack-trace.json`,
     `${registry}/code-block.json`,
   ])
@@ -52,4 +55,144 @@ test("all registry items provide their local imports", () => {
       }
     }
   }
+})
+
+function fixture(t, answers = []) {
+  const calls = []
+  t.mock.method(globalThis, "fetch", async url => {
+    assert.equal(new URL(url).origin, new URL(registry).origin)
+    return new Response(readFileSync(`public${new URL(url).pathname}`))
+  })
+  const execute = (...args) => createProgram({
+    version: "0.1.0",
+    run: args => calls.push(args),
+    interactive: answers.length > 0,
+    ask: async () => answers.shift(),
+  }).parseAsync(args, { from: "user" })
+  return { calls, execute }
+}
+
+test("init and add use the same registry and preserve flags", async t => {
+  const { execute, calls } = fixture(t)
+  await execute("init", "button", "--no-monorepo", "--rtl")
+  await execute("add", "button", "@velvet/button", "-c", ".", "--path", "ui files", "--dry-run")
+  assert.deepEqual(calls, [
+    ["init", `${registry}/button.json`, "--base", "base", "--no-monorepo", "--rtl", "--preset", "luma"],
+    ["add", `${registry}/button.json`, "--cwd", ".", "--path", "ui files", "--dry-run"],
+  ])
+})
+
+test("interactive launcher opens the picker and respects cancellation", async t => {
+  const { execute, calls } = fixture(t, [{ action: "add" }, { selected: ["button", "dialog"] }, {}])
+  await execute()
+  await execute("add")
+  assert.deepEqual(calls, [["add", ...componentUrls(["button", "dialog"])]])
+})
+
+test("add --all expands only Velvet URLs", async t => {
+  const { execute, calls } = fixture(t)
+  await execute("add", "--all", "--dry-run")
+  const { items } = JSON.parse(readFileSync("public/r/registry.json"))
+  assert.deepEqual(calls[0].slice(1, -1).sort(), componentUrls(items.map(i => i.name)).sort())
+  assert.equal(calls[0].at(-1), "--dry-run")
+})
+
+test("unknown names fail before installation and include suggestions", async t => {
+  const { execute, calls } = fixture(t)
+  await assert.rejects(execute("add", "button", "dialg"), /Did you mean dialog/)
+  await assert.rejects(execute("init", "trace"), /stack-trace/)
+  assert.deepEqual(calls, [])
+})
+
+test("diff and update never overwrite on preview or cancellation", async t => {
+  const { execute, calls } = fixture(t, [{ confirmed: false }])
+  await execute("diff", "button", "--file", "button.tsx")
+  await execute("update", "button")
+  await execute("update", "button", "--dry-run", "--yes")
+  await assert.rejects(execute("update", "button"), /--yes/)
+  await execute("update", "button", "--yes")
+  const base = ["add", `${registry}/button.json`]
+  assert.deepEqual(calls, [
+    [...base, "--diff", "button.tsx"],
+    [...base, "--dry-run"],
+    [...base, "--dry-run"],
+    [...base, "--yes", "--overwrite"],
+  ])
+})
+
+test("search, view and offline info provide machine-readable output", async t => {
+  const { execute } = fixture(t)
+  const output = []
+  t.mock.method(console, "log", text => output.push(JSON.parse(text)))
+  await execute("search", "CODE", "block", "--type", "ui", "--json")
+  await execute("view", "button", "--json")
+  await execute("info", "--json")
+  assert.ok(output[0].some(item => item.name === "code-block"))
+  assert.match(output[1][0].files[0].content, /Button/)
+  assert.equal(output[2].project, "velvet-ui")
+  assert.equal(globalThis.fetch.mock.callCount(), 3)
+})
+
+test("registry errors stop before invoking the engine", async t => {
+  const { execute, calls } = fixture(t)
+  globalThis.fetch.mock.mockImplementationOnce(async () => new Response("", { status: 503 }))
+  await assert.rejects(execute("add", "button"), /HTTP 503/)
+  globalThis.fetch.mock.mockImplementationOnce(async () => new Response("<html>"))
+  await assert.rejects(execute("add", "button"), /Invalid registry response/)
+  assert.deepEqual(calls, [])
+})
+
+test("Velvet headings stay out of machine-readable output", () => {
+  assert.match(run("add", "--help"), /◆ Velvet UI/)
+  assert.match(run("info"), /◆ Velvet UI/)
+  assert.equal(JSON.parse(run("info", "--json")).project, "velvet-ui")
+  assert.match(run("--version"), /^\d+\.\d+\.\d+\n$/)
+})
+
+test("preview labels use short names and code payloads stay unchanged", () => {
+  const urls = componentUrls(["button", "dialog"])
+  const render = engineOutput(["add", ...urls, "--diff"], "diff")
+  const source = '│ │ + const command = "npx shadcn@latest init"\n│ │ - shadcn add button\n'
+  const header = `\x1b[1m┌\x1b[22m shadcn add ${urls.join(", ")} (dry run)\n`
+  const preview = render(header + source + "└ Run without --dry-run to apply.\n")
+  assert.match(preview, /velvet-cli diff button dialog/)
+  assert.ok(preview.includes(source))
+  assert.doesNotMatch(preview, /https:|without --dry-run/)
+  assert.equal(render("\x1b[?25lOverwrite button.tsx? (y/N)"), "\x1b[?25lOverwrite button.tsx? (y/N)")
+  assert.equal(render("│ + shadcn\n"), "│ + shadcn\n")
+  assert.equal(render("Request to https://ui.shadcn.com/init failed"), "Request to https://ui.shadcn.com/init failed")
+})
+
+test("progress, initialization, silent output and retry guidance", () => {
+  const render = engineOutput(["init"])
+  assert.match(render("- Checking registry.\n"), /Velvet registry/)
+  assert.match(render("✔ Created 2 files:\n"), /◆ Created 2 files/)
+  assert.match(render("Project initialization completed.\nYou may now add components.\n"), /Velvet UI is ready.*\n.*velvet-cli add/)
+  assert.match(render("Run 'npx shadcn@latest init' first."), /npx velvet-cli@latest init/)
+  assert.match(render("You can also try a previous version to see if that works:\n"), /velvet-cli init --help/)
+  assert.equal(render("pnpm dlx shadcn@4.23.0 init\n"), "")
+  const silent = engineOutput(["init", "--silent"])
+  assert.equal(silent("Project initialization completed.\nYou may now add components.\n"), "")
+  assert.equal(silent("\x1b[?25h"), "\x1b[?25h")
+  assert.equal(silent("Permission denied\n"), "Permission denied\n")
+})
+
+test("installer subprocess preserves failures and removes upstream retry commands", () => {
+  const result = spawnSync(process.execPath, [
+    "--import", new URL("./engine.mjs", import.meta.url).href,
+    fileURLToPath(import.meta.resolve("shadcn")),
+    "add", "button", "--dry-run", "--cwd", "packages/cli/no-such-project",
+  ], { encoding: "utf8", env: { ...process.env, VELVET_CLI_ACTION: "update" } })
+  assert.equal(result.status, 1)
+  const output = result.stdout + result.stderr
+  assert.match(output, /Velvet CLI.*update failed/)
+  assert.match(output, /no-such-project/)
+  assert.doesNotMatch(output, /shadcn@|try a previous version/)
+})
+
+test("preset selection uses Velvet prompts and cancellation does not run init", async t => {
+  const { execute, calls } = fixture(t, [{}, { preset: "nova" }])
+  await execute("init", "--preset")
+  await execute("init", "--preset")
+  assert.deepEqual(calls, [["init", "--base", "base", "--preset", "nova"]])
 })
