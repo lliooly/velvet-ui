@@ -51,9 +51,9 @@ if (builtPkg.publishConfig?.registry !== "https://registry.npmjs.org") {
 if (builtPkg.publishConfig?.access !== "public") {
   errors.push(`publishConfig.access must be "public"`)
 }
-if (builtPkg.repository !== undefined || builtPkg.bugs !== undefined) {
+if (!builtPkg.repository?.url?.includes("github.com/lliooly/velvet-ui")) {
   errors.push(
-    `dist/package/package.json should omit private repository/bugs links before publishing to npmjs.org`
+    `dist/package/package.json must include repository.url pointing to github.com/lliooly/velvet-ui for npm provenance`
   )
 }
 if (builtPkg.type !== "module") {

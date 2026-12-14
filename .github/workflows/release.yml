@@ -147,8 +147,8 @@ jobs:
               fi
             fi
 
-            # Note: --provenance is intentionally omitted because the source repository is private.
-            (cd dist/package && npm publish --access public --tag "$DIST_TAG")
+            # Publish with SLSA provenance attestation (requires public repo + id-token: write).
+            (cd dist/package && npm publish --provenance --access public --tag "$DIST_TAG")
           fi
 
       - name: Archive release artifacts in workflow run

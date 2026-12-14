@@ -183,6 +183,7 @@ function buildPackageReadme(version) {
 Motion-crafted React UI components and system primitives powered by **Base UI**, **Motion**, and **Tailwind CSS v4** (\`${version}\`).
 
 Documentation & live Motion Lab: https://velvet.shishishi.cc
+Source & issues: https://github.com/lliooly/velvet-ui
 
 ## Install
 
@@ -246,7 +247,7 @@ for (const filePath of emittedFiles) {
 // 4. Write reusable Tailwind v4 styles.css
 fs.writeFileSync(path.join(outDir, "styles.css"), extractPackageStyles(), "utf8")
 
-// 5. Generate publish-ready package.json for npmjs.org (omits private GitHub repo links)
+// 5. Generate publish-ready package.json for npmjs.org (includes public repo metadata for provenance)
 const rootPkg = readJson(path.join(rootDir, "package.json"))
 const deps = rootPkg.dependencies || {}
 const { exportsMap, counts } = buildExportsMap()
@@ -295,6 +296,8 @@ const packageJson = {
   ],
   license: rootPkg.license || "MIT",
   homepage: rootPkg.homepage,
+  repository: rootPkg.repository,
+  bugs: rootPkg.bugs,
   type: "module",
   sideEffects: ["*.css"],
   files: [
@@ -303,6 +306,7 @@ const packageJson = {
     "lib",
     "styles.css",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
   ],
   publishConfig: {
@@ -325,10 +329,12 @@ fs.writeFileSync(
   "utf8"
 )
 
-// 6. Copy package LICENSE and write public README (keep repo-internal CHANGELOG private)
-const licenseSrc = path.join(rootDir, "LICENSE")
-if (fs.existsSync(licenseSrc)) {
-  fs.copyFileSync(licenseSrc, path.join(outDir, "LICENSE"))
+// 6. Copy package LICENSE, CHANGELOG, and write public README
+for (const fileName of ["LICENSE", "CHANGELOG.md"]) {
+  const srcPath = path.join(rootDir, fileName)
+  if (fs.existsSync(srcPath)) {
+    fs.copyFileSync(srcPath, path.join(outDir, fileName))
+  }
 }
 fs.writeFileSync(
   path.join(outDir, "README.md"),
