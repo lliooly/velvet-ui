@@ -6,6 +6,7 @@ import { CheckIcon, SearchIcon } from "lucide-react"
 import { LayoutGroup, motion } from "motion/react"
 
 import {
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -64,8 +65,10 @@ function Command({
       >
         <CommandPrimitive
           data-slot="command"
-          onPointerMove={() => {
-            if (!interacted && layoutEnabled) setInteracted(true)
+          onPointerMove={(e) => {
+            if (!isTouchPointer(e) && !interacted && layoutEnabled) {
+              setInteracted(true)
+            }
           }}
           onPointerLeave={() => setActiveId(null)}
           onKeyDown={(e) => {
@@ -243,7 +246,9 @@ function CommandItem({
       ref={itemRef}
       data-slot="command-item"
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       className={cn(

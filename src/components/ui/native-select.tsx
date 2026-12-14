@@ -4,7 +4,7 @@ import * as React from "react"
 import { ChevronDownIcon } from "lucide-react"
 import { motion, useAnimate, useMotionValue, useSpring } from "motion/react"
 
-import { useVelvetMotion, velvetSprings } from "@/lib/motion"
+import { useTapSafeTrigger, useVelvetMotion, velvetSprings } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
@@ -64,13 +64,20 @@ function NativeSelect({
     }
   }, [isInvalid, isStatic, animate, scope, timeScale])
 
+  const triggerSelectPulse = React.useCallback(() => {
+    if (isStatic) return
+    rawScale.set(1.022)
+    if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current)
+    pulseTimerRef.current = setTimeout(() => {
+      rawScale.set(1)
+    }, Math.round(115 / Math.max(0.25, timeScale)))
+  }, [isStatic, rawScale, timeScale])
+
+  const handleTapSafePulse = useTapSafeTrigger(triggerSelectPulse)
+
   const handlePointerDown = (e: React.PointerEvent<HTMLSelectElement>) => {
     if (!isStatic) {
-      rawScale.set(1.022)
-      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current)
-      pulseTimerRef.current = setTimeout(() => {
-        rawScale.set(1)
-      }, Math.round(115 / Math.max(0.25, timeScale)))
+      handleTapSafePulse(e)
     }
     onPointerDown?.(e)
   }

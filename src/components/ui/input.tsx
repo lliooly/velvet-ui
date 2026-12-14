@@ -5,6 +5,7 @@ import { Input as InputPrimitive } from "@base-ui/react/input"
 import { motion, useMotionValue, useSpring } from "motion/react"
 
 import {
+  useTapSafeTrigger,
   useVelvetMotion,
   useVelvetTransition,
   velvetEase,
@@ -60,6 +61,8 @@ function Input({
     }, Math.round(115 / Math.max(0.25, timeScale)))
   }, [isStatic, rawScale, timeScale])
 
+  const handleTapSafePulse = useTapSafeTrigger(triggerClickPulse)
+
   const isInvalid =
     props["aria-invalid"] === true || props["aria-invalid"] === "true"
 
@@ -79,7 +82,7 @@ function Input({
       disabled={disabled}
       data-slot="input"
       onPointerDown={(e) => {
-        triggerClickPulse()
+        handleTapSafePulse(e)
         onPointerDown?.(e)
       }}
       render={

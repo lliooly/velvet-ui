@@ -11,6 +11,7 @@ import {
 } from "motion/react"
 
 import {
+  isTouchPointer,
   useVelvetMotion,
   useVelvetSpring,
   useVelvetTransition,
@@ -216,29 +217,47 @@ function TabsList({
   // Pointer-following frosted sheen inside the thumb itself
   const sheenX = useMotionValue(0)
   const sheenY = useMotionValue(0)
+  const sheenRadius = useMotionValue(90)
   const sheenOpacity = useMotionValue(0)
   const smoothSheenOpacity = useSpring(sheenOpacity, {
     stiffness: 260,
     damping: 26,
   })
-  const sheenBackground = useMotionTemplate`radial-gradient(90px circle at ${sheenX}px ${sheenY}px, color-mix(in oklch, var(--foreground) 14%, white 86%), transparent 72%)`
+  const sheenBackground = useMotionTemplate`radial-gradient(${sheenRadius}px circle at ${sheenX}px ${sheenY}px, color-mix(in oklch, var(--foreground) 14%, white 86%), transparent 72%)`
+  const touchPulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  )
+
+  React.useEffect(() => {
+    return () => {
+      if (touchPulseTimerRef.current !== null) {
+        clearTimeout(touchPulseTimerRef.current)
+      }
+    }
+  }, [])
 
   const dragStateRef = React.useRef<{
     active: boolean
     moved: boolean
+    isTouch: boolean
+    pointerId: number | null
+    downTime: number
     startPointer: number
-    startOffset: number
+    grabOffsetFromCenter: number
     thumbSize: number
     minOffset: number
-    maxOffset: number
+    trackEnd: number
   }>({
     active: false,
     moved: false,
+    isTouch: false,
+    pointerId: null,
+    downTime: 0,
     startPointer: 0,
-    startOffset: 0,
+    grabOffsetFromCenter: 0,
     thumbSize: 0,
     minOffset: 0,
-    maxOffset: 0,
+    trackEnd: 0,
   })
 
   // Measure active tab geometry relative to TabsList (immune to transforms)
@@ -337,6 +356,7 @@ function TabsList({
     const handleWindowMove = (e: PointerEvent) => {
       const ds = dragStateRef.current
       if (!ds.active || !listRef.current) return
+      if (ds.pointerId !== null && e.pointerId !== ds.pointerId) return
 
       const pointerCoord = isVertical ? e.clientY : e.clientX
       const delta = pointerCoord - ds.startPointer
@@ -344,16 +364,57 @@ function TabsList({
         ds.moved = true
       }
 
-      const rawPos = ds.startOffset + delta
+      const listRect = listRef.current.getBoundingClientRect()
+      const pointerInList = isVertical
+        ? e.clientY - listRect.top
+        : e.clientX - listRect.left
+      const desiredCenter = pointerInList - ds.grabOffsetFromCenter
+
+      // Find nearest tab by pointer-driven thumb center & dynamically adapt thumb size
+      const entries = tabsCtx.getTabEntries()
+      let currentThumbSize = ds.thumbSize
+      if (entries.length > 0 && ds.moved) {
+        let nearest = entries[0]
+        let minDist = Infinity
+
+        for (const entry of entries) {
+          const entryCenter = isVertical
+            ? entry.el.offsetTop + entry.el.offsetHeight / 2
+            : entry.el.offsetLeft + entry.el.offsetWidth / 2
+          const dist = Math.abs(desiredCenter - entryCenter)
+          if (dist < minDist) {
+            minDist = dist
+            nearest = entry
+          }
+        }
+
+        if (nearest) {
+          currentThumbSize = isVertical
+            ? nearest.el.offsetHeight
+            : nearest.el.offsetWidth
+          ds.thumbSize = currentThumbSize
+          if (isVertical) {
+            rawH.set(currentThumbSize)
+          } else {
+            rawW.set(currentThumbSize)
+          }
+          if (nearest.value !== tabsCtx.activeValue) {
+            tabsCtx.selectValue(nearest.value)
+          }
+        }
+      }
+
+      const maxOffset = Math.max(ds.minOffset, ds.trackEnd - currentThumbSize)
+      const rawPos = desiredCenter - currentThumbSize / 2
       // Smooth rubber-band clamping at the two ends of the track (±4px max)
       const rubber = 4
       let clamped = rawPos
       if (rawPos < ds.minOffset) {
         clamped =
           ds.minOffset - rubber * Math.tanh((ds.minOffset - rawPos) / 20)
-      } else if (rawPos > ds.maxOffset) {
+      } else if (rawPos > maxOffset) {
         clamped =
-          ds.maxOffset + rubber * Math.tanh((rawPos - ds.maxOffset) / 20)
+          maxOffset + rubber * Math.tanh((rawPos - maxOffset) / 20)
       }
 
       if (isVertical) {
@@ -363,50 +424,47 @@ function TabsList({
       }
 
       // Update thumb sheen relative to thumb position
-      const listRect = listRef.current.getBoundingClientRect()
       sheenX.set(e.clientX - listRect.left - rawX.get())
       sheenY.set(e.clientY - listRect.top - rawY.get())
-
-      // Find nearest tab by thumb center & switch smoothly as you drag across
-      const entries = tabsCtx.getTabEntries()
-      if (entries.length > 0 && ds.moved) {
-        const thumbCenter = clamped + ds.thumbSize / 2
-        let nearest = entries[0]
-        let minDist = Infinity
-
-        for (const entry of entries) {
-          const entryCenter = isVertical
-            ? entry.el.offsetTop + entry.el.offsetHeight / 2
-            : entry.el.offsetLeft + entry.el.offsetWidth / 2
-          const dist = Math.abs(thumbCenter - entryCenter)
-          if (dist < minDist) {
-            minDist = dist
-            nearest = entry
-          }
-        }
-
-        if (nearest) {
-          if (isVertical) {
-            rawH.set(nearest.el.offsetHeight)
-          } else {
-            rawW.set(nearest.el.offsetWidth)
-          }
-          if (nearest.value !== tabsCtx.activeValue) {
-            tabsCtx.selectValue(nearest.value)
-          }
-        }
-      }
     }
 
-    const handleWindowUp = () => {
+    const handleWindowUp = (e: PointerEvent) => {
       const ds = dragStateRef.current
       if (!ds.active) return
+      if (ds.pointerId !== null && e.pointerId !== ds.pointerId) return
+
+      const wasTouch = ds.isTouch
+      const wasMoved = ds.moved
+      const downTime = ds.downTime
+      const isCancel = e.type === "pointercancel"
+
       ds.active = false
       ds.moved = false
+      ds.isTouch = false
+      ds.pointerId = null
       setIsDragging(false)
+      syncToActiveTab(false)
+
+      if (wasTouch && !wasMoved && !isCancel) {
+        const minPulseMs = Math.round(110 / Math.max(0.25, timeScale))
+        const remaining = minPulseMs - (performance.now() - downTime)
+        if (remaining > 16) {
+          if (touchPulseTimerRef.current !== null) {
+            clearTimeout(touchPulseTimerRef.current)
+          }
+          touchPulseTimerRef.current = setTimeout(() => {
+            touchPulseTimerRef.current = null
+            if (!dragStateRef.current.active) {
+              rawScale.set(1)
+              sheenOpacity.set(0)
+            }
+          }, Math.round(remaining))
+          return
+        }
+      }
+
       rawScale.set(1)
       sheenOpacity.set(0)
-      syncToActiveTab(false)
     }
 
     window.addEventListener("pointermove", handleWindowMove, { passive: true })
@@ -429,6 +487,7 @@ function TabsList({
     sheenY,
     sheenOpacity,
     syncToActiveTab,
+    timeScale,
   ])
 
   const handleListPointerDown: NonNullable<
@@ -467,16 +526,31 @@ function TabsList({
       ? activeEntry.el.offsetTop
       : activeEntry.el.offsetLeft
     const minOffset = Math.min(...offsets)
-    const maxOffset = Math.max(...maxEnds) - thumbSize
+    const trackEnd = Math.max(...maxEnds)
+
+    const listRect = listRef.current.getBoundingClientRect()
+    const pointerInList = isVertical
+      ? e.clientY - listRect.top
+      : e.clientX - listRect.left
+    const grabOffsetFromCenter = pointerInList - (startOffset + thumbSize / 2)
+
+    const touch = isTouchPointer(e)
+    if (touchPulseTimerRef.current !== null) {
+      clearTimeout(touchPulseTimerRef.current)
+      touchPulseTimerRef.current = null
+    }
 
     dragStateRef.current = {
       active: true,
       moved: false,
+      isTouch: touch,
+      pointerId: e.pointerId,
+      downTime: performance.now(),
       startPointer: isVertical ? e.clientY : e.clientX,
-      startOffset,
+      grabOffsetFromCenter,
       thumbSize,
       minOffset,
-      maxOffset,
+      trackEnd,
     }
 
     setIsDragging(true)
@@ -494,7 +568,7 @@ function TabsList({
       }
     }
 
-    const listRect = listRef.current.getBoundingClientRect()
+    sheenRadius.set(touch ? 125 : 90)
     sheenX.set(e.clientX - listRect.left - startOffset)
     sheenY.set(e.clientY - listRect.top - (isVertical ? startOffset : activeEntry.el.offsetTop))
     sheenOpacity.set(0.28)
@@ -593,7 +667,7 @@ function TabsTrigger({
       data-slot="tabs-trigger"
       value={value}
       className={cn(
-        "relative z-10 inline-flex h-full flex-auto shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent px-3.5 py-1 text-sm font-medium whitespace-nowrap text-foreground/65 transition-[color] duration-200 outline-none select-none group-data-vertical/tabs:h-auto group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:rounded-[13px] group-data-vertical/tabs:px-3 group-data-vertical/tabs:py-1.5 hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:data-active:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        "relative z-10 inline-flex h-full flex-auto shrink-0 cursor-pointer touch-none items-center justify-center gap-2 rounded-full border border-transparent px-3.5 py-1 text-sm font-medium whitespace-nowrap text-foreground/65 transition-[color] duration-200 outline-none select-none group-data-vertical/tabs:h-auto group-data-vertical/tabs:w-full group-data-vertical/tabs:justify-start group-data-vertical/tabs:rounded-[13px] group-data-vertical/tabs:px-3 group-data-vertical/tabs:py-1.5 hover:text-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-active:text-foreground dark:text-muted-foreground dark:hover:text-foreground dark:data-active:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

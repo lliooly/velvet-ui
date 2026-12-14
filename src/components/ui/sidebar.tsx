@@ -10,6 +10,8 @@ import { LayoutGroup, motion } from "motion/react"
 import { useIsMobile } from "@/hooks/use-mobile"
 import {
   VelvetLayoutGuard,
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -670,11 +672,15 @@ function SidebarMenuButton({
       {
         className: cn(sidebarMenuButtonVariants({ variant, size }), className),
         onPointerMove: (e) => {
-          menuCtx?.setHoveredId(itemId)
+          if (!isTouchPointer(e)) {
+            menuCtx?.setHoveredId(itemId)
+          }
           onPointerMove?.(e)
         },
         onFocus: (e) => {
-          menuCtx?.setHoveredId(itemId)
+          if (isFocusVisible(e.currentTarget)) {
+            menuCtx?.setHoveredId(itemId)
+          }
           onFocus?.(e)
         },
         children: content,

@@ -4,6 +4,7 @@ import * as React from "react"
 import { motion, useMotionValue, useSpring } from "motion/react"
 
 import {
+  useTapSafeTrigger,
   useVelvetMotion,
   useVelvetTransition,
   velvetEase,
@@ -58,6 +59,8 @@ function Textarea({
     }, Math.round(115 / Math.max(0.25, timeScale)))
   }, [isStatic, rawScale, timeScale])
 
+  const handleTapSafePulse = useTapSafeTrigger(triggerClickPulse)
+
   const isInvalid =
     props["aria-invalid"] === true || props["aria-invalid"] === "true"
 
@@ -95,7 +98,7 @@ function Textarea({
       disabled={disabled}
       style={{ scale }}
       onPointerDown={(e) => {
-        triggerClickPulse()
+        handleTapSafePulse(e)
         onPointerDown?.(e)
       }}
       initial={shakeCount > 0 ? { x: 0 } : false}

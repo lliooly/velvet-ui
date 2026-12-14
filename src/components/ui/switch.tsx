@@ -4,7 +4,12 @@ import * as React from "react"
 import { Switch as SwitchPrimitive } from "@base-ui/react/switch"
 import { motion, useMotionValue, useSpring } from "motion/react"
 
-import { useVelvetMotion, useVelvetSpring, velvetSprings } from "@/lib/motion"
+import {
+  isTouchPointer,
+  useVelvetMotion,
+  useVelvetSpring,
+  velvetSprings,
+} from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export interface SwitchProps extends SwitchPrimitive.Root.Props {
@@ -59,8 +64,22 @@ function Switch({
     startThumbX: number
     didDrag: boolean
     latestX: number
+    isTouch: boolean
+    pointerId: number
+    downTime: number
   } | null>(null)
   const suppressNextClickRef = React.useRef(false)
+  const touchPulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  )
+
+  React.useEffect(() => {
+    return () => {
+      if (touchPulseTimerRef.current !== null) {
+        clearTimeout(touchPulseTimerRef.current)
+      }
+    }
+  }, [])
 
   React.useEffect(() => {
     if (!isDragging) {
@@ -93,7 +112,7 @@ function Switch({
 
     const handleMove = (e: PointerEvent) => {
       const drag = dragStartRef.current
-      if (!drag) return
+      if (!drag || e.pointerId !== drag.pointerId) return
       const dx = e.clientX - drag.clientX
       if (Math.abs(dx) > 3) {
         drag.didDrag = true
@@ -114,13 +133,15 @@ function Switch({
       }
     }
 
-    const handleUp = () => {
+    const handleUp = (e: PointerEvent) => {
       const drag = dragStartRef.current
-      if (!drag) return
+      if (!drag || e.pointerId !== drag.pointerId) return
       dragStartRef.current = null
-      setIsPressed(false)
+
+      const isCancel = e.type === "pointercancel"
 
       if (drag.didDrag) {
+        setIsPressed(false)
         setIsDragging(false)
         suppressNextClickRef.current = true
         const nextChecked = drag.latestX >= travel / 2
@@ -133,7 +154,27 @@ function Switch({
         requestAnimationFrame(() => {
           suppressNextClickRef.current = false
         })
+        return
       }
+
+      if (drag.isTouch && !isCancel) {
+        const minPulseMs = Math.round(95 / Math.max(0.25, timeScale))
+        const remaining = minPulseMs - (performance.now() - drag.downTime)
+        if (remaining > 16) {
+          if (touchPulseTimerRef.current !== null) {
+            clearTimeout(touchPulseTimerRef.current)
+          }
+          touchPulseTimerRef.current = setTimeout(() => {
+            touchPulseTimerRef.current = null
+            if (!dragStartRef.current) {
+              setIsPressed(false)
+            }
+          }, Math.round(remaining))
+          return
+        }
+      }
+
+      setIsPressed(false)
     }
 
     window.addEventListener("pointermove", handleMove, { passive: true })
@@ -144,7 +185,7 @@ function Switch({
       window.removeEventListener("pointerup", handleUp)
       window.removeEventListener("pointercancel", handleUp)
     }
-  }, [disabled, travel, isChecked, rawX, commitChecked])
+  }, [disabled, travel, isChecked, rawX, commitChecked, timeScale])
 
   return (
     <SwitchPrimitive.Root
@@ -158,7 +199,14 @@ function Switch({
       }}
       onPointerDown={(e) => {
         if (!disabled) {
-          e.preventDefault()
+          const touch = isTouchPointer(e)
+          if (!touch) {
+            e.preventDefault()
+          }
+          if (touchPulseTimerRef.current !== null) {
+            clearTimeout(touchPulseTimerRef.current)
+            touchPulseTimerRef.current = null
+          }
           setIsPressed(true)
           const startThumbX = isChecked ? travel : 0
           dragStartRef.current = {
@@ -166,6 +214,9 @@ function Switch({
             startThumbX,
             didDrag: false,
             latestX: startThumbX,
+            isTouch: touch,
+            pointerId: e.pointerId,
+            downTime: performance.now(),
           }
         }
         onPointerDown?.(e)
@@ -179,7 +230,7 @@ function Switch({
         onClick?.(e)
       }}
       className={cn(
-        "peer group/switch relative inline-flex shrink-0 cursor-pointer touch-none items-center justify-start rounded-full border-2 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200 outline-none group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-5 data-[size=default]:w-11 data-[size=sm]:h-4 data-[size=sm]:w-7 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary/92 group-has-[:focus-visible]/field-label:data-checked:border-primary data-unchecked:border-transparent data-unchecked:bg-input/85 group-has-[:focus-visible]/field-label:data-unchecked:border-transparent data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        "peer group/switch relative inline-flex shrink-0 cursor-pointer touch-none items-center justify-start rounded-full border-2 backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-200 outline-none select-none group-has-[:focus-visible]/field-label:ring-0 after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-5 data-[size=default]:w-11 data-[size=sm]:h-4 data-[size=sm]:w-7 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:border-primary data-checked:bg-primary/92 group-has-[:focus-visible]/field-label:data-checked:border-primary data-unchecked:border-transparent data-unchecked:bg-input/85 group-has-[:focus-visible]/field-label:data-unchecked:border-transparent data-disabled:cursor-not-allowed data-disabled:opacity-50",
         className
       )}
       {...props}

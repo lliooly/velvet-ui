@@ -14,6 +14,7 @@ import {
 } from "motion/react"
 
 import {
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -204,7 +205,7 @@ function CarouselItem({
   disableSheen?: boolean
 }) {
   const { orientation, selectedIndex } = useCarousel()
-  const { disabled: globalDisabled } = useVelvetMotion()
+  const { timeScale, disabled: globalDisabled } = useVelvetMotion()
   const gentle = useVelvetSpring("gentle")
   const itemRef = React.useRef<HTMLDivElement | null>(null)
   const [slideIndex, setSlideIndex] = React.useState<number | null>(null)
@@ -222,9 +223,22 @@ function CarouselItem({
 
   const sheenX = useMotionValue(0)
   const sheenY = useMotionValue(0)
+  const sheenRadius = useMotionValue(220)
   const sheenOpacity = useMotionValue(0)
   const smoothOpacity = useSpring(sheenOpacity, { stiffness: 220, damping: 24 })
-  const sheenBackground = useMotionTemplate`radial-gradient(220px circle at ${sheenX}px ${sheenY}px, color-mix(in oklch, var(--foreground) 14%, white 86%), transparent 72%)`
+  const sheenBackground = useMotionTemplate`radial-gradient(${sheenRadius}px circle at ${sheenX}px ${sheenY}px, color-mix(in oklch, var(--foreground) 14%, white 86%), transparent 72%)`
+  const isTouchPressedRef = React.useRef(false)
+  const touchPulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  )
+
+  React.useEffect(() => {
+    return () => {
+      if (touchPulseTimerRef.current !== null) {
+        clearTimeout(touchPulseTimerRef.current)
+      }
+    }
+  }, [])
 
   const updateSheen = React.useCallback(
     (e: React.PointerEvent<HTMLDivElement>) => {
@@ -260,21 +274,54 @@ function CarouselItem({
           }}
           transition={gentle}
           onPointerEnter={(e) => {
-            if (!showSheen) return
+            if (!showSheen || isTouchPointer(e)) return
+            sheenRadius.set(220)
             updateSheen(e)
             sheenOpacity.set(0.16)
           }}
-          onPointerMove={updateSheen}
+          onPointerMove={(e) => {
+            if (isTouchPointer(e) && !isTouchPressedRef.current) return
+            updateSheen(e)
+          }}
           onPointerDown={(e) => {
             if (!showSheen) return
+            if (touchPulseTimerRef.current !== null) {
+              clearTimeout(touchPulseTimerRef.current)
+              touchPulseTimerRef.current = null
+            }
+            if (isTouchPointer(e)) {
+              isTouchPressedRef.current = true
+              sheenRadius.set(280)
+            } else {
+              sheenRadius.set(220)
+            }
             updateSheen(e)
             sheenOpacity.set(0.22)
           }}
-          onPointerUp={() => {
+          onPointerUp={(e) => {
             if (!showSheen) return
+            if (isTouchPointer(e)) {
+              isTouchPressedRef.current = false
+              touchPulseTimerRef.current = setTimeout(() => {
+                touchPulseTimerRef.current = null
+                if (!isTouchPressedRef.current) {
+                  sheenOpacity.set(0)
+                }
+              }, Math.round(115 / Math.max(0.25, timeScale)))
+              return
+            }
             sheenOpacity.set(0.14)
           }}
-          onPointerLeave={() => {
+          onPointerCancel={() => {
+            isTouchPressedRef.current = false
+            if (touchPulseTimerRef.current !== null) {
+              clearTimeout(touchPulseTimerRef.current)
+              touchPulseTimerRef.current = null
+            }
+            sheenOpacity.set(0)
+          }}
+          onPointerLeave={(e) => {
+            if (isTouchPointer(e)) return
             sheenOpacity.set(0)
           }}
           className="relative h-full overflow-hidden rounded-4xl will-change-transform"

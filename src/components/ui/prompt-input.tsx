@@ -5,6 +5,7 @@ import { ArrowUpIcon, FileIcon, SquareIcon, XIcon } from "lucide-react"
 import { AnimatePresence, motion, useMotionValue, useSpring } from "motion/react"
 
 import {
+  useTapSafeTrigger,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -434,6 +435,8 @@ function PromptInputTextarea({
   const [isTyping, setIsTyping] = React.useState(false)
   const [caretRect, setCaretRect] = React.useState<CaretRect | null>(null)
 
+  const handleTapSafePulse = useTapSafeTrigger(triggerClickPulse)
+
   const markTyping = React.useCallback(() => {
     setIsTyping(true)
     if (activeTimerRef.current) clearTimeout(activeTimerRef.current)
@@ -601,7 +604,7 @@ function PromptInputTextarea({
         disabled={resolvedDisabled}
         placeholder={placeholder}
         onPointerDown={(e) => {
-          triggerClickPulse()
+          handleTapSafePulse(e)
           onPointerDown?.(e)
         }}
         onFocus={(e) => {

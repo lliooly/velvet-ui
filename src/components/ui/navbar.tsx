@@ -6,6 +6,8 @@ import { useRender } from "@base-ui/react/use-render"
 import { LayoutGroup, motion } from "motion/react"
 
 import {
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetSpring,
 } from "@/lib/motion"
@@ -179,11 +181,15 @@ function NavbarLink({
           className
         ),
         onPointerMove: (e) => {
-          navCtx?.setHoveredId(itemId)
+          if (!isTouchPointer(e)) {
+            navCtx?.setHoveredId(itemId)
+          }
           onPointerMove?.(e)
         },
         onFocus: (e) => {
-          navCtx?.setHoveredId(itemId)
+          if (isFocusVisible(e.currentTarget)) {
+            navCtx?.setHoveredId(itemId)
+          }
           onFocus?.(e)
         },
         children: inner,

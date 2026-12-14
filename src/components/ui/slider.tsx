@@ -9,7 +9,12 @@ import {
   useSpring,
 } from "motion/react"
 
-import { useVelvetMotion, useVelvetSpring, velvetSprings } from "@/lib/motion"
+import {
+  isTouchPointer,
+  useVelvetMotion,
+  useVelvetSpring,
+  velvetSprings,
+} from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export interface SliderProps extends SliderPrimitive.Root.Props {
@@ -105,15 +110,17 @@ function LiquidThumb({
   return (
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
-      onPointerEnter={() => {
+      onPointerEnter={(e) => {
+        if (isTouchPointer(e)) return
         setHovered(true)
         onHoverChange(true)
       }}
-      onPointerLeave={() => {
+      onPointerLeave={(e) => {
+        if (isTouchPointer(e)) return
         setHovered(false)
         onHoverChange(false)
       }}
-      className="group/thumb relative z-10 flex h-4 w-6 shrink-0 items-center justify-center rounded-full outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-vertical:h-6 data-vertical:w-4"
+      className="group/thumb relative z-10 flex h-4 w-6 shrink-0 touch-none items-center justify-center rounded-full outline-none select-none disabled:pointer-events-none disabled:opacity-50 data-vertical:h-6 data-vertical:w-4"
     >
       {/* Floating frosted value bubble */}
       <AnimatePresence>
