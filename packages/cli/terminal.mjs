@@ -32,7 +32,7 @@ function previewNames(args) {
   return names.length > 5 ? `${names.length} components` : names.join(" ")
 }
 
-export function engineOutput(args, action = args[0]) {
+export function engineOutput(args, action = args[0], onMissing) {
   const silent = args.includes("--silent")
   const names = previewNames(args)
   const example = names && !names.endsWith(" components") ? names : "<name>"
@@ -59,6 +59,13 @@ export function engineOutput(args, action = args[0]) {
     if (text === "Something went wrong. Please check the error below for more details.") {
       error = true
       return failure(`${action} failed`)
+    }
+    if (error && onMissing) {
+      const missing = text.match(/The item at (https?:\/\/\S+\/r\/([a-z0-9-]+)\.json) was not found\./)
+      if (missing && args.includes(missing[1])) {
+        onMissing(missing[2])
+        onMissing = undefined
+      }
     }
     if (text === "If the problem persists, please open an issue on GitHub.") {
       return "  https://github.com/lliooly/velvet-ui/issues"

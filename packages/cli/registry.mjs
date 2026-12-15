@@ -1,3 +1,4 @@
+import { setTimeout as delay } from "node:timers/promises"
 import { registryItemSchema, registrySchema } from "shadcn/schema"
 
 export const registry = "https://velvet.shishishi.cc/r"
@@ -10,18 +11,33 @@ function slugFor(name) {
   return slug
 }
 
+export function componentNames(names) {
+  return [...new Set(names.map(slugFor))]
+}
+
 export function componentUrls(names) {
-  return [...new Set(names.map(name => `${registry}/${slugFor(name)}.json`))]
+  return componentNames(names).map(name => `${registry}/${name}.json`)
 }
 
 async function load(name, schema) {
   const url = `${registry}/${name}.json`
+  const signal = AbortSignal.timeout(15000)
   let response
-  try {
-    response = await fetch(url, { signal: AbortSignal.timeout(15000) })
-  } catch (error) {
-    const reason = error.name === "TimeoutError" ? "timed out" : error.cause?.code ?? error.message
-    throw new Error(`Cannot reach ${url} (${reason}). Check your connection and retry.`)
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      response = await fetch(url, { signal })
+      if (attempt || ![502, 503, 504].includes(response.status)) break
+      await response.body?.cancel()
+    } catch (error) {
+      if (attempt || signal.aborted) {
+        const reason = signal.aborted ? "timed out" : error.cause?.code ?? error.message
+        throw new Error(`Cannot reach ${url} (${reason}). Check your connection and retry.`)
+      }
+    }
+    await delay(250)
+  }
+  if (response.status === 404 && name !== "registry") {
+    throw new Error(await missingMessage(name))
   }
   if (!response.ok) throw new Error(`Cannot load ${url} (HTTP ${response.status}).`)
   const result = schema.safeParse(await response.json().catch(() => null))
@@ -29,8 +45,13 @@ async function load(name, schema) {
   return result.data
 }
 
+// Concurrent 404s from a multi-item view share one catalog lookup.
+let pendingCatalog
 export async function listItems() {
-  const { items } = await load("registry", registrySchema)
+  pendingCatalog ??= load("registry", registrySchema).finally(() => {
+    pendingCatalog = undefined
+  })
+  const { items } = await pendingCatalog
   if (!items?.length) throw new Error("The Velvet registry is empty.")
   return items.sort((a, b) => a.name.localeCompare(b.name))
 }
@@ -65,16 +86,21 @@ function distance(a, b) {
   return row[b.length]
 }
 
-export function resolveNames(names, items) {
-  const available = new Set(items.map(item => item.name))
-  const slugs = [...new Set(names.map(slugFor))]
-  for (const slug of slugs) {
-    if (available.has(slug)) continue
-    const matches = [...available]
-      .filter(name => name.includes(slug) || distance(slug, name) <= 2)
-      .slice(0, 3)
-    const hint = matches.length ? `Did you mean ${matches.join(", ")}?` : "Run velvet-cli list."
-    throw new Error(`Unknown Velvet component "${slug}". ${hint}`)
+export async function missingMessage(slug) {
+  const fallback = `Velvet component "${slug}" was not found. Run velvet-cli list.`
+  let items
+  try {
+    items = await listItems()
+  } catch {
+    return fallback
   }
-  return slugs
+  if (items.some(item => item.name === slug)) {
+    return `"${slug}" is listed but its source is unavailable. Try again after deployment.`
+  }
+  const matches = items.map(item => item.name)
+    .filter(name => name.includes(slug) || distance(slug, name) <= 2)
+    .slice(0, 3)
+  return matches.length
+    ? `Unknown Velvet component "${slug}". Did you mean ${matches.join(", ")}?`
+    : fallback
 }

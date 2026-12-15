@@ -160,17 +160,24 @@ pnpm dev
 
 ```sh
 pnpm registry:build     # 根据 registry.json 构建 public/r/*.json
+pnpm registry:live      # 对比线上索引、组件 JSON 和本地 public/r
 pnpm registry:validate  # 使用 shadcn CLI 校验注册表结构
 pnpm registry:check     # 核对清单完整性、文档导航覆盖及 public/r 零漂移
 pnpm demos:check        # 校验全部单一事实来源示例文件与注册映射零漂移
 pnpm pkg:build          # 构建 npm 包 velvet-kit（输出至 dist/package/）
 pnpm pkg:check          # 校验子路径导出、相对 ESM 路径、"use client" 与 styles.css
 pnpm check              # 依次执行 lint、typecheck、registry 与 package 全量检查
-pnpm build              # 构建 Next.js 生产文档站
+pnpm build              # 先生成 Registry，再构建 Next.js 生产文档站
 pnpm release:prepare    # 生成离线注册表归档、清单、校验和与发布说明（输出至 dist/）
 ```
 
 仓库采用单一事实来源架构：`src/lib/`、`src/hooks/` 与 `src/components/ui/` 直接驱动文档站演示，同时经 `registry.json` 生成 `public/r/*.json`。每次 Push 到 `main` 与提交 PR 均会触发并行 CI 流水线（ESLint、TypeScript、Registry 校验与零漂移检测、Next.js 生产构建）；推送 `vX.Y.Z` 标签或手动触发 Release 工作流会自动完成全量验证并发布带校验和的 GitHub Release。参与开发请参见 [贡献指南](CONTRIBUTING.md)。
+
+### Registry 依赖与部署
+
+在源清单的 `registryDependencies` 中填写 Velvet 条目名（如 `["motion", "button"]`）。使用 `pnpm registry:build` 将名称转换为完整 URL，保证原生 shadcn CLI 也能安装。不要直接用 `shadcn build` 覆盖 `public/r`，否则裸名称可能指向上游组件。更新组件后，提交生成的 JSON 供 CI 校验。
+
+正式发布前，工作流会核对生产站的索引和每个组件 JSON。内容不一致时，等部署和 CDN 刷新完成后重跑工作流。草稿和预发布跳过生产站核对。
 
 ### Velvet CLI 开发与发布
 

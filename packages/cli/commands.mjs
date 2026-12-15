@@ -1,7 +1,7 @@
 import { Command, Option } from "commander"
 import prompts from "prompts"
 import { PRESET_STYLES } from "shadcn/preset"
-import { componentUrls, listItems, resolveNames, searchItems, viewItem } from "./registry.mjs"
+import { componentUrls, listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
 import { formatInfo, projectDirectory, projectInfo } from "./project.mjs"
 
@@ -28,10 +28,9 @@ async function selectNames(names, all, { ask, interactive }) {
   if (!names.length && !all && !interactive) {
     throw new Error("Specify component names, e.g. velvet-cli add button")
   }
-  componentUrls(names) // Reject paths and foreign namespaces before fetching.
+  if (names.length) return componentNames(names)
   const items = await listItems()
   if (all) return items.map(item => item.name)
-  if (names.length) return resolveNames(names, items)
   const { selected } = await ask({
     type: "autocompleteMultiselect",
     name: "selected",
@@ -110,7 +109,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       if (options.defaults && !options.template) args.push("--template", "next")
       if (options.defaults && options.monorepo === undefined) args.push("--no-monorepo")
       const selected = names.length ? await selectNames(names, false, ui) : []
-      run(["init", ...componentUrls(selected), ...args])
+      return run(["init", ...componentUrls(selected), ...args])
     })
 
   program.command("list")
@@ -174,7 +173,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .action(async (names, options, command) => {
       projectDirectory(options.cwd)
       const selected = await selectNames(names, options.all, ui)
-      if (selected.length) run(["add", ...componentUrls(selected), ...engineOptions(command, ["all"])])
+      if (selected.length) return run(["add", ...componentUrls(selected), ...engineOptions(command, ["all"])])
     })
 
   withDirectory(program.command("diff"))
@@ -186,7 +185,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       const selected = await selectNames(names, false, ui)
       const args = ["add", ...componentUrls(selected), ...engineOptions(command, ["file"]), "--diff"]
       if (options.file) args.push(options.file)
-      run(args, "diff")
+      return run(args, "diff")
     })
 
   withDirectory(program.command("update"))
@@ -201,14 +200,14 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       if (options.dryRun) return run([...args, "--dry-run"], "update")
       if (!options.yes) {
         if (!interactive) throw new Error("Use --dry-run to preview updates or --yes to overwrite local changes.")
-        run([...args, "--dry-run"], "update")
+        if (await run([...args, "--dry-run"], "update") === false) return
         const { confirmed } = await ask({
           type: "confirm", name: "confirmed", initial: false,
           message: "Overwrite local changes in these files, including shared dependencies?",
         })
         if (!confirmed) return console.log("◇ Update cancelled. No files written.")
       }
-      run([...args, "--yes", "--overwrite"], "update")
+      return run([...args, "--yes", "--overwrite"], "update")
     })
 
   program.action(async () => {

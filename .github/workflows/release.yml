@@ -113,6 +113,10 @@ jobs:
           pnpm release:prepare --tag "$RELEASE_TAG"
           (cd "dist/release-$RELEASE_VERSION" && sha256sum -c SHA256SUMS.txt)
 
+      - name: Verify deployed registry before stable publication
+        if: steps.meta.outputs.draft != 'true' && steps.meta.outputs.prerelease != 'true'
+        run: pnpm registry:live
+
       - name: Update npm for OIDC Trusted Publishing support
         if: steps.meta.outputs.draft != 'true'
         run: npm install -g npm@latest

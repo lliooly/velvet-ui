@@ -5,7 +5,7 @@ import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { engineOutput } from "./terminal.mjs"
 import { createProgram } from "./commands.mjs"
-import { componentUrls, registry } from "./registry.mjs"
+import { componentUrls, registry, missingMessage } from "./registry.mjs"
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8"))
 
@@ -78,6 +78,7 @@ test("init and add use the same registry and preserve flags", async t => {
   const { execute, calls } = fixture(t)
   await execute("init", "button", "--no-monorepo", "--rtl")
   await execute("add", "button", "@velvet/button", "-c", ".", "--path", "ui files", "--dry-run")
+  assert.equal(globalThis.fetch.mock.callCount(), 0)
   assert.deepEqual(calls, [
     ["init", `${registry}/button.json`, "--base", "base", "--no-monorepo", "--rtl", "--preset", "luma"],
     ["add", `${registry}/button.json`, "--cwd", ".", "--path", "ui files", "--dry-run"],
@@ -99,11 +100,26 @@ test("add --all expands only Velvet URLs", async t => {
   assert.equal(calls[0].at(-1), "--dry-run")
 })
 
-test("unknown names fail before installation and include suggestions", async t => {
+test("view fetches the index only after a missing component", async t => {
   const { execute, calls } = fixture(t)
-  await assert.rejects(execute("add", "button", "dialg"), /Did you mean dialog/)
-  await assert.rejects(execute("init", "trace"), /stack-trace/)
+  globalThis.fetch.mock.mockImplementationOnce(async () => new Response("", { status: 404 }))
+  await assert.rejects(execute("view", "dialg"), /Did you mean dialog/)
+  assert.deepEqual(globalThis.fetch.mock.calls.map(call => call.arguments[0]), [
+    `${registry}/dialg.json`, `${registry}/registry.json`,
+  ])
   assert.deepEqual(calls, [])
+})
+
+test("installer requests suggestions only for a missing top-level item", async t => {
+  fixture(t)
+  const names = []
+  const render = engineOutput(["add", ...componentUrls(["trace"])], "add", name => names.push(name))
+  render("Something went wrong. Please check the error below for more details.")
+  render(`The item at ${registry}/motion.json was not found.`)
+  render(`The item at ${registry}/trace.json was not found.`)
+  assert.deepEqual(names, ["trace"])
+  assert.match(await missingMessage(names[0]), /stack-trace/)
+  assert.match(await missingMessage("button"), /listed but its source is unavailable/)
 })
 
 test("diff and update never overwrite on preview or cancellation", async t => {
@@ -132,15 +148,16 @@ test("search, view and offline info provide machine-readable output", async t =>
   assert.ok(output[0].some(item => item.name === "code-block"))
   assert.match(output[1][0].files[0].content, /Button/)
   assert.equal(output[2].project, "velvet-ui")
-  assert.equal(globalThis.fetch.mock.callCount(), 3)
+  assert.equal(globalThis.fetch.mock.callCount(), 2)
 })
 
 test("registry errors stop before invoking the engine", async t => {
   const { execute, calls } = fixture(t)
   globalThis.fetch.mock.mockImplementationOnce(async () => new Response("", { status: 503 }))
-  await assert.rejects(execute("add", "button"), /HTTP 503/)
+  globalThis.fetch.mock.mockImplementationOnce(async () => new Response("", { status: 503 }), 1)
+  await assert.rejects(execute("add", "--all"), /HTTP 503/)
   globalThis.fetch.mock.mockImplementationOnce(async () => new Response("<html>"))
-  await assert.rejects(execute("add", "button"), /Invalid registry response/)
+  await assert.rejects(execute("add", "--all"), /Invalid registry response/)
   assert.deepEqual(calls, [])
 })
 
@@ -199,4 +216,28 @@ test("preset selection uses Velvet prompts and cancellation does not run init", 
   await execute("init", "--preset")
   await execute("init", "--preset")
   assert.deepEqual(calls, [["init", "--base", "base", "--preset", "nova"]])
+})
+
+
+test("concurrent suggestions share one index request and retry a transient failure", async t => {
+  fixture(t)
+  globalThis.fetch.mock.mockImplementationOnce(async () => new Response("", { status: 502 }))
+  const [first, second] = await Promise.all([missingMessage("buton"), missingMessage("dialg")])
+  assert.match(first, /button/)
+  assert.match(second, /dialog/)
+  assert.equal(globalThis.fetch.mock.callCount(), 2)
+})
+
+test("failed update preview cannot reach the overwrite step", async () => {
+  const engine = []
+  await createProgram({
+    version,
+    interactive: true,
+    ask: async () => assert.fail("must not prompt after a failed preview"),
+    run: async args => {
+      engine.push(args)
+      return false
+    },
+  }).parseAsync(["update", "button"], { from: "user" })
+  assert.deepEqual(engine, [["add", ...componentUrls(["button"]), "--dry-run"]])
 })

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 
-import { execFileSync } from "node:child_process"
+import { buildRegistry, resolveDependencies } from "./registry.mjs"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
@@ -119,9 +119,7 @@ if (!fs.existsSync(publicRDir)) {
     errors.push("Missing public/r/registry.json; run `pnpm registry:build`")
   } else {
     const builtIndex = readJson(builtIndexPath)
-    const builtNames = new Set(
-      (builtIndex.items || []).map((entry) => entry.name)
-    )
+    const builtNames = new Map((builtIndex.items || []).map(entry => [entry.name, entry]))
     for (const name of sourceItems.keys()) {
       if (!builtNames.has(name)) {
         errors.push(`Item "${name}" is missing from public/r/registry.json`)
@@ -132,6 +130,13 @@ if (!fs.existsSync(publicRDir)) {
       } else {
         try {
           const builtItem = readJson(itemOutputPath)
+          const expected = resolveDependencies(sourceItems.get(name).item, sourceItems)
+          for (const output of [builtNames.get(name), builtItem]) {
+            if (JSON.stringify(expected.registryDependencies) !== JSON.stringify(output?.registryDependencies)) {
+              errors.push(`Registry dependencies for ${name} are out of date. Run pnpm registry:build.`)
+              break
+            }
+          }
           if (builtItem.name !== name) {
             errors.push(
               `Mismatched name in public/r/${name}.json (expected "${name}", got "${builtItem.name}")`
@@ -164,30 +169,10 @@ if (errors.length > 0) {
   fail(errors)
 }
 
-function resolveShadcnBin() {
-  const pkgPath = path.join(rootDir, "node_modules/shadcn/package.json")
-  if (!fs.existsSync(pkgPath)) {
-    throw new Error("Could not find installed shadcn package in node_modules")
-  }
-  const pkg = readJson(pkgPath)
-  const binRel = typeof pkg.bin === "string" ? pkg.bin : pkg.bin?.shadcn
-  if (!binRel) {
-    throw new Error("Could not resolve shadcn CLI entrypoint from package.json")
-  }
-  return path.resolve(path.dirname(pkgPath), binRel)
-}
-
 if (!skipRebuild) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "velvet-ui-registry-"))
   try {
-    execFileSync(
-      process.execPath,
-      [resolveShadcnBin(), "build", "registry.json", "--output", tmpDir],
-      {
-        cwd: rootDir,
-        stdio: "pipe",
-      }
-    )
+    buildRegistry(tmpDir)
 
     const committedFiles = fs.readdirSync(publicRDir).sort()
     const rebuiltFiles = fs.readdirSync(tmpDir).sort()
