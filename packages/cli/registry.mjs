@@ -104,3 +104,38 @@ export async function missingMessage(slug) {
     ? `Unknown Velvet component "${slug}". Did you mean ${matches.join(", ")}?`
     : fallback
 }
+
+// shadcn's initial item lookup and dependency resolution can use separate
+// caches. Share only public item GETs for the lifetime of one engine process.
+export function deduplicateRegistryFetch(fetchImpl) {
+  const requests = new Map()
+  return async (input, options = {}) => {
+    if (typeof input !== "string" || !input.startsWith(`${registry}/`) ||
+        !/^[a-z0-9-]+\.json$/.test(input.slice(registry.length + 1)) ||
+        (options.method ?? "GET") !== "GET" || options.signal || options.cache) {
+      return fetchImpl(input, options)
+    }
+
+    const headers = new Headers(options.headers)
+    for (const name of headers.keys()) {
+      if (name !== "accept" && name !== "user-agent") return fetchImpl(input, options)
+    }
+
+    const key = JSON.stringify([input, options.redirect, ...headers])
+    let pending = requests.get(key)
+    if (!pending) {
+      pending = fetchImpl(input, options).then(response => {
+        // A missing name should trigger one spelling lookup. Allow retries
+        // for transient failures and let the engine handle redirects itself.
+        if (response.status !== 200 && response.status !== 404) requests.delete(key)
+        return response
+      }).catch(error => {
+        requests.delete(key)
+        throw error
+      })
+      requests.set(key, pending)
+    }
+    // Each parser consumes its own stream, including concurrent callers.
+    return (await pending).clone()
+  }
+}
