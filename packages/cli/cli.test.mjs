@@ -5,7 +5,7 @@ import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { engineOutput } from "./terminal.mjs"
 import { createProgram } from "./commands.mjs"
-import { componentUrls, registry, missingMessage } from "./registry.mjs"
+import { componentUrls, registry, missingMessage, deduplicateRegistryFetch } from "./registry.mjs"
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8"))
 
@@ -240,4 +240,86 @@ test("failed update preview cannot reach the overwrite step", async () => {
     },
   }).parseAsync(["update", "button"], { from: "user" })
   assert.deepEqual(engine, [["add", ...componentUrls(["button"]), "--dry-run"]])
+})
+
+test("one engine shares concurrent and sequential reads without consuming the original body", async () => {
+  const [url] = componentUrls(["button"])
+  let count = 0
+  const fetchItem = async () => Response.json({ count: ++count })
+  const request = deduplicateRegistryFetch(fetchItem)
+  const [first, second] = await Promise.all([request(url), request(url)])
+  assert.deepEqual(await first.json(), { count: 1 })
+  assert.deepEqual(await second.json(), { count: 1 })
+  assert.deepEqual(await (await request(url)).json(), { count: 1 })
+  assert.deepEqual(await (await deduplicateRegistryFetch(fetchItem)(url)).json(), { count: 2 })
+})
+
+test("only identical public Velvet item GETs share responses", async () => {
+  const [url] = componentUrls(["button"])
+  let count = 0
+  const request = deduplicateRegistryFetch(async () => Response.json(++count))
+  for (const [input, options] of [
+    [url, { headers: { authorization: "Bearer test" } }],
+    [url, { method: "POST" }],
+    [url, { signal: new AbortController().signal }],
+    [url, { cache: "no-store" }],
+    [url + "?preview=1"],
+    ["https://example.org/r/button.json"],
+    [new Request(url)],
+  ]) {
+    assert.notEqual(await (await request(input, options)).json(), await (await request(input, options)).json())
+  }
+  await request(url, { headers: { accept: "application/json" } })
+  await request(url, { headers: { accept: "text/plain" } })
+  assert.equal(count, 16)
+})
+
+test("network errors and temporary failures can retry, 404s are reused within the engine", async () => {
+  const [url] = componentUrls(["buton"])
+  let calls = 0
+  const request = deduplicateRegistryFetch(async () => {
+    calls++
+    if (calls === 1) throw new Error("offline")
+    return new Response(null, { status: calls === 2 ? 503 : 404 })
+  })
+  await assert.rejects(request(url), /offline/)
+  assert.equal((await request(url)).status, 503)
+  assert.equal((await request(url)).status, 404)
+  assert.equal((await request(url)).status, 404)
+  assert.equal(calls, 3)
+})
+
+test("the installed shadcn engine reads each Velvet JSON once per preview", () => {
+  // Run the actual engine offline. Count requests below the adapter, using
+  // the committed registry as the server response, including shared deps.
+  const fixture = `
+    import { readFileSync } from "node:fs"
+    globalThis.fetch = async input => {
+      const url = new URL(input)
+      if (url.href === "https://ui.shadcn.com/r/colors/neutral.json") {
+        const colors = { light: {}, dark: {} }
+        return Response.json({
+          inlineColors: colors, cssVars: colors, inlineColorsTemplate: "", cssVarsTemplate: "",
+        })
+      }
+      if (url.origin !== "${new URL(registry).origin}" || !/^\\/r\\/[a-z0-9-]+\\.json$/.test(url.pathname)) {
+        throw new Error("Unexpected URL " + url)
+      }
+      console.error("GET " + url.pathname)
+      return Response.json(JSON.parse(readFileSync("public" + url.pathname, "utf8")))
+    }
+  `
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(fixture),
+    "--import", new URL("./engine.mjs", import.meta.url).href,
+    fileURLToPath(import.meta.resolve("shadcn")),
+    "add", ...componentUrls(["stack-trace", "code-block"]), "--dry-run",
+  ], { encoding: "utf8", timeout: 15000 })
+  const output = result.stdout + result.stderr
+  assert.equal(result.status, 0, output)
+  const paths = [...output.matchAll(/GET (\/r\/[a-z0-9-]+\.json)/g)].map(match => match[1])
+  assert.deepEqual(paths.sort(), [
+    "/r/button.json", "/r/code-block.json", "/r/collapsible.json",
+    "/r/motion.json", "/r/stack-trace.json",
+  ])
 })
