@@ -1,9 +1,53 @@
+import { existsSync } from "node:fs"
+import { join } from "node:path"
 import { Command, Option } from "commander"
 import prompts from "prompts"
 import { PRESET_STYLES } from "shadcn/preset"
 import { componentUrls, listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
 import { formatInfo, projectDirectory, projectInfo } from "./project.mjs"
+
+const defaultPreset = "luma"
+
+const templates = [
+  { title: "Next.js", value: "next" },
+  { title: "Vite", value: "vite" },
+  { title: "TanStack Start", value: "start" },
+  { title: "React Router", value: "react-router" },
+  { title: "Astro", value: "astro" },
+]
+
+async function createApp(directory, options, { interactive, ask }, run) {
+  if (!interactive) {
+    throw new Error("No package.json found. Use --cwd to select an app or run velvet-cli create --template next --name my-app.")
+  }
+  const { template } = await ask({
+    type: "select", name: "template", message: "Create a new Velvet project with which framework?",
+    choices: templates, initial: 0,
+  })
+  if (!template) return
+  const validate = name => {
+    if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(name)) {
+      return "Use a lowercase project name without spaces or directory separators."
+    }
+    return existsSync(join(directory, name)) ? "This path already exists. Choose another name." : true
+  }
+  const { name } = await ask({
+    type: "text", name: "name", message: "Project name", initial: "my-app", validate,
+  })
+  if (!name) return
+  const valid = validate(name)
+  if (valid !== true) throw new Error(valid)
+  const args = ["init", "--template", template, "--name", name, "--no-monorepo",
+    "--base", "base", "--preset", defaultPreset, "--yes", "--cwd", directory]
+  if (options.silent) args.push("--silent")
+  if (await run(args) === false) return
+  const app = join(directory, name)
+  if (!existsSync(join(app, "package.json")) || !existsSync(join(app, "components.json"))) {
+    throw new Error("Project setup did not finish. Installation stopped.")
+  }
+  return app
+}
 
 function withDirectory(command) {
   return command.option("-c, --cwd <directory>", "Project directory")
@@ -67,10 +111,12 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       "Quick start:",
       "  velvet-cli init                  Set up Base UI and Luma",
       "  velvet-cli add button dialog     Install components and dependencies",
-      "  velvet-cli diff button           Review local changes",
+      "  velvet-cli add button --diff     Review local changes",
     ].join("\n"))
 
+  // TODO: Add theme and icon choices to init when the Velvet site exposes them.
   withDirectory(program.command("init"))
+    .alias("create")
     .description("Initialize Base UI and optionally install Velvet components")
     .argument("[components...]")
     .option("-t, --template <template>", "Project template, e.g. next or vite")
@@ -92,14 +138,14 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .option("--no-reinstall", "Keep existing UI components")
     .action(async (names, options, command) => {
       projectDirectory(options.cwd)
-      let preset = options.preset ?? "luma"
+      let preset = options.preset ?? defaultPreset
       if (preset === true) {
         if (!interactive) throw new Error("Specify a preset, e.g. velvet-cli init --preset luma")
         const answer = await ask({
           type: "select",
           name: "preset",
           message: "Choose a Velvet UI style",
-          initial: PRESET_STYLES.indexOf("luma"),
+          initial: PRESET_STYLES.indexOf(defaultPreset),
           choices: PRESET_STYLES.map(value => ({ title: value[0].toUpperCase() + value.slice(1), value })),
         })
         if (!answer.preset) return
@@ -159,7 +205,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     })
 
   withDirectory(program.command("add"))
-    .description("Install components or choose them interactively")
+    .description("Install components or create a project interactively")
     .argument("[components...]")
     .option("-y, --yes", "Skip confirmation")
     .option("-o, --overwrite", "Overwrite existing files")
@@ -171,43 +217,38 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .option("--view [path]", "Preview file contents")
     .addHelpText("after", "\nExamples:\n  velvet-cli add stack-trace code-block\n  velvet-cli add button --dry-run")
     .action(async (names, options, command) => {
-      projectDirectory(options.cwd)
+      const directory = projectDirectory(options.cwd)
       const selected = await selectNames(names, options.all, ui)
-      if (selected.length) return run(["add", ...componentUrls(selected), ...engineOptions(command, ["all"])])
-    })
-
-  withDirectory(program.command("diff"))
-    .description("Compare local files with Velvet source without writing")
-    .argument("<components...>")
-    .option("--file <path>", "Limit the diff to one file")
-    .action(async (names, options, command) => {
-      projectDirectory(options.cwd)
-      const selected = await selectNames(names, false, ui)
-      const args = ["add", ...componentUrls(selected), ...engineOptions(command, ["file"]), "--diff"]
-      if (options.file) args.push(options.file)
-      return run(args, "diff")
-    })
-
-  withDirectory(program.command("update"))
-    .description("Replace selected components and shared dependencies after confirmation")
-    .argument("<components...>")
-    .option("--dry-run", "Preview affected files without writing")
-    .option("-y, --yes", "Allow overwriting local changes without confirmation")
-    .action(async (names, options, command) => {
-      projectDirectory(options.cwd)
-      const selected = await selectNames(names, false, ui)
-      const args = ["add", ...componentUrls(selected), ...engineOptions(command, ["yes", "dryRun"])]
-      if (options.dryRun) return run([...args, "--dry-run"], "update")
-      if (!options.yes) {
-        if (!interactive) throw new Error("Use --dry-run to preview updates or --yes to overwrite local changes.")
-        if (await run([...args, "--dry-run"], "update") === false) return
-        const { confirmed } = await ask({
-          type: "confirm", name: "confirmed", initial: false,
-          message: "Overwrite local changes in these files, including shared dependencies?",
-        })
-        if (!confirmed) return console.log("◇ Update cancelled. No files written.")
+      if (!selected.length) return
+      const urls = componentUrls(selected)
+      const config = join(directory, "components.json")
+      if (!existsSync(config)) {
+        if (options.dryRun || options.diff !== undefined || options.view !== undefined) {
+          throw new Error("Preview requires components.json. Run velvet-cli init first. No files written.")
+        }
+        if (!existsSync(join(directory, "package.json"))) {
+          const app = await createApp(directory, options, ui, run)
+          if (!app) return
+          // Replace the template's starter UI only in the newly created app.
+          return run(["add", ...urls, "--cwd", app, "--overwrite", ...engineOptions(command, ["cwd", "all", "overwrite"])])
+        }
+        if (!options.yes) {
+          if (!interactive) throw new Error("Run velvet-cli init first or use add --yes to initialize this project.")
+          const { proceed } = await ask({
+            type: "confirm",
+            name: "proceed",
+            message: "Initialize Velvet UI in this project? (Base UI + Luma)",
+            initial: true,
+          })
+          if (!proceed) return
+        }
+        const init = ["--base", "base", "--preset", defaultPreset, "--yes", "--cwd", directory]
+        if (options.silent) init.push("--silent")
+        // init forces overwrites. Keep requested components in the normal add flow.
+        if (await run(["init", ...init]) === false) return
+        if (!existsSync(config)) throw new Error("Initialization did not create components.json. Installation stopped.")
       }
-      return run([...args, "--yes", "--overwrite"], "update")
+      return run(["add", ...urls, ...engineOptions(command, ["all"])])
     })
 
   program.action(async () => {

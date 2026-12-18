@@ -32,7 +32,8 @@ function previewNames(args) {
   return names.length > 5 ? `${names.length} components` : names.join(" ")
 }
 
-export function engineOutput(args, action = args[0], onMissing) {
+export function engineOutput(args, onMissing) {
+  const action = args[0]
   const silent = args.includes("--silent")
   const names = previewNames(args)
   const example = names && !names.endsWith(" components") ? names : "<name>"
@@ -47,14 +48,12 @@ export function engineOutput(args, action = args[0], onMissing) {
     if (text.startsWith("│ │")) return raw
     if (text.startsWith("┌ shadcn add ") && text.endsWith("(dry run)")) {
       const title = `velvet-cli ${action} ${names}`.trim()
-      return `┌ ${style(title, "1")}${action === preview ? "" : "  ·  " + preview}`
+      return `┌ ${style(title, "1")}  ·  ${preview}`
     }
     if (text === "└ Run without --dry-run to apply.") {
-      return action === "update"
-        ? "└ Preview only. Updating replaces local changes, including shared dependencies."
-        : "└ Preview only. No files written."
+      return "└ Preview only. No files written."
     }
-    if (text === "│ Run with --diff to view changes.") return `│ Use velvet-cli diff ${example} to compare files.`
+    if (text === "│ Run with --diff to view changes.") return `│ Use velvet-cli add ${example} --diff to compare files.`
     if (text === "│ Run with --view to view file contents.") return `│ Use velvet-cli add ${example} --view to inspect source.`
     if (text === "Something went wrong. Please check the error below for more details.") {
       error = true

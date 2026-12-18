@@ -9,13 +9,12 @@ import { createProgram } from "./commands.mjs"
 
 const { version } = createRequire(import.meta.url)("./package.json")
 
-async function run(args, action = args[0]) {
+async function run(args) {
   // The pinned shadcn package exposes its executable as its root entry.
   const entry = fileURLToPath(import.meta.resolve("shadcn"))
   const adapter = new URL("./engine.mjs", import.meta.url)
   const result = spawnSync(process.execPath, ["--import", adapter.href, entry, ...args], {
     stdio: ["inherit", "inherit", "inherit", "pipe"],
-    env: { ...process.env, VELVET_CLI_ACTION: action },
   })
   if (result.error) throw result.error
   if (result.status !== 0) {

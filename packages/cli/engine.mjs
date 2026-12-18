@@ -7,9 +7,8 @@ import { deduplicateRegistryFetch } from "./registry.mjs"
 globalThis.fetch = deduplicateRegistryFetch(globalThis.fetch)
 
 // fd 3 carries only the missing requested name. Keep stdout/stderr attached to the TTY.
-const render = engineOutput(process.argv.slice(2), process.env.VELVET_CLI_ACTION,
+const render = engineOutput(process.argv.slice(2),
   name => writeSync(3, name))
-delete process.env.VELVET_CLI_ACTION
 for (const stream of [process.stdout, process.stderr]) {
   const write = stream.write.bind(stream)
   stream.write = (chunk, ...args) => write(render(chunk), ...args)

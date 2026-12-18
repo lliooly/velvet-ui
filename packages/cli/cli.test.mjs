@@ -1,6 +1,8 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { readFileSync } from "node:fs"
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
 import { engineOutput } from "./terminal.mjs"
@@ -85,6 +87,107 @@ test("init and add use the same registry and preserve flags", async t => {
   ])
 })
 
+function temporaryDirectory(t) {
+  const cwd = mkdtempSync(join(tmpdir(), "velvet-add-"))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  return cwd
+}
+
+function unconfiguredApp(t) {
+  const cwd = temporaryDirectory(t)
+  writeFileSync(join(cwd, "package.json"), "{}")
+  return cwd
+}
+
+test("add scaffolds a selected framework and installs into the new app only", async t => {
+  const cwd = temporaryDirectory(t)
+  const app = join(cwd, "demo")
+  const calls = []
+  const answers = [{ template: "vite" }, { name: "demo" }]
+  await createProgram({
+    version, interactive: true, ask: async () => answers.shift(),
+    run: args => {
+      calls.push(args)
+      if (args[0] === "init") {
+        mkdirSync(app)
+        for (const file of ["package.json", "components.json"]) writeFileSync(join(app, file), "{}")
+      }
+    },
+  }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets", "--silent"], { from: "user" })
+  assert.deepEqual(calls, [
+    ["init", "--template", "vite", "--name", "demo", "--no-monorepo", "--base", "base",
+      "--preset", "luma", "--yes", "--cwd", cwd, "--silent"],
+    ["add", ...componentUrls(["button", "dialog"]), "--cwd", app, "--overwrite", "--path", "widgets", "--silent"],
+  ])
+})
+
+test("empty directory add respects cancellation, previews and project boundaries", async t => {
+  const cwd = temporaryDirectory(t)
+  const next = { template: "next" }
+  const { execute, calls } = fixture(t, [{}, next, {}, next, { name: "../bad" }, next, { name: "taken" }])
+  const args = ["add", "button", "-c", cwd]
+  await assert.rejects(execute(...args, "--dry-run"), /Preview requires/)
+  await execute(...args)
+  await execute(...args)
+  await assert.rejects(execute(...args), /directory separators/)
+  mkdirSync(join(cwd, "taken"))
+  await assert.rejects(execute(...args), /already exists/)
+  await assert.rejects(execute(...args, "--yes"), /velvet-cli create/)
+  assert.deepEqual(calls, [])
+})
+
+test("create is an alias for init with an explicit template and name", async t => {
+  const { execute, calls } = fixture(t)
+  const cwd = temporaryDirectory(t)
+  await execute("create", "-c", cwd, "--template", "next", "--name", "demo")
+  assert.deepEqual(calls, [["init", "--base", "base", "--cwd", cwd, "--template", "next", "--name", "demo", "--preset", "luma"]])
+})
+
+test("first add confirms once, initializes the selected app and preserves add flags", async t => {
+  const cwd = unconfiguredApp(t)
+  const calls = []
+  const ask = t.mock.fn(async () => ({ proceed: true }))
+  await createProgram({
+    version, interactive: true, ask,
+    run: args => {
+      calls.push(args)
+      if (args[0] === "init") writeFileSync(join(cwd, "components.json"), "{}")
+    },
+  }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets"], { from: "user" })
+  assert.equal(ask.mock.callCount(), 1)
+  assert.equal(ask.mock.calls[0].arguments[0].initial, true)
+  assert.deepEqual(calls, [
+    ["init", "--base", "base", "--preset", "luma", "--yes", "--cwd", cwd],
+    ["add", ...componentUrls(["button", "dialog"]), "--cwd", cwd, "--path", "widgets"],
+  ])
+})
+
+test("first add never initializes on cancellation, missing consent or preview", async t => {
+  const cwd = unconfiguredApp(t)
+  const { execute, calls } = fixture(t, [{ proceed: false }, {}])
+  const args = ["add", "button", "-c", cwd]
+  await execute(...args)
+  await execute(...args)
+  await assert.rejects(execute(...args), /add --yes/)
+  for (const flag of ["--dry-run", "--diff", "--view"]) {
+    await assert.rejects(execute(...args, "--yes", flag), /Preview requires components.json/)
+  }
+  assert.deepEqual(calls, [])
+})
+
+test("first add --yes stops after failed or incomplete initialization", async t => {
+  const cwd = unconfiguredApp(t)
+  const calls = []
+  const execute = result => createProgram({
+    version, interactive: false,
+    ask: () => assert.fail("unexpected prompt"),
+    run: args => { calls.push(args[0]); return result },
+  }).parseAsync(["add", "button", "--yes", "-c", cwd], { from: "user" })
+  await execute(false)
+  await assert.rejects(execute(true), /did not create/)
+  assert.deepEqual(calls, ["init", "init"])
+})
+
 test("interactive launcher opens the picker and respects cancellation", async t => {
   const { execute, calls } = fixture(t, [{ action: "add" }, { selected: ["button", "dialog"] }, {}])
   await execute()
@@ -113,7 +216,7 @@ test("view fetches the index only after a missing component", async t => {
 test("installer requests suggestions only for a missing top-level item", async t => {
   fixture(t)
   const names = []
-  const render = engineOutput(["add", ...componentUrls(["trace"])], "add", name => names.push(name))
+  const render = engineOutput(["add", ...componentUrls(["trace"])], name => names.push(name))
   render("Something went wrong. Please check the error below for more details.")
   render(`The item at ${registry}/motion.json was not found.`)
   render(`The item at ${registry}/trace.json was not found.`)
@@ -122,19 +225,20 @@ test("installer requests suggestions only for a missing top-level item", async t
   assert.match(await missingMessage("button"), /listed but its source is unavailable/)
 })
 
-test("diff and update never overwrite on preview or cancellation", async t => {
-  const { execute, calls } = fixture(t, [{ confirmed: false }])
-  await execute("diff", "button", "--file", "button.tsx")
-  await execute("update", "button")
-  await execute("update", "button", "--dry-run", "--yes")
-  await assert.rejects(execute("update", "button"), /--yes/)
-  await execute("update", "button", "--yes")
+test("add requires an explicit overwrite flag to force replacement", async t => {
+  const { execute, calls } = fixture(t)
+  await execute("add", "button", "--diff", "button.tsx")
+  await execute("add", "button", "--diff")
+  await execute("add", "button", "--dry-run")
+  await execute("add", "button", "--yes")
+  await execute("add", "button", "--overwrite")
   const base = ["add", `${registry}/button.json`]
   assert.deepEqual(calls, [
     [...base, "--diff", "button.tsx"],
+    [...base, "--diff"],
     [...base, "--dry-run"],
-    [...base, "--dry-run"],
-    [...base, "--yes", "--overwrite"],
+    [...base, "--yes"],
+    [...base, "--overwrite"],
   ])
 })
 
@@ -172,11 +276,12 @@ test("Velvet headings stay out of machine-readable output", () => {
 
 test("preview labels use short names and code payloads stay unchanged", () => {
   const urls = componentUrls(["button", "dialog"])
-  const render = engineOutput(["add", ...urls, "--diff"], "diff")
+  const render = engineOutput(["add", ...urls, "--diff"])
   const source = '│ │ + const command = "npx shadcn@latest init"\n│ │ - shadcn add button\n'
   const header = `\x1b[1m┌\x1b[22m shadcn add ${urls.join(", ")} (dry run)\n`
   const preview = render(header + source + "└ Run without --dry-run to apply.\n")
-  assert.match(preview, /velvet-cli diff button dialog/)
+  assert.match(preview, /velvet-cli add button dialog.*·  diff/)
+  assert.match(render("│ Run with --diff to view changes."), /velvet-cli add button dialog --diff/)
   assert.ok(preview.includes(source))
   assert.doesNotMatch(preview, /https:|without --dry-run/)
   assert.equal(render("\x1b[?25lOverwrite button.tsx? (y/N)"), "\x1b[?25lOverwrite button.tsx? (y/N)")
@@ -203,10 +308,10 @@ test("installer subprocess preserves failures and removes upstream retry command
     "--import", new URL("./engine.mjs", import.meta.url).href,
     fileURLToPath(import.meta.resolve("shadcn")),
     "add", "button", "--dry-run", "--cwd", "packages/cli/no-such-project",
-  ], { encoding: "utf8", env: { ...process.env, VELVET_CLI_ACTION: "update" } })
+  ], { encoding: "utf8" })
   assert.equal(result.status, 1)
   const output = result.stdout + result.stderr
-  assert.match(output, /Velvet CLI.*update failed/)
+  assert.match(output, /Velvet CLI.*add failed/)
   assert.match(output, /no-such-project/)
   assert.doesNotMatch(output, /shadcn@|try a previous version/)
 })
@@ -228,18 +333,8 @@ test("concurrent suggestions share one index request and retry a transient failu
   assert.equal(globalThis.fetch.mock.callCount(), 2)
 })
 
-test("failed update preview cannot reach the overwrite step", async () => {
-  const engine = []
-  await createProgram({
-    version,
-    interactive: true,
-    ask: async () => assert.fail("must not prompt after a failed preview"),
-    run: async args => {
-      engine.push(args)
-      return false
-    },
-  }).parseAsync(["update", "button"], { from: "user" })
-  assert.deepEqual(engine, [["add", ...componentUrls(["button"]), "--dry-run"]])
+test("diff and update are no longer standalone commands", () => {
+  assert.doesNotMatch(run("--help"), /^  (diff|update)\b/m)
 })
 
 test("one engine shares concurrent and sequential reads without consuming the original body", async () => {
@@ -293,7 +388,9 @@ test("the installed shadcn engine reads each Velvet JSON once per preview", () =
   // Run the actual engine offline. Count requests below the adapter, using
   // the committed registry as the server response, including shared deps.
   const fixture = `
-    import { readFileSync } from "node:fs"
+    import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
     globalThis.fetch = async input => {
       const url = new URL(input)
       if (url.href === "https://ui.shadcn.com/r/colors/neutral.json") {
