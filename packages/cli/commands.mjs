@@ -2,13 +2,11 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { Command, Option } from "commander"
 import prompts from "prompts"
-import { PRESET_STYLES } from "shadcn/preset"
+import { presetUrl } from "./preset.mjs"
 import { componentUrls, listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
 import { formatInfo, projectDirectory, projectInfo } from "./project.mjs"
 import { starterItems, writeStarter } from "./starter.mjs"
-
-const defaultPreset = "luma"
 
 const templates = [
   { title: "Next.js", value: "next" },
@@ -44,7 +42,8 @@ async function createApp(directory, options, { interactive, ask }, run, selected
   if (valid !== true) throw new Error(valid)
   const args = ["init", "--template", template, "--name", name, options.monorepo ? "--monorepo" : "--no-monorepo",
     "--cwd", directory, ...flags]
-  if (await run(args) === false) return
+  const id = template + (options.monorepo ? "-monorepo" : "-app")
+  if (await run(args, id) === false) return
   const root = join(directory, name)
   const app = options.monorepo ? join(root, "apps/web") : root
   if (!existsSync(join(app, "package.json")) || !existsSync(join(app, "components.json"))) {
@@ -124,20 +123,20 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .addHelpText("after", [
       "",
       "Quick start:",
-      "  velvet-cli init                  Set up Base UI and Luma",
+      "  velvet-cli init                  Set up Base UI and the Velvet preset",
       "  velvet-cli add button dialog     Install components and dependencies",
       "  velvet-cli add button --diff     Review local changes",
     ].join("\n"))
 
-  // TODO: Add theme and icon choices to init when the Velvet site exposes them.
+  // TODO: Expose color, font, icon and radius choices once the Velvet site supports customization.
   withDirectory(program.command("init"))
     .alias("create")
     .description("Initialize Base UI and optionally install Velvet components")
     .argument("[components...]")
     .option("-t, --template <template>", "Project template, e.g. next or vite")
     .option("-n, --name <name>", "New project name")
-    .option("-p, --preset [name]", "Select a preset (default: luma)")
-    .option("-d, --defaults", "Use Next.js, Base UI and Luma without template prompts")
+    .addOption(new Option("-p, --preset <name>", "Design preset").choices(["velvet"]).default("velvet"))
+    .option("-d, --defaults", "Use Next.js, Base UI and the Velvet preset without template prompts")
     .option("-y, --yes", "Skip confirmation")
     .option("-f, --force", "Overwrite existing configuration")
     .option("-s, --silent", "Mute output")
@@ -153,26 +152,13 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .option("--no-reinstall", "Keep existing UI components")
     .action(async (names, options, command) => {
       const directory = projectDirectory(options.cwd)
-      let preset = options.preset ?? defaultPreset
-      if (preset === true) {
-        if (!interactive) throw new Error("Specify a preset, e.g. velvet-cli init --preset luma")
-        const answer = await ask({
-          type: "select",
-          name: "preset",
-          message: "Choose a Velvet UI style",
-          initial: PRESET_STYLES.indexOf(defaultPreset),
-          choices: PRESET_STYLES.map(value => ({ title: value[0].toUpperCase() + value.slice(1), value })),
-        })
-        if (!answer.preset) return
-        preset = answer.preset
-      }
-      const args = ["--base", "base", ...engineOptions(command, ["defaults", "preset"]), "--preset", preset]
+      const args = ["--base", "base", ...engineOptions(command, ["defaults", "preset"]), "--preset", presetUrl]
       if (options.defaults && !options.template) args.push("--template", "next")
       if (options.defaults && options.monorepo === undefined) args.push("--no-monorepo")
       const selected = names.length ? await selectNames(names, false, ui) : []
       if (!existsSync(join(directory, "package.json")) && !existsSync(join(directory, "components.json"))) {
         const flags = engineOptions(command, ["cwd", "name", "template", "monorepo", "defaults", "preset"])
-        return createApp(directory, options, ui, run, selected, ["--base", "base", "--preset", preset, ...flags])
+        return createApp(directory, options, ui, run, selected, ["--base", "base", "--preset", presetUrl, ...flags])
       }
       return run(["init", ...componentUrls(selected), ...args])
     })
@@ -250,7 +236,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
           throw new Error("Preview requires components.json. Run velvet-cli init first. No files written.")
         }
         if (!existsSync(join(directory, "package.json"))) {
-          const flags = ["--base", "base", "--preset", defaultPreset, "--yes"]
+          const flags = ["--base", "base", "--preset", presetUrl, "--yes"]
           if (options.silent) flags.push("--silent")
           return createApp(directory, options, ui, run, selected, flags)
         }
@@ -259,12 +245,12 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
           const { proceed } = await ask({
             type: "confirm",
             name: "proceed",
-            message: "Initialize Velvet UI in this project? (Base UI + Luma)",
+            message: "Initialize Velvet UI in this project? (Base UI + Velvet)",
             initial: true,
           })
           if (!proceed) return
         }
-        const init = ["--base", "base", "--preset", defaultPreset, "--yes", "--cwd", directory]
+        const init = ["--base", "base", "--preset", presetUrl, "--yes", "--cwd", directory]
         if (options.silent) init.push("--silent")
         // init forces overwrites. Keep requested components in the normal add flow.
         if (await run(["init", ...init]) === false) return

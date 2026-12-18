@@ -55,7 +55,7 @@ import { VelvetMotionProvider } from "velvet-kit/motion"
 
 ### 方式二：通过 Velvet CLI 安装源码
 
-已有 shadcn `components.json` 的项目可以跳过初始化。Velvet CLI 默认使用 Base UI 和 Luma 预设，无需配置注册表地址。
+已有 shadcn `components.json` 的项目可以跳过初始化。Velvet CLI 默认使用 Base UI 和 Velvet 预设，无需配置注册表地址。
 
 ```sh
 pnpm dlx velvet-cli@latest init

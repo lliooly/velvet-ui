@@ -19,13 +19,12 @@ export function componentUrls(names) {
   return componentNames(names).map(name => `${registry}/${name}.json`)
 }
 
-async function load(name, schema) {
-  const url = `${registry}/${name}.json`
+export async function fetchVelvet(url, request = fetch) {
   const signal = AbortSignal.timeout(15000)
   let response
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      response = await fetch(url, { signal })
+      response = await request(url, { signal })
       if (attempt || ![502, 503, 504].includes(response.status)) break
       await response.body?.cancel()
     } catch (error) {
@@ -36,6 +35,12 @@ async function load(name, schema) {
     }
     await delay(250)
   }
+  return response
+}
+
+async function load(name, schema) {
+  const url = `${registry}/${name}.json`
+  const response = await fetchVelvet(url)
   if (response.status === 404 && name !== "registry") {
     throw new Error(await missingMessage(name))
   }

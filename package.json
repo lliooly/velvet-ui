@@ -18,11 +18,12 @@
   },
   "scripts": {
     "dev": "next dev",
-    "build": "pnpm registry:build && next build",
+    "build": "pnpm registry:build && pnpm templates:build && next build",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "cli:check": "node --test packages/cli/cli.test.mjs && npm pack ./packages/cli --dry-run",
+    "templates:build": "node scripts/build-templates.mjs",
     "registry:build": "node scripts/build-registry.mjs",
     "registry:validate": "shadcn registry validate ./registry.json",
     "registry:live": "node scripts/verify-live-registry.mjs",

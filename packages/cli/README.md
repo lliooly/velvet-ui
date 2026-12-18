@@ -17,7 +17,7 @@ npx velvet-cli@latest init
 npx velvet-cli@latest add stack-trace code-block
 ```
 
-- `init` runs shadcn with Base UI and the Luma preset by default.
+- `init` runs shadcn with Base UI and the Velvet preset by default.
 - `add` opens a searchable multi-select. Space toggles a selection and Enter confirms.
 - `add button dialog --dry-run` previews files and dependencies. Use `--diff` or `--view` for details.
 - `add button -c apps/web` targets a workspace project.

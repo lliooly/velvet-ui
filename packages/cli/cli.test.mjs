@@ -1,11 +1,14 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
-import { templateSource } from "./starter.mjs"
+import { gzipSync } from "node:zlib"
+import { templateIds, withTemplate } from "./templates.mjs"
+import { encodeTemplate, templateFiles } from "../../scripts/templates.mjs"
+import { presetUrl } from "./preset.mjs"
 import { engineOutput } from "./terminal.mjs"
 import { createProgram } from "./commands.mjs"
 import { componentUrls, registry, missingMessage, deduplicateRegistryFetch } from "./registry.mjs"
@@ -83,7 +86,7 @@ test("init and add use the same registry and preserve flags", async t => {
   await execute("add", "button", "@velvet/button", "-c", ".", "--path", "ui files", "--dry-run")
   assert.equal(globalThis.fetch.mock.callCount(), 0)
   assert.deepEqual(calls, [
-    ["init", `${registry}/button.json`, "--base", "base", "--no-monorepo", "--rtl", "--preset", "luma"],
+    ["init", `${registry}/button.json`, "--base", "base", "--no-monorepo", "--rtl", "--preset", presetUrl],
     ["add", `${registry}/button.json`, "--cwd", ".", "--path", "ui files", "--dry-run"],
   ])
 })
@@ -100,12 +103,43 @@ function unconfiguredApp(t) {
   return cwd
 }
 
-test("source checkout uses local templates and installed CLI targets Velvet Git", () => {
-  const local = templateSource()
-  assert.equal(local.SHADCN_TEMPLATE_DIR, fileURLToPath(new URL("../../templates/", import.meta.url)))
-  const packaged = templateSource(new URL("./", import.meta.url))
-  assert.equal(packaged.SHADCN_TEMPLATE_DIR, "")
-  assert.equal(packaged.SHADCN_GITHUB_URL, "https://github.com/lliooly/velvet-ui.git")
+test("each project downloads only its Velvet archive and cleans up after use", async t => {
+  const request = t.mock.method(globalThis, "fetch", async url => {
+    const match = url.match(/^https:\/\/velvet\.shishishi\.cc\/templates\/([a-z-]+)\.json\.gz$/)
+    assert.ok(match)
+    return new Response(encodeTemplate(match[1]))
+  })
+  for (const id of templateIds) {
+    const dir = await withTemplate(id, root => {
+      for (const [file, text] of Object.entries(templateFiles(id))) {
+        assert.equal(readFileSync(join(root, id, file), "utf8"), text)
+      }
+      return root
+    })
+    assert.equal(existsSync(dir), false)
+  }
+  assert.equal(request.mock.callCount(), 10)
+})
+
+test("bad archives and missing templates stop before the installer", async t => {
+  const install = () => assert.fail("unexpected installation")
+  const request = t.mock.method(globalThis, "fetch", async () => new Response("", { status: 404 }))
+  await assert.rejects(withTemplate("next-app", install), /HTTP 404/)
+  request.mock.mockImplementationOnce(async () => new Response("invalid"))
+  await assert.rejects(withTemplate("next-app", install), /Invalid Velvet template archive/)
+  for (const path of ["../outside", "/absolute", "C:\\outside", ".git/config"]) {
+    request.mock.mockImplementationOnce(async () => new Response(gzipSync(JSON.stringify({
+      version: 1, id: "next-app", files: { "package.json": "{}", [path]: "" },
+    }))))
+    await assert.rejects(withTemplate("next-app", install), /Invalid file/)
+  }
+  let temp
+  request.mock.mockImplementationOnce(async () => new Response(encodeTemplate("next-app")))
+  await assert.rejects(withTemplate("next-app", root => {
+    temp = root
+    throw new Error("cancelled")
+  }), /cancelled/)
+  assert.equal(existsSync(temp), false)
 })
 
 test("all monorepo templates provide the Velvet homepage and shared UI exports", () => {
@@ -116,7 +150,7 @@ test("all monorepo templates provide the Velvet homepage and shared UI exports",
     const root = `templates/${template}-monorepo`
     assert.match(readFileSync(join(root, "apps/web", entry), "utf8"), /VelvetExample/)
     const config = JSON.parse(readFileSync(join(root, "apps/web/components.json"), "utf8"))
-    assert.equal(config.aliases.ui, "@workspace/ui/components")
+    assert.equal(config.aliases.ui, "@workspace/ui/components/ui")
     const ui = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"))
     assert.equal(ui.exports["./lib/motion"], "./src/lib/motion.tsx")
   }
@@ -139,7 +173,7 @@ test("add scaffolds a selected framework and installs into the new app only", as
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets", "--silent"], { from: "user" })
   assert.deepEqual(calls, [
     ["init", "--template", "vite", "--name", "demo", "--no-monorepo", "--cwd", cwd,
-      "--base", "base", "--preset", "luma", "--yes", "--silent"],
+      "--base", "base", "--preset", presetUrl, "--yes", "--silent"],
     ["add", ...componentUrls(["button", "slider", "switch"]), "--cwd", app, "--overwrite", "--silent"],
     ["add", ...componentUrls(["button", "dialog"]), "--cwd", app, "--path", "widgets", "--silent"],
   ])
@@ -171,9 +205,10 @@ test("create and init install the interactive starter once across framework entr
     const calls = []
     await createProgram({
       version, interactive: false,
-      run: args => {
+      run: (args, id) => {
         calls.push(args)
         if (args[0] !== "init") return
+        assert.equal(id, template + "-app")
         cpSync(`templates/${template}-app`, app, { recursive: true })
         for (const file of ["package.json", "components.json"]) writeFileSync(join(app, file), "{}")
       },
@@ -199,9 +234,10 @@ test("only explicit --monorepo scaffolds a workspace and targets apps/web", asyn
     const flags = action === "add" ? [] : ["--template", "next", "--name", "demo"]
     await createProgram({
       version, interactive: action === "add", ask: async () => answers.shift(),
-      run: args => {
+      run: (args, id) => {
         calls.push(args)
         if (args[0] !== "init") return
+        assert.equal(id, "next-monorepo")
         cpSync("templates/next-monorepo", join(cwd, "demo"), { recursive: true })
       },
     }).parseAsync([action, "dialog", "-c", cwd, "--monorepo", ...flags], { from: "user" })
@@ -209,7 +245,7 @@ test("only explicit --monorepo scaffolds a workspace and targets apps/web", asyn
     assert.ok(!calls[0].includes("--no-monorepo"))
     assert.deepEqual(calls[1], ["add", ...componentUrls(["button", "slider", "switch", "dialog"]), "--cwd", app, "--overwrite"])
     const source = readFileSync(join(app, "app/velvet-example.tsx"), "utf8")
-    assert.ok(source.includes("@workspace/ui/components/button"))
+    assert.ok(source.includes("@workspace/ui/components/ui/button"))
     assert.ok(!source.includes("@/components/ui/"))
   }
 })
@@ -239,7 +275,7 @@ test("first add confirms once, initializes the selected app and preserves add fl
   assert.equal(ask.mock.callCount(), 1)
   assert.equal(ask.mock.calls[0].arguments[0].initial, true)
   assert.deepEqual(calls, [
-    ["init", "--base", "base", "--preset", "luma", "--yes", "--cwd", cwd],
+    ["init", "--base", "base", "--preset", presetUrl, "--yes", "--cwd", cwd],
     ["add", ...componentUrls(["button", "dialog"]), "--cwd", cwd, "--path", "widgets"],
   ])
 })
@@ -398,13 +434,25 @@ test("installer subprocess preserves failures and removes upstream retry command
   assert.doesNotMatch(output, /shadcn@|try a previous version/)
 })
 
-test("preset selection uses Velvet prompts and cancellation does not run init", async t => {
-  const { execute, calls } = fixture(t, [{}, { preset: "nova" }])
-  await execute("init", "--preset")
-  await execute("init", "--preset")
-  assert.deepEqual(calls, [["init", "--base", "base", "--preset", "nova"]])
+test("Velvet is the only preset and matches the site configuration", async t => {
+  const { execute, calls } = fixture(t)
+  await execute("init", "--preset", "velvet")
+  assert.deepEqual(calls, [["init", "--base", "base", "--preset", presetUrl]])
+  assert.throws(() => run("init", "--preset", "nova"), /velvet/)
+  const preset = JSON.parse(readFileSync("public/presets/velvet.json", "utf8"))
+  const site = JSON.parse(readFileSync("components.json", "utf8"))
+  for (const key of ["style", "iconLibrary", "menuColor", "menuAccent"]) assert.equal(preset.config[key], site[key])
+  assert.equal(preset.config.tailwind.baseColor, site.tailwind.baseColor)
+  const css = readFileSync("src/app/globals.css", "utf8")
+  for (const [selector, mode] of [[":root", "light"], [".dark", "dark"], ["@theme inline", "theme"]]) {
+    const block = css.split(selector + " {")[1].split("}")[0]
+    for (const [,key,value] of block.matchAll(/--([\w-]+): ([^;]+);/g)) {
+      if (mode === "theme" && !key.startsWith("radius-")) continue
+      assert.equal(preset.cssVars[mode][mode === "theme" ? "--" + key : key], value, key)
+    }
+  }
+  assert.equal(preset.files[0].content, readFileSync("src/lib/utils.ts", "utf8"))
 })
-
 
 test("concurrent suggestions share one index request and retry a transient failure", async t => {
   fixture(t)
@@ -466,36 +514,55 @@ test("network errors and temporary failures can retry, 404s are reused within th
   assert.equal(calls, 3)
 })
 
-test("the installed shadcn engine reads each Velvet JSON once per preview", () => {
-  // Run the actual engine offline. Count requests below the adapter, using
-  // the committed registry as the server response, including shared deps.
-  const fixture = `
-    import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
+const offlineRegistry = `
+    import { readFileSync } from "node:fs"
     globalThis.fetch = async input => {
       const url = new URL(input)
-      if (url.href === "https://ui.shadcn.com/r/colors/neutral.json") {
-        const colors = { light: {}, dark: {} }
-        return Response.json({
-          inlineColors: colors, cssVars: colors, inlineColorsTemplate: "", cssVarsTemplate: "",
-        })
-      }
-      if (url.origin !== "${new URL(registry).origin}" || !/^\\/r\\/[a-z0-9-]+\\.json$/.test(url.pathname)) {
-        throw new Error("Unexpected URL " + url)
-      }
+      if (url.origin !== "${new URL(registry).origin}") throw new Error("Unexpected URL " + url)
       console.error("GET " + url.pathname)
       return Response.json(JSON.parse(readFileSync("public" + url.pathname, "utf8")))
     }
   `
+
+test("real init writes Velvet tokens, fonts and helpers without upstream requests", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  const cwd = join(root, "web")
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+  }
   const result = spawnSync(process.execPath, [
-    "--import", "data:text/javascript," + encodeURIComponent(fixture),
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "--import", new URL("./engine.mjs", import.meta.url).href,
+    fileURLToPath(import.meta.resolve("shadcn")), "init", "--cwd", cwd,
+    "--base", "base", "--preset", presetUrl, "--yes", "--template", "vite",
+  ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
+  const output = result.stdout + result.stderr
+  assert.equal(result.status, 0, output)
+  assert.equal(output.split("GET /presets/velvet.json").length - 1, 1)
+  const config = JSON.parse(readFileSync(join(cwd, "components.json"), "utf8"))
+  assert.equal(config.style, "base-luma")
+  assert.equal(config.iconLibrary, "lucide")
+  const css = readFileSync(join(cwd, config.tailwind.css), "utf8")
+  for (const token of ["--radius: 0.625rem", "Inter Variable", "Geist Mono Variable", ".dark", "--radius-4xl: calc(var(--radius) * 2.6)"]) {
+    assert.ok(css.includes(token), token)
+  }
+  assert.match(readFileSync(join(cwd, "src/lib/utils.ts"), "utf8"), /export .*cn/)
+  assert.ok(existsSync(join(cwd, "src/components/ui/button.tsx")))
+})
+
+test("the installed shadcn engine reads each Velvet JSON once per preview", () => {
+  // Run the actual engine offline. Count requests below the adapter, using
+  // the committed registry as the server response, including shared deps.
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
     "--import", new URL("./engine.mjs", import.meta.url).href,
     fileURLToPath(import.meta.resolve("shadcn")),
     "add", ...componentUrls(["stack-trace", "code-block"]), "--dry-run",
   ], { encoding: "utf8", timeout: 15000 })
   const output = result.stdout + result.stderr
   assert.equal(result.status, 0, output)
+  assert.equal(output.split("GET /presets/velvet.json").length - 1, 1)
   const paths = [...output.matchAll(/GET (\/r\/[a-z0-9-]+\.json)/g)].map(match => match[1])
   assert.deepEqual(paths.sort(), [
     "/r/button.json", "/r/code-block.json", "/r/collapsible.json",
