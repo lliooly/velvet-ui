@@ -29,6 +29,7 @@
     "./lib/*": "./src/lib/*.ts",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts",
+    "./lib/i18n": "./src/lib/i18n.tsx",
     "./lib/motion": "./src/lib/motion.tsx",
     "./lib/color-mode": "./src/lib/color-mode.tsx"
   }

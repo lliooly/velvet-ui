@@ -42,8 +42,8 @@ export function parseStackTrace(trace: string): ParsedStackTrace {
 
   const header = lines[0] ?? "Error"
   const headerMatch = header.match(/^([A-Za-z_$][\w$]*Error|Exception):\s*(.*)$/)
-  const errorType = headerMatch ? headerMatch[1] : "Error"
-  const message = headerMatch ? headerMatch[2] : header
+  const errorType = headerMatch?.[1] ?? "Error"
+  const message = headerMatch?.[2] ?? header
 
   const frames: ParsedStackFrame[] = lines.slice(1).map((raw) => {
     const matchWithFn = raw.match(/^at\s+(.+?)\s+\((.+):(\d+):(\d+)\)$/)

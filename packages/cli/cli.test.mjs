@@ -155,6 +155,7 @@ test("all monorepo templates provide the Velvet homepage and shared UI exports",
     assert.equal(config.aliases.ui, "@workspace/ui/components/ui")
     const ui = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"))
     assert.equal(ui.exports["./lib/motion"], "./src/lib/motion.tsx")
+    assert.equal(ui.exports["./lib/i18n"], "./src/lib/i18n.tsx")
   }
 })
 

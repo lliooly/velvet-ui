@@ -12,10 +12,26 @@ const { getPlannedFilePaths, rewriteResolvedImportsInContent } = upstream("updat
 const { transform } = upstream("transformers/index")
 const { isContentSame } = upstream("compare")
 
+// Adapted from shadcn transform-rsc.ts (MIT). Its global RegExp carries
+// lastIndex across files. Match the parsed directive independently per file.
+const { parseTransformInput } = upstream("codemod/parse")
+const { getStatementsWithComments, removeStatement } = upstream("codemod/statements")
+
+function transformRsc(code, { config }) {
+  if (config.rsc) return code
+  const file = parseTransformInput(code)
+  if (!file) return code
+  const statements = getStatementsWithComments(code, file.program)
+  const index = statements.findIndex(({ node }) =>
+    node?.type === "Directive" && node.value.value === "use client"
+  )
+  return index === -1 ? code : removeStatement(code, statements, index)
+}
+
 // Same component pipeline as registry/src/updaters/update-files.ts (MIT).
 const transformers = [
   upstream("transformers/transform-import").transformImport,
-  upstream("transformers/transform-rsc").transformRsc,
+  transformRsc,
   upstream("transformers/transform-css-vars").transformCssVars,
   upstream("transformers/transform-tw-prefix").transformTwPrefixes,
   upstream("transformers/transform-icons").transformIcons,

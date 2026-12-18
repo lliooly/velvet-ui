@@ -10,13 +10,13 @@ const palettes = [
   { name: "Iris", colors: ["#93c5fd", "#a78bfa", "#f0abfc"] },
   { name: "Ember", colors: ["#fda4af", "#fb923c", "#fde68a"] },
   { name: "Lagoon", colors: ["#67e8f9", "#34d399", "#bef264"] },
-]
+] as const
 
 export function VelvetExample() {
   const [palette, setPalette] = useState(0)
   const [amplitude, setAmplitude] = useState(68)
   const [playing, setPlaying] = useState(false)
-  const { name, colors } = palettes[palette]
+  const { name, colors } = palettes[palette] ?? palettes[0]
 
   return (
     <main className="bg-background text-foreground grid min-h-svh place-items-center px-5 py-10">
