@@ -397,7 +397,10 @@ test("installer failures retain Velvet guidance and a nonzero exit status", t =>
     "packages/cli/index.mjs", "init", "-c", unconfiguredApp(t),
   ], { encoding: "utf8" })
   assert.equal(result.status, 1)
-  assert.match(result.stderr, /Velvet CLI.*Tailwind/)
+  assert.match(result.stderr, /Velvet CLI.*No supported framework/)
+  assert.match(result.stderr, /Tailwind CSS/)
+  assert.match(result.stderr, /No import alias/)
+  assert.doesNotMatch(result.stderr, /GET /)
   assert.doesNotMatch(result.stderr, /shadcn@/)
 })
 
@@ -471,6 +474,9 @@ test("real init writes Velvet tokens, fonts and helpers without upstream request
   ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
   const output = result.stdout + result.stderr
   assert.equal(result.status, 0, output)
+  assert.match(result.stdout, /✓ Verifying framework. Found Vite\./)
+  assert.match(result.stdout, /✓ Validating Tailwind CSS. Found v4\./)
+  assert.match(result.stdout, /✓ Validating import aliases\./)
   assert.equal(output.split("GET /presets/velvet.json").length - 1, 1)
   const config = JSON.parse(readFileSync(join(cwd, "components.json"), "utf8"))
   assert.equal(config.style, "base-luma")
@@ -908,6 +914,9 @@ test("failed CSS update rolls back configuration and component writes", { skip: 
   cpSync("templates/vite-app", cwd, { recursive: true })
   const config = readFileSync("components.json", "utf8")
   writeFileSync(join(cwd, "components.json"), config)
+  // Keep the file discoverable during preflight, then fail when PostCSS parses it.
+  mkdirSync(join(cwd, "src/app"), { recursive: true })
+  writeFileSync(join(cwd, "src/app/globals.css"), '@import "tailwindcss";\n.unclosed {')
   for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
     writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
   }
@@ -916,7 +925,8 @@ test("failed CSS update rolls back configuration and component writes", { skip: 
     "packages/cli/index.mjs", "init", "button", "--cwd", cwd, "--force", "--rtl",
   ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
   assert.equal(result.status, 1)
-  assert.match(result.stderr, /globals.css/)
+  assert.match(result.stderr, /Unclosed block/i)
+  assert.match(result.stdout, /Installing packages/)
   assert.equal(readFileSync(join(cwd, "components.json"), "utf8"), config)
   assert.equal(existsSync(join(cwd, "src/lib/utils.ts")), false)
   assert.equal(existsSync(join(cwd, "src/components/ui/button.tsx")), false)
@@ -1148,4 +1158,50 @@ test("formatting alone skips review, backup and writes even with --overwrite", a
   assert.equal(existsSync(join(cwd, ".velvet")), false)
   const modified = { ...file, content: file.content.replace("Hello", "Changed") }
   assert.equal(await planConflicts([modified], config, { cwd }, async () => ({ choice: "cancel" }), true), null)
+})
+
+test("first add reports both missing CSS and aliases without requests or repairs", t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  writeFileSync(join(cwd, "tsconfig.json"), "{}")
+  writeFileSync(join(cwd, "tsconfig.app.json"), "{}")
+  writeFileSync(join(cwd, "src/index.css"), ".local {}")
+  const before = readFileSync(join(cwd, "package.json"))
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "add", "dialog", "--yes", "--cwd", cwd,
+  ], { encoding: "utf8" })
+  assert.equal(result.status, 1)
+  assert.match(result.stdout, /✓ Verifying framework.*Vite/)
+  assert.match(result.stdout, /✖ Validating Tailwind CSS/)
+  assert.match(result.stdout, /✖ Validating import aliases/)
+  assert.match(result.stderr, /@import "tailwindcss"/)
+  assert.match(result.stderr, /compilerOptions.paths/)
+  assert.doesNotMatch(result.stderr, /GET /)
+  assert.equal(readFileSync(join(cwd, "tsconfig.json"), "utf8"), "{}")
+  assert.equal(readFileSync(join(cwd, "src/index.css"), "utf8"), ".local {}")
+  assert.deepEqual(readFileSync(join(cwd, "package.json")), before)
+  assert.equal(existsSync(join(cwd, "components.json")), false)
+})
+
+test("silent forced init reports a missing configured stylesheet before fetching", t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "init", "--force", "--silent", "-c", cwd,
+  ], { encoding: "utf8" })
+  assert.equal(result.status, 1)
+  assert.equal(result.stdout, "")
+  assert.match(result.stderr, /src\/app\/globals.css.*tailwind.css/)
+  assert.doesNotMatch(result.stderr, /GET /)
+  assert.deepEqual(readFileSync(join(cwd, "components.json")), readFileSync("components.json"))
+})
+
+test("init at a monorepo root points to actual workspace directories", t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/next-monorepo", cwd, { recursive: true })
+  assert.throws(() => run("init", "-c", cwd), /-c.*apps\/web/)
+  assert.equal(existsSync(join(cwd, "components.json")), false)
 })

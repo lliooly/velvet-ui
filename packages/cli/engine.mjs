@@ -5,6 +5,7 @@ import { join, relative } from "node:path"
 import prompts from "prompts"
 import { dependency, upstream } from "./upstream.mjs"
 import { collectItems, listItems, viewItem } from "./registry.mjs"
+import { preflightInit } from "./preflight.mjs"
 import { loadPreset } from "./preset.mjs"
 import { planConflicts, verifyPlan } from "./conflicts.mjs"
 import { writeSource } from "./source.mjs"
@@ -13,7 +14,7 @@ import { scaffold } from "./scaffold.mjs"
 import { printPreview } from "./terminal.mjs"
 
 const { explorer, getWorkspaceConfig, resolveConfigPaths, getRawConfig, getConfig } = upstream("get-config")
-const { getProjectConfig, getProjectTailwindVersionFromConfig } = upstream("get-project-info")
+const { getProjectTailwindVersionFromConfig } = upstream("get-project-info")
 const { registryResolvedItemsTreeSchema, rawConfigSchema } = upstream("registry/schema")
 const { deduplicateFilesByTarget } = upstream("registry/utils")
 const { validateFilesTarget } = upstream("add-components")
@@ -35,9 +36,7 @@ async function resolveTree(payload, config) {
   })
 }
 
-async function configure(cwd, preset, options, configs) {
-  const project = await getProjectConfig(cwd)
-  if (!project) throw new Error("Check Tailwind CSS and import aliases. See https://velvet.shishishi.cc/docs/installation")
+async function configure(cwd, project, preset, options, configs) {
   const path = join(cwd, "components.json")
   const original = existsSync(path) ? readFileSync(path, "utf8") : null
   // Resolved configs include internal registries. Persist only the user's entries.
@@ -122,6 +121,7 @@ export function createInstaller() {
       const { proceed } = await prompts({ type: "confirm", name: "proceed", message: "Replace components.json?", initial: false })
       if (!proceed) return false
     }
+    let project = init && !id ? await preflightInit(cwd, { silent }) : null
     if (!silent && !preview) console.log("◇ Resolving Velvet components")
     if (init && !id && (options.template || options.defaults)) names.push("button")
     // Resolve every requested item before scaffolding or modifying the project.
@@ -129,14 +129,18 @@ export function createInstaller() {
     if (init) {
       if (options.customNames) await collectItems(options.customNames, getItem)
       preset = await loadPreset(options)
-      if (id) cwd = await scaffold(options)
+      if (id) {
+        cwd = await scaffold(options)
+        project = await preflightInit(cwd, { silent })
+      }
     }
-    const config = init ? await configure(cwd, preset, options, configs) : await getConfig(cwd)
+    const config = init ? await configure(cwd, project, preset, options, configs) : await getConfig(cwd)
     if (!config) throw new Error("Run velvet-cli init first.")
     const workspace = await getWorkspaceConfig(config)
     let main = workspace?.ui ?? config
     if (init && main.resolvedPaths.cwd !== cwd) {
-      main = await configure(main.resolvedPaths.cwd, preset, options, configs)
+      const shared = await preflightInit(main.resolvedPaths.cwd, { silent, shared: true })
+      main = await configure(main.resolvedPaths.cwd, shared, preset, options, configs)
       for (const key of Object.keys(workspace)) {
         if (workspace[key].resolvedPaths.cwd === main.resolvedPaths.cwd) workspace[key] = main
       }
