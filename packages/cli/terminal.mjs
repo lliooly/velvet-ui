@@ -25,8 +25,9 @@ function matchingFiles(files, filter) {
   return exact.length ? exact : files.filter(file => file.path.includes(path))
 }
 
-function printFile({ path, current, incoming, status }, mode) {
+function printFile({ path, current, incoming, status, cssVarsCount }, mode) {
   console.log(`│ ${status} ${path}`)
+  if (!mode && cssVarsCount) console.log(`│   CSS variables in registry: ${cssVarsCount}`)
   if (mode === "view") console.log(incoming)
   if (mode !== "diff") return
   if (status === "Unchanged") return console.log("│ No changes.")
@@ -67,6 +68,7 @@ export async function printPreview(plan, tree, { cwd, names, diff, view }, {
   console.log(`┌ velvet-cli add ${title}  ·  ${view ? "source" : mode ?? "preview"}`)
   if (!mode) {
     if (tree.dependencies?.length) console.log("│ Packages:", tree.dependencies.join(", "))
+    if (tree.devDependencies?.length) console.log("│ Dev Dependencies:", tree.devDependencies.join(", "))
     for (const file of files) printFile(file, mode)
     console.log("│ Use --diff to compare files or --view to inspect source.")
   } else if (typeof filter === "string") {

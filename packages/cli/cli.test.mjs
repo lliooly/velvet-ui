@@ -1205,3 +1205,46 @@ test("init at a monorepo root points to actual workspace directories", t => {
   assert.throws(() => run("init", "-c", cwd), /-c.*apps\/web/)
   assert.equal(existsSync(join(cwd, "components.json")), false)
 })
+
+test("preview includes dev dependencies and matches installed global styles without writes", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  const cwd = join(root, "app")
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  mkdirSync(join(cwd, "src/app"))
+  const stylesheet = join(cwd, "src/app/globals.css")
+  const original = '@import "tailwindcss";\n.local { color: blue; }\n'
+  writeFileSync(stylesheet, original)
+  const item = {
+    name: "sample", type: "registry:ui",
+    files: [{ path: "ui/sample.tsx", type: "registry:ui", content: "export const Sample = 1" }],
+    dependencies: ["sample-runtime"], devDependencies: ["sample-tool"],
+    cssVars: { light: { sample: "red" }, dark: { sample: "green" } },
+    css: { ".sample": { color: "var(--sample)" } },
+  }
+  const mock = "globalThis.fetch = async () => Response.json(" + JSON.stringify(item) + ")"
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\ntouch_marker=1\necho called > " + JSON.stringify(join(root, "called")) + "\n", { mode: 0o755 })
+  }
+  const add = (...args) => execFileSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(mock),
+    "packages/cli/index.mjs", "add", "sample", "-c", cwd, ...args,
+  ], { encoding: "utf8", env: { ...process.env, PATH: root } })
+  const summary = add("--dry-run")
+  assert.match(summary, /Packages: sample-runtime/)
+  assert.match(summary, /Dev Dependencies: sample-tool/)
+  assert.match(summary, /Update src\/app\/globals.css/)
+  assert.match(summary, /CSS variables in registry: 2/)
+  const diff = add("--diff", "globals.css")
+  assert.match(diff, /^\+.*--sample: red/m)
+  assert.match(diff, /^\+.*--sample: green/m)
+  assert.match(diff, /^\+.*\.sample/m)
+  const view = add("--view", "src/app/globals.css")
+  assert.equal(readFileSync(stylesheet, "utf8"), original)
+  assert.equal(existsSync(join(root, "called")), false)
+  assert.equal(existsSync(join(cwd, "src/components/ui/sample.tsx")), false)
+  add()
+  assert.equal(existsSync(join(root, "called")), true)
+  assert.equal(view.split("│ Update src/app/globals.css\n")[1].split("\n└")[0], readFileSync(stylesheet, "utf8"))
+  assert.match(add("--diff", "globals.css"), /No changes/)
+})

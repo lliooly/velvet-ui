@@ -19,7 +19,8 @@ const { registryResolvedItemsTreeSchema, rawConfigSchema } = upstream("registry/
 const { deduplicateFilesByTarget } = upstream("registry/utils")
 const { validateFilesTarget } = upstream("add-components")
 const { updateDependencies } = upstream("updaters/update-dependencies")
-const { updateCss } = upstream("updaters/update-css")
+const { updateCss, transformCss } = upstream("updaters/update-css")
+const { transformCssVars } = upstream("updaters/update-css-vars")
 const { updateTailwindConfig } = upstream("updaters/update-tailwind-config")
 const deepmerge = dependency("deepmerge")
 
@@ -60,6 +61,30 @@ async function installedNames(config) {
   return readdirSync(dir).filter(file => /\.[jt]sx$/.test(file))
     .map(file => file.replace(/\.[jt]sx$/, "").replace(/^velvet-/, ""))
     .filter(name => available.has(name))
+}
+
+// Adapted from processCss in shadcn/src/utils/dry-run.ts (MIT).
+async function previewCss(tree, config) {
+  const target = config.resolvedPaths.tailwindCss
+  const hasCss = Object.keys(tree.css ?? {}).length > 0
+  const modes = Object.values(tree.cssVars ?? {})
+  if (!target || (!hasCss && !modes.length)) return null
+
+  const current = existsSync(target) ? readFileSync(target, "utf8") : null
+  let incoming = current ?? ""
+  if (modes.length) {
+    incoming = await transformCssVars(incoming, tree.cssVars, config, {
+      tailwindVersion: await getProjectTailwindVersionFromConfig(config),
+      tailwindConfig: tree.tailwind?.config,
+      overwriteCssVars: false,
+    })
+  }
+  if (hasCss) incoming = await transformCss(incoming, tree.css)
+  return {
+    target, current, incoming,
+    status: current === null ? "Create" : current === incoming ? "Unchanged" : "Update",
+    cssVarsCount: modes.reduce((count, vars) => count + Object.keys(vars ?? {}).length, 0),
+  }
 }
 
 async function apply(tree, config, plan, configs, options) {
@@ -158,7 +183,8 @@ export function createInstaller() {
     })
     if (!plan) return false
     if (preview) {
-      await printPreview(plan, tree, options)
+      const css = await previewCss(tree, main)
+      await printPreview(css ? [...plan, css] : plan, tree, options)
       return true
     }
     if (!init && plan.length && plan.every(file => file.status === "Kept")) return false
