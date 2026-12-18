@@ -2,6 +2,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { Command, Option } from "commander"
 import prompts from "prompts"
+import { restore } from "./restore.mjs"
 import { presetUrl } from "./preset.mjs"
 import { componentUrls, listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
@@ -126,6 +127,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       "  velvet-cli init                  Set up Base UI and the Velvet preset",
       "  velvet-cli add button dialog     Install components and dependencies",
       "  velvet-cli add button --diff     Review local changes",
+      "  velvet-cli restore button        Restore a local backup",
     ].join("\n"))
 
   // TODO: Expose color, font, icon and radius choices once the Velvet site supports customization.
@@ -209,6 +211,18 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       console.log(formatInfo(info))
     })
 
+  withDirectory(program.command("restore"))
+    .description("Restore files from a local Velvet backup")
+    .argument("[components...]", "Component names or project-relative file paths")
+    .option("--list", "List backup IDs and their files")
+    .option("--clean", "Delete selected backup batches (the latest 5 are kept automatically)")
+    .option("--from <id>", "Select a backup by ID")
+    .option("-a, --all", "Restore all files, or select all backups with --clean")
+    .option("--dry-run", "Show affected files without writing")
+    .option("--diff", "Show changes without writing")
+    .option("-y, --yes", "Skip final confirmation")
+    .action((names, options) => restore(names, options, ui))
+
   withDirectory(program.command("add"))
     .description("Install components or create a project interactively")
     .argument("[components...]")
@@ -270,6 +284,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
         { title: "Browse registry", value: "list" },
         { title: "Check project setup", value: "info" },
         { title: "Initialize project", value: "init" },
+        { title: "Restore a backup", value: "restore" },
       ],
     })
     if (action) await program.parseAsync([action], { from: "user" })

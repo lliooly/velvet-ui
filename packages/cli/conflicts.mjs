@@ -1,8 +1,9 @@
-import { copyFileSync, constants, existsSync, readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import prompts from "prompts"
 import { registryItemSchema } from "shadcn/schema"
+import { saveBackups } from "./backups.mjs"
 import { registry } from "./registry.mjs"
 
 // Resolve the same parser and path helpers as the pinned installer.
@@ -85,22 +86,10 @@ async function collectItems(urls, request) {
   return ordered
 }
 
-function backupFile(target) {
-  for (let number = 0; ; number++) {
-    const destination = target + (number ? "." + number : "") + ".bak"
-    try {
-      copyFileSync(target, destination, constants.COPYFILE_EXCL)
-      return destination
-    } catch (error) {
-      if (error.code !== "EEXIST") throw error
-    }
-  }
-}
-
 async function reviewFile(ask, filename, alternateName, current, incoming) {
   const choices = [
     { title: "View diff", value: "diff" },
-    { title: "Backup & replace", description: "Save the original alongside this file", value: "backup" },
+    { title: "Backup & replace", description: "Save the original in .velvet/backups/", value: "backup" },
     { title: "Replace", description: "Overwrite without a backup", value: "replace" },
     { title: "Skip", description: "Keep this file and continue", value: "skip" },
     { title: "Cancel", description: "Stop the entire installation", value: "cancel" },
@@ -177,8 +166,8 @@ export async function planConflicts(args, request, ask = prompts, interactive = 
   }
   if (skipped.size && skipped.size === files.size) return null
   // Wait for every decision, including Cancel, before writing any backup.
-  for (const target of backups) {
-    const destination = backupFile(target)
+  if (backups.size) {
+    const destination = saveBackups(cwd, backups)
     if (!args.includes("--silent")) console.log(`Saved backup: ${relative(cwd, destination)}`)
   }
   return {

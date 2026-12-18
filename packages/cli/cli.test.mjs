@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 import { templateIds, withTemplate } from "./templates.mjs"
 import { encodeTemplate, templateFiles } from "../../scripts/templates.mjs"
+import { backupIds, saveBackups } from "./backups.mjs"
 import { planConflicts, rewriteFile } from "./conflicts.mjs"
 import { presetUrl } from "./preset.mjs"
 import { engineOutput } from "./terminal.mjs"
@@ -630,6 +631,29 @@ test("keep both preserves the original and routes later previews to the Velvet m
   }, true), /changed during review/)
 })
 
+function backupBatches(root) {
+  const dir = join(root, ".velvet/backups")
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory()).map(entry => join(dir, entry.name))
+}
+
+test("one monorepo backup preserves paths and refuses files outside the workspace", t => {
+  const root = temporaryDirectory(t)
+  const app = join(root, "apps/web")
+  const ui = join(root, "packages/ui")
+  mkdirSync(app, { recursive: true })
+  mkdirSync(ui, { recursive: true })
+  writeFileSync(join(root, "pnpm-workspace.yaml"), "packages: ['apps/*', 'packages/*']")
+  const files = [join(app, "button.tsx"), join(ui, "button.tsx")]
+  files.forEach((file, i) => writeFileSync(file, String(i)))
+  const batch = saveBackups(app, files)
+  assert.deepEqual(backupBatches(root), [batch])
+  assert.equal(readFileSync(join(batch, "apps/web/button.tsx"), "utf8"), "0")
+  assert.equal(readFileSync(join(batch, "packages/ui/button.tsx"), "utf8"), "1")
+  assert.equal(existsSync(join(app, ".velvet")), false)
+  assert.throws(() => saveBackups(app, [join(temporaryDirectory(t), "outside.tsx")]), /outside the project/)
+})
+
 test("upgrade review defers backups until every choice is confirmed and never reuses a backup", async t => {
   const cwd = temporaryDirectory(t)
   cpSync("templates/vite-app", cwd, { recursive: true })
@@ -648,23 +672,29 @@ test("upgrade review defers backups until every choice is confirmed and never re
   const output = []
   t.mock.method(console, "log", line => output.push(line))
   assert.equal(await review("backup", "cancel"), null)
-  assert.equal(existsSync(button + ".bak"), false)
+  assert.equal(existsSync(join(cwd, ".velvet")), false)
   const plan = await review("diff", "backup", "skip")
   assert.match(output[0], /-export const Button = 'custom'/)
-  assert.match(output[1], /button\.tsx\.bak/)
+  assert.ok(output[1].includes(join(".velvet", "backups")))
+  const [first] = backupBatches(cwd)
+  const buttonBackup = join(first, "src/components/ui/button.tsx")
   assert.equal(plan.replace, true)
   assert.equal((await (await plan.request(urls[1])).json()).files.length, 0)
-  assert.deepEqual(readFileSync(button + ".bak"), local)
+  assert.deepEqual(readFileSync(buttonBackup), local)
   writeFileSync(button, "another edit")
-  await review("backup", "replace")
-  assert.deepEqual(readFileSync(button + ".bak"), local)
-  assert.equal(readFileSync(button + ".1.bak", "utf8"), "another edit")
+  await review("backup", "backup")
+  const second = backupBatches(cwd).find(dir => dir !== first)
+  assert.deepEqual(readFileSync(buttonBackup), local)
+  assert.equal(readFileSync(join(second, "src/components/ui/button.tsx"), "utf8"), "another edit")
+  assert.equal(readFileSync(join(second, "src/components/ui/slider.tsx"), "utf8"), "export const Slider = 1")
+  assert.equal(existsSync(join(first, "src/components/ui/slider.tsx")), false)
   assert.equal(existsSync(slider + ".bak"), false)
   assert.equal(readFileSync(slider, "utf8"), "export const Slider = 1")
   const copy = t.mock.method(fs, "copyFileSync", () => { throw new Error("Disk full") })
   syncBuiltinESMExports()
   try {
     await assert.rejects(review("backup", "replace"), /Disk full/)
+    assert.equal(backupBatches(cwd).length, 2)
     assert.equal(readFileSync(button, "utf8"), "another edit")
     assert.equal(readFileSync(slider, "utf8"), "export const Slider = 1")
   } finally {
@@ -701,9 +731,193 @@ test("mixed upgrade backs up the Velvet copy, skips its parent and leaves the or
     fileURLToPath(import.meta.resolve("shadcn")), "add", ...componentUrls(["alert-dialog"]), "--cwd", cwd,
   ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
   assert.equal(result.status, 0, result.stdout + result.stderr)
-  assert.equal(readFileSync(target + ".bak", "utf8"), local)
+  const [batch] = backupBatches(cwd)
+  assert.equal(readFileSync(join(batch, "src/components/ui/velvet-button.tsx"), "utf8"), local)
+  assert.equal(existsSync(join(batch, "src/components/ui/alert-dialog.tsx")), false)
+  assert.equal(existsSync(target + ".bak"), false)
   assert.match(readFileSync(target, "utf8"), /Button as VelvetButton/)
   assert.equal(readFileSync(original, "utf8"), "original")
   assert.equal(readFileSync(dialog, "utf8"), "keep this dialog")
   assert.equal(existsSync(dialog + ".bak"), false)
+})
+
+function restoreFixture(t) {
+  const cwd = temporaryDirectory(t)
+  const dir = join(cwd, "src/components/ui")
+  mkdirSync(dir, { recursive: true })
+  const button = join(dir, "velvet-button.tsx")
+  const slider = join(dir, "slider.tsx")
+  writeFileSync(button, "old button\r\n")
+  writeFileSync(slider, "old slider")
+  const batch = saveBackups(cwd, [button, slider])
+  const id = batch.split(/[\\/]/).at(-1)
+  writeFileSync(button, "new button")
+  writeFileSync(slider, "new slider")
+  return { cwd, dir, button, slider, batch, id }
+}
+
+test("restore lists and previews a local batch without writes or an implicit non-interactive restore", t => {
+  const { cwd, button, id } = restoreFixture(t)
+  const restore = (...args) => run("restore", "-c", cwd, ...args)
+  assert.ok(restore("--list").includes(id))
+  assert.match(restore("button", "--diff", "--yes"), /-new button[\s\S]*\+old button/)
+  assert.match(restore("--all", "--dry-run"), /slider.tsx/)
+  assert.throws(() => restore("button"), /--yes/)
+  assert.throws(() => restore("--all", "button", "--yes"), /separately/)
+  assert.throws(() => restore("button", "missing", "--yes"), /No backup for missing/)
+  assert.throws(() => restore("--from", "..", "--all", "--yes"), /Unknown backup ID/)
+  assert.equal(readFileSync(button, "utf8"), "new button")
+  assert.equal(backupBatches(cwd).length, 1)
+})
+
+test("restore by component name or explicit batch backs up current files and recreates deleted ones", t => {
+  const { cwd, dir, button, slider, id } = restoreFixture(t)
+  const original = join(dir, "button.tsx")
+  writeFileSync(original, "independent")
+  run("restore", "@velvet/button", "--yes", "-c", cwd)
+  assert.equal(readFileSync(button, "utf8"), "old button\r\n")
+  assert.equal(readFileSync(original, "utf8"), "independent")
+  assert.equal(readFileSync(slider, "utf8"), "new slider")
+  const undo = backupBatches(cwd).find(path => !path.endsWith(id))
+  assert.equal(readFileSync(join(undo, "src/components/ui/velvet-button.tsx"), "utf8"), "new button")
+  assert.equal(existsSync(join(undo, "src/components/ui/slider.tsx")), false)
+  fs.unlinkSync(slider)
+  run("restore", "--all", "--from", id, "--yes", "-c", cwd)
+  assert.equal(readFileSync(slider, "utf8"), "old slider")
+  assert.equal(backupBatches(cwd).length, 2)
+  assert.match(run("restore", "--all", "--from", id, "--yes", "-c", cwd), /Already up to date/)
+})
+
+test("interactive restore supports cancellation, file selection and all files", async t => {
+  const { cwd, id, button, slider } = restoreFixture(t)
+  const { execute, calls } = fixture(t, [
+    { id }, { selection: ["*"] }, { confirm: false },
+    { id }, { selection: ["src/components/ui/slider.tsx"] }, { confirm: true },
+    { id }, { selection: ["*"] }, { confirm: true },
+  ])
+  t.mock.method(console, "log", () => {})
+  await execute("restore", "-c", cwd)
+  assert.equal(backupBatches(cwd).length, 1)
+  await execute("restore", "-c", cwd)
+  assert.equal(readFileSync(slider, "utf8"), "old slider")
+  assert.equal(readFileSync(button, "utf8"), "new button")
+  await execute("restore", "-c", cwd)
+  assert.equal(readFileSync(button, "utf8"), "old button\r\n")
+  assert.equal(globalThis.fetch.mock.callCount(), 0)
+  assert.deepEqual(calls, [])
+})
+
+test("monorepo restore refuses ambiguous names and accepts project-relative paths", t => {
+  const root = temporaryDirectory(t)
+  writeFileSync(join(root, "package.json"), JSON.stringify({ workspaces: ["apps/*", "packages/*"] }))
+  const dirs = ["apps/web", "packages/ui"].map(path => join(root, path))
+  const files = dirs.map(dir => {
+    mkdirSync(dir, { recursive: true })
+    const path = join(dir, "button.tsx")
+    writeFileSync(path, "old")
+    return path
+  })
+  saveBackups(dirs[0], files)
+  files.forEach(file => writeFileSync(file, "new"))
+  assert.throws(() => run("restore", "button", "--yes", "-c", dirs[0]), /Multiple matches/)
+  run("restore", "packages/ui/button.tsx", "--yes", "-c", dirs[0])
+  assert.deepEqual(files.map(file => readFileSync(file, "utf8")), ["new", "old"])
+})
+
+test("restore stops if a file changes during review", async t => {
+  const { cwd, id, button } = restoreFixture(t)
+  t.mock.method(console, "log", () => {})
+  const cli = createProgram({
+    version, interactive: true,
+    ask: async () => {
+      writeFileSync(button, "concurrent edit")
+      return { confirm: true }
+    },
+  })
+  await assert.rejects(cli.parseAsync(["restore", "button", "-c", cwd, "--from", id], { from: "user" }), /changed during review/)
+  assert.equal(readFileSync(button, "utf8"), "concurrent edit")
+  assert.equal(backupBatches(cwd).length, 1)
+})
+
+test("restore rejects symlinks in backups and destinations", { skip: process.platform === "win32" }, t => {
+  const { cwd, button, slider, batch } = restoreFixture(t)
+  fs.unlinkSync(button)
+  fs.symlinkSync(slider, button)
+  assert.throws(() => run("restore", "--all", "--yes", "-c", cwd), /regular file/)
+  fs.symlinkSync(slider, join(batch, "link.tsx"))
+  assert.throws(() => run("restore", "--all", "--yes", "-c", cwd), /Unsafe backup/)
+  assert.equal(readFileSync(slider, "utf8"), "new slider")
+  assert.equal(backupBatches(cwd).length, 1)
+})
+
+test("restore rolls back earlier writes when a later file fails", async t => {
+  const { cwd, id, button, slider } = restoreFixture(t)
+  const { execute } = fixture(t)
+  t.mock.method(console, "log", () => {})
+  const rename = fs.renameSync
+  const failing = t.mock.method(fs, "renameSync", (source, target) => {
+    if (target === button) throw new Error("cannot replace button")
+    return rename(source, target)
+  })
+  syncBuiltinESMExports()
+  try {
+    await assert.rejects(execute("restore", "--all", "--from", id, "-c", cwd, "--yes"), /cannot replace button/)
+    assert.deepEqual(failing.mock.calls.map(call => call.arguments[1]).filter(path => path === slider || path === button), [slider, button, slider])
+    assert.equal(readFileSync(slider, "utf8"), "new slider")
+    assert.equal(readFileSync(button, "utf8"), "new button")
+  } finally {
+    failing.mock.restore()
+    syncBuiltinESMExports()
+  }
+})
+
+test("retention keeps the five newest complete batches even for rapid saves", t => {
+  const root = temporaryDirectory(t)
+  const file = join(root, "button.tsx")
+  const batches = []
+  t.mock.method(Date, "now", () => 1777777777777)
+  for (let i = 0; i < 8; i++) {
+    writeFileSync(file, String(i))
+    batches.push(saveBackups(root, [file]))
+  }
+  assert.deepEqual(backupBatches(root).sort(), batches.slice(-5))
+  assert.deepEqual(backupIds(root).map(id => readFileSync(join(root, ".velvet/backups", id, "button.tsx"), "utf8")), ["7", "6", "5", "4", "3"])
+  assert.throws(() => saveBackups(root, [file, file]), /EEXIST/)
+  assert.deepEqual(backupBatches(root).sort(), batches.slice(-5))
+})
+
+test("interactive cleanup cancels by default and deletes only selected backups", async t => {
+  const { cwd, id, button, batch } = restoreFixture(t)
+  const newer = saveBackups(cwd, [button])
+  const { execute } = fixture(t, [{ selection: [id] }, {}, { selection: [id] }, { confirm: true }])
+  t.mock.method(console, "log", () => {})
+  await execute("restore", "--clean", "-c", cwd)
+  assert.ok(existsSync(batch))
+  await execute("restore", "--clean", "-c", cwd)
+  assert.deepEqual(backupBatches(cwd), [newer])
+  assert.equal(readFileSync(button, "utf8"), "new button")
+  assert.equal(globalThis.fetch.mock.callCount(), 0)
+})
+
+test("script cleanup needs a scope and consent and ignores unrelated directories", t => {
+  const { cwd, button, id } = restoreFixture(t)
+  saveBackups(cwd, [button])
+  const folders = ["notes", ".pending-123456"].map(name => join(cwd, ".velvet/backups", name))
+  folders.forEach(dir => mkdirSync(dir))
+  const clean = (...args) => run("restore", "-c", cwd, "--clean", ...args)
+  assert.throws(() => clean("--yes"), /--from/)
+  assert.throws(() => clean("--all"), /--yes/)
+  assert.throws(() => clean("--from", "notes", "--yes"), /Unknown backup ID/)
+  assert.throws(() => clean("button", "--all", "--yes"), /separately/)
+  assert.throws(() => clean("--diff", "--all", "--yes"), /without/)
+  assert.throws(() => clean("--from", id, "--all", "--yes"), /separately/)
+  assert.ok(clean("--all", "--dry-run", "--yes").includes(id))
+  assert.equal(backupIds(cwd).length, 2)
+  clean("--from", id, "--yes")
+  assert.equal(backupIds(cwd).length, 1)
+  clean("--all", "--yes")
+  assert.deepEqual(backupIds(cwd), [])
+  assert.ok(folders.every(dir => existsSync(dir)))
+  assert.ok(existsSync(join(cwd, ".velvet/backups/.gitignore")))
+  assert.equal(readFileSync(button, "utf8"), "new button")
 })
