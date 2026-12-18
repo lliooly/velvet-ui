@@ -3,8 +3,7 @@ import { join } from "node:path"
 import { Command, Option } from "commander"
 import prompts from "prompts"
 import { restore } from "./restore.mjs"
-import { presetUrl } from "./preset.mjs"
-import { componentUrls, listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
+import { listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
 import { formatInfo, projectDirectory, projectInfo } from "./project.mjs"
 import { starterItems, writeStarter } from "./starter.mjs"
@@ -17,7 +16,7 @@ const templates = [
   { title: "Astro", value: "astro" },
 ]
 
-async function createApp(directory, options, { interactive, ask }, run, selected, flags) {
+async function createApp(directory, options, { interactive, ask }, run, selected) {
   let template = options.template ?? (options.defaults ? "next" : undefined)
   let name = options.name ?? (options.defaults ? "my-app" : undefined)
   if (!interactive && (!template || !name)) {
@@ -41,45 +40,22 @@ async function createApp(directory, options, { interactive, ask }, run, selected
   if (!name) return
   const valid = validate(name)
   if (valid !== true) throw new Error(valid)
-  const args = ["init", "--template", template, "--name", name, options.monorepo ? "--monorepo" : "--no-monorepo",
-    "--cwd", directory, ...flags]
   const id = template + (options.monorepo ? "-monorepo" : "-app")
-  if (await run(args, id) === false) return
+  const { monorepo, silent, rtl, pointer, cssVariables } = options
+  if (await run({ action: "init", cwd: directory, template, name, id, monorepo, silent, rtl, pointer, cssVariables }) === false) return
   const root = join(directory, name)
   const app = options.monorepo ? join(root, "apps/web") : root
   if (!existsSync(join(app, "package.json")) || !existsSync(join(app, "components.json"))) {
     throw new Error("Project setup did not finish. Installation stopped.")
   }
   const items = options.path ? starterItems : [...starterItems, ...selected]
-  const add = ["add", ...componentUrls(items), "--cwd", app, "--overwrite"]
-  if (options.silent) add.push("--silent")
-  if (await run(add) === false) return
+  if (await run({ action: "add", names: componentNames(items), cwd: app, overwrite: true, silent: options.silent }) === false) return
   writeStarter(app, template)
-  if (options.path) {
-    const custom = ["add", ...componentUrls(selected), "--cwd", app, "--path", options.path]
-    if (options.overwrite) custom.push("--overwrite")
-    if (options.yes) custom.push("--yes")
-    if (options.silent) custom.push("--silent")
-    return run(custom)
-  }
+  if (options.path) return run({ ...options, action: "add", names: selected, cwd: app })
 }
 
 function withDirectory(command) {
   return command.option("-c, --cwd <directory>", "Project directory")
-}
-
-// Only forward explicitly supplied engine options, including negative flags.
-function engineOptions(command, exclude = []) {
-  const args = []
-  for (const option of command.options) {
-    const key = option.attributeName()
-    if (exclude.includes(key) || command.getOptionValueSource(key) !== "cli") continue
-    const value = command.getOptionValue(key)
-    if (typeof value === "boolean" && value === option.negate) continue
-    args.push(option.long)
-    if (typeof value === "string") args.push(value)
-  }
-  return args
 }
 
 async function selectNames(names, all, { ask, interactive }) {
@@ -152,17 +128,13 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .option("--no-pointer", "Disable pointer cursors for buttons")
     .option("--reinstall", "Reinstall existing UI components")
     .option("--no-reinstall", "Keep existing UI components")
-    .action(async (names, options, command) => {
+    .action(async (names, options) => {
       const directory = projectDirectory(options.cwd)
-      const args = ["--base", "base", ...engineOptions(command, ["defaults", "preset"]), "--preset", presetUrl]
-      if (options.defaults && !options.template) args.push("--template", "next")
-      if (options.defaults && options.monorepo === undefined) args.push("--no-monorepo")
       const selected = names.length ? await selectNames(names, false, ui) : []
       if (!existsSync(join(directory, "package.json")) && !existsSync(join(directory, "components.json"))) {
-        const flags = engineOptions(command, ["cwd", "name", "template", "monorepo", "defaults", "preset"])
-        return createApp(directory, options, ui, run, selected, ["--base", "base", "--preset", presetUrl, ...flags])
+        return createApp(directory, options, ui, run, selected)
       }
-      return run(["init", ...componentUrls(selected), ...args])
+      return run({ ...options, action: "init", cwd: directory, names: selected })
     })
 
   program.command("list")
@@ -236,23 +208,20 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .addOption(new Option("--diff [path]", "Preview changes as a diff").conflicts("view"))
     .option("--view [path]", "Preview file contents")
     .addHelpText("after", "\nExamples:\n  velvet-cli add stack-trace code-block\n  velvet-cli add button --dry-run")
-    .action(async (names, options, command) => {
+    .action(async (names, options) => {
       const directory = projectDirectory(options.cwd)
       if (options.monorepo && (existsSync(join(directory, "package.json")) || existsSync(join(directory, "components.json")))) {
         throw new Error("--monorepo is for new projects. In an existing workspace use add -c apps/web.")
       }
       const selected = await selectNames(names, options.all, ui)
       if (!selected.length) return
-      const urls = componentUrls(selected)
       const config = join(directory, "components.json")
       if (!existsSync(config)) {
         if (options.dryRun || options.diff !== undefined || options.view !== undefined) {
           throw new Error("Preview requires components.json. Run velvet-cli init first. No files written.")
         }
         if (!existsSync(join(directory, "package.json"))) {
-          const flags = ["--base", "base", "--preset", presetUrl, "--yes"]
-          if (options.silent) flags.push("--silent")
-          return createApp(directory, options, ui, run, selected, flags)
+          return createApp(directory, options, ui, run, selected)
         }
         if (!options.yes) {
           if (!interactive) throw new Error("Run velvet-cli init first or use add --yes to initialize this project.")
@@ -264,13 +233,10 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
           })
           if (!proceed) return
         }
-        const init = ["--base", "base", "--preset", presetUrl, "--yes", "--cwd", directory]
-        if (options.silent) init.push("--silent")
-        // init forces overwrites. Keep requested components in the normal add flow.
-        if (await run(["init", ...init]) === false) return
+        if (await run({ action: "init", cwd: directory, yes: true, silent: options.silent }) === false) return
         if (!existsSync(config)) throw new Error("Initialization did not create components.json. Installation stopped.")
       }
-      return run(["add", ...urls, ...engineOptions(command, ["all", "monorepo"])])
+      return run({ ...options, action: "add", names: selected, cwd: directory })
     })
 
   program.action(async () => {

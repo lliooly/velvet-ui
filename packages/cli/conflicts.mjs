@@ -1,19 +1,30 @@
-import { existsSync, readFileSync } from "node:fs"
-import { createRequire } from "node:module"
+import { readSource } from "./source.mjs"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import prompts from "prompts"
-import { registryItemSchema } from "shadcn/schema"
-import { saveBackups } from "./backups.mjs"
-import { registry } from "./registry.mjs"
+import { projectRoot, saveBackups } from "./backups.mjs"
+import { dependency, upstream } from "./upstream.mjs"
 
-// Resolve the same parser and path helpers as the pinned installer.
-const engine = createRequire(import.meta.resolve("shadcn"))
-const { parse } = engine("@babel/parser")
-const { createTwoFilesPatch } = engine("diff")
-const { getConfig } = engine("@shadcn/registry/internal/get-config")
-const { resolveFilePath } = engine("@shadcn/registry/internal/updaters/update-files")
-const { transform } = engine("@shadcn/registry/internal/transformers/index")
-const { isContentSame } = engine("@shadcn/registry/internal/compare")
+const { parse } = dependency("@babel/parser")
+const { createTwoFilesPatch } = dependency("diff")
+const { loadConfig } = dependency("tsconfig-paths")
+const { getProjectInfo } = upstream("get-project-info")
+const { getPlannedFilePaths, rewriteResolvedImportsInContent } = upstream("updaters/update-files")
+const { transform } = upstream("transformers/index")
+const { isContentSame } = upstream("compare")
+
+// Same component pipeline as registry/src/updaters/update-files.ts (MIT).
+const transformers = [
+  upstream("transformers/transform-import").transformImport,
+  upstream("transformers/transform-rsc").transformRsc,
+  upstream("transformers/transform-css-vars").transformCssVars,
+  upstream("transformers/transform-tw-prefix").transformTwPrefixes,
+  upstream("transformers/transform-icons").transformIcons,
+  upstream("transformers/transform-menu").transformMenu,
+  upstream("transformers/transform-aschild").transformAsChild,
+  upstream("transformers/transform-rtl").transformRtl,
+  upstream("transformers/transform-font").transformFont,
+  upstream("transformers/transform-cleanup").transformCleanup,
+]
 
 const moduleName = path => path.replace(/^src\//, "@/").replace(/\.tsx?$/, "")
 const alternate = path => path.replace(/[^/]+$/, name => "velvet-" + name)
@@ -49,43 +60,6 @@ export function rewriteFile(file, copies) {
   return { ...file, path: alternate(file.path), content: content.trimEnd() + "\n" + marker(file.path) + "\n" }
 }
 
-async function collectItems(urls, request) {
-  const items = new Map()
-  const pending = new Set(urls)
-  while (pending.size) {
-    const batch = [...pending]
-    pending.clear()
-    const results = await Promise.all(batch.map(async url => {
-      const response = await request(url)
-      if (!response.ok) return null
-      return registryItemSchema.parse(await response.json())
-    }))
-    for (const [index, item] of results.entries()) {
-      if (!item) return null // Let the engine report missing items.
-      items.set(batch[index], item)
-    }
-    for (const item of results) {
-      for (const dep of item.registryDependencies ?? []) {
-        if (!dep.startsWith(registry + "/")) throw new Error("Unexpected external Velvet dependency.")
-        if (!items.has(dep)) pending.add(dep)
-      }
-    }
-  }
-  const ordered = new Map()
-  const visiting = new Set()
-  function visit(url) {
-    if (ordered.has(url)) return
-    if (visiting.has(url)) throw new Error("Circular Velvet dependency.")
-    visiting.add(url)
-    const item = items.get(url)
-    for (const dep of item.registryDependencies ?? []) visit(dep)
-    visiting.delete(url)
-    ordered.set(url, item)
-  }
-  for (const url of urls) visit(url)
-  return ordered
-}
-
 async function reviewFile(ask, filename, alternateName, current, incoming) {
   const choices = [
     { title: "View diff", value: "diff" },
@@ -104,76 +78,99 @@ async function reviewFile(ask, filename, alternateName, current, incoming) {
   }
 }
 
-export async function planConflicts(args, request, ask = prompts, interactive = Boolean(process.stdin.isTTY)) {
-  const option = flag => args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined
-  const cwd = resolve(option("--cwd") ?? option("-c") ?? ".")
-  if (!existsSync(join(cwd, "components.json"))) return { request }
-  const config = await getConfig(cwd)
-  if (!config) return { request }
-  const path = option("--path") ?? option("-p")
-  const preview = ["--dry-run", "--diff", "--view"].some(flag => args.includes(flag))
-  const prompt = interactive && !preview && !args.includes("--overwrite")
-  const urls = args.filter(arg => arg.startsWith(registry + "/"))
-  const items = await collectItems(urls, request)
-  if (!items) return { request }
+function read(root, target) {
+  return readSource(root, relative(root, target))?.toString("utf8") ?? null
+}
+
+export function verifyPlan(plan, root) {
+  for (const { target, current } of plan) {
+    if (read(root, target) !== current) throw new Error(`${target} changed during review. Run add again.`)
+  }
+}
+
+async function prepareFiles(files, config, path) {
+  const { cwd } = config.resolvedPaths
+  const projectInfo = await getProjectInfo(cwd)
+  const tsConfig = loadConfig(cwd)
+  const filePaths = getPlannedFilePaths(files, config, {
+    path, isSrcDir: projectInfo?.isSrcDir, framework: projectInfo?.framework.name,
+  })
+  if (filePaths.length !== files.length || new Set(filePaths).size !== files.length) {
+    throw new Error("Cannot resolve distinct Velvet file paths. Check --path and components.json.")
+  }
+  return { config, projectInfo, tsConfig, filePaths }
+}
+
+export async function planConflicts(files, config, options, ask = prompts, interactive = Boolean(process.stdin.isTTY)) {
+  const { cwd, preview, overwrite, path, baseColor, workspace } = options
+  const project = projectRoot(cwd)
   const copies = new Set()
-  const files = new Map()
-  let replace = false
   const backups = new Set()
-  const skipped = new Set()
-  for (const item of items.values()) {
-    for (const file of item.files ?? []) files.set(file.path, file)
+  const plan = []
+  const groups = new Map()
+  const targets = { "registry:ui": "ui", "registry:hook": "hooks", "registry:lib": "lib" }
+  for (const file of files) {
+    const key = targets[file.type]
+    if (!key || !file.content) throw new Error(`Unsupported Velvet file: ${file.path}`)
+    const owner = workspace?.[key] ?? config
+    if (!groups.has(owner)) groups.set(owner, [])
+    groups.get(owner).push(file)
+  }
+  const contexts = new Map()
+  for (const [owner, group] of groups) {
+    const context = await prepareFiles(group, owner, path)
+    group.forEach((file, index) => contexts.set(file, { context, index }))
   }
 
-  // Resolve dependencies first so parents compare against their final imports.
-  const snapshots = new Map()
-  for (const file of files.values()) {
-    let target = resolveFilePath(file, config, { path })
-    if (!config.tsx) target = target.replace(/\.ts(x?)$/, ".js$1")
+  // Dependencies come first so parents compare against their final imports.
+  for (const file of files) {
+    const { context, index } = contexts.get(file)
+    const { config, filePaths } = context
+    const root = config.resolvedPaths.cwd
+    let target = resolve(root, filePaths[index])
     const sibling = join(dirname(target), "velvet-" + basename(target))
-    const occupied = existsSync(sibling)
-    const owned = occupied && readFileSync(sibling, "utf8").split(/\r?\n/).includes(marker(file.path))
+    const alternateContent = read(project, sibling)
+    const owned = alternateContent?.split(/\r?\n/).includes(marker(file.path))
+
+    async function render() {
+      const candidate = rewriteFile(file, copies)
+      filePaths[index] = relative(root, target)
+      const content = await transform({
+        filename: candidate.path, raw: candidate.content, config, baseColor, transformJsx: !config.tsx,
+      }, transformers)
+      return rewriteResolvedImportsInContent({ ...context, content, resolvedPath: target })
+    }
+
     if (owned) {
       copies.add(moduleName(file.path))
       target = sibling
     }
-    if (!prompt) continue
-    snapshots.set(target, existsSync(target) ? readFileSync(target, "utf8") : null)
-    if (snapshots.get(target) === null) continue
-    const candidate = rewriteFile(file, copies)
-    const incoming = await transform({ filename: candidate.path, raw: candidate.content, config, transformJsx: !config.tsx })
-    const current = snapshots.get(target)
-    if (isContentSame(current, incoming) || isContentSame(current, candidate.content)) continue
-    const choice = await reviewFile(ask, relative(cwd, target), occupied ? null : basename(sibling), current, incoming)
-    if (choice === "copy" && !occupied) {
-      snapshots.set(sibling, null)
-      copies.add(moduleName(file.path))
-    } else if (choice === "replace" || choice === "backup") {
-      if (choice === "backup") backups.add(target)
-      replace = true
-    } else if (choice === "skip") {
-      skipped.add(file.path)
-    } else return null
+    let current = owned ? alternateContent : read(project, target)
+    let incoming = await render()
+    if (current !== null && isContentSame(current, incoming)) {
+      plan.push({ target, current, incoming, status: "Unchanged" })
+      continue
+    }
+    if (current !== null && !preview && !overwrite) {
+      const choice = interactive ? await reviewFile(ask, relative(cwd, target),
+        alternateContent === null ? basename(sibling) : null, current, incoming) : "skip"
+      if (choice === "copy" && alternateContent === null) {
+        copies.add(moduleName(file.path))
+        target = sibling
+        current = null
+        incoming = await render()
+      } else if (choice === "backup") backups.add(target)
+      else if (choice === "skip") {
+        plan.push({ target, current, incoming, status: "Kept" })
+        continue
+      } else if (choice !== "replace") return null
+    }
+    plan.push({ target, current, incoming, status: current === null ? "Create" : "Update" })
   }
-  for (const [file, before] of snapshots) {
-    const after = existsSync(file) ? readFileSync(file, "utf8") : null
-    if (before !== after) throw new Error(`${relative(cwd, file)} changed during review. Run add again.`)
-  }
-  // The installer has one overwrite flag for the entire invocation. Omit
-  // skipped files from every item, including duplicates in shared dependencies.
-  for (const item of items.values()) {
-    item.files = item.files?.filter(file => !skipped.has(file.path)).map(file => rewriteFile(file, copies))
-  }
-  if (skipped.size && skipped.size === files.size) return null
-  // Wait for every decision, including Cancel, before writing any backup.
+  verifyPlan(plan, project)
   if (backups.size) {
     const destination = saveBackups(cwd, backups)
-    if (!args.includes("--silent")) console.log(`Saved backup: ${relative(cwd, destination)}`)
+    if (!options.silent) console.log(`Saved backup: ${relative(cwd, destination)}`)
   }
-  return {
-    replace,
-    request: (input, options) => items.has(input)
-      ? Promise.resolve(Response.json(items.get(input)))
-      : request(input, options),
-  }
+  return plan
 }

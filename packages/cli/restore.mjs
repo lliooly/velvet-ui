@@ -1,18 +1,11 @@
-import { lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
-import { randomUUID } from "node:crypto"
-import { createRequire } from "node:module"
-import { basename, dirname, join, relative, sep } from "node:path"
+import { readdirSync, unlinkSync } from "node:fs"
+import { basename, join, relative, sep } from "node:path"
+import { readSource, writeSource } from "./source.mjs"
+import { dependency } from "./upstream.mjs"
 import { backupIds, projectRoot, removeBackups, saveBackups } from "./backups.mjs"
 import { projectDirectory } from "./project.mjs"
 
-const engine = createRequire(import.meta.resolve("shadcn"))
-const { createTwoFilesPatch } = engine("diff")
-
-function directory(path) {
-  const stat = lstatSync(path, { throwIfNoEntry: false })
-  if (stat && !stat.isDirectory()) throw new Error(`Expected a directory: ${path}`)
-  return Boolean(stat)
-}
+const { createTwoFilesPatch } = dependency("diff")
 
 function listFiles(batch, dir = batch) {
   const files = []
@@ -38,33 +31,6 @@ function matchFile(files, name) {
   if (!matches.length) throw new Error(`No backup for ${name} in the selected batch.`)
   if (matches.length > 1) throw new Error(`Multiple matches for ${name}. Specify a path: ${matches.join(", ")}`)
   return matches[0]
-}
-
-// Refuse symlinks in every path segment, including dangling destinations.
-function readSource(root, file) {
-  let dir = root
-  for (const part of file.split(sep).slice(0, -1)) {
-    dir = join(dir, part)
-    if (!directory(dir)) return null
-  }
-  const path = join(root, file)
-  const stat = lstatSync(path, { throwIfNoEntry: false })
-  if (!stat) return null
-  if (!stat.isFile()) throw new Error(`Expected a regular file: ${path}`)
-  return readFileSync(path)
-}
-
-function writeSource(path, data) {
-  mkdirSync(dirname(path), { recursive: true })
-  const temp = join(dirname(path), ".velvet-" + randomUUID())
-  const mode = lstatSync(path, { throwIfNoEntry: false })?.mode
-  try {
-    writeFileSync(temp, data, { flag: "wx", mode })
-    renameSync(temp, path)
-  } catch (error) {
-    if (error.code !== "EEXIST" && lstatSync(temp, { throwIfNoEntry: false })) unlinkSync(temp)
-    throw error
-  }
 }
 
 function apply(root, changes) {

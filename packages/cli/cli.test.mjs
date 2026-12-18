@@ -5,16 +5,15 @@ import { syncBuiltinESMExports } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
-import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 import { templateIds, withTemplate } from "./templates.mjs"
 import { encodeTemplate, templateFiles } from "../../scripts/templates.mjs"
 import { backupIds, saveBackups } from "./backups.mjs"
 import { planConflicts, rewriteFile } from "./conflicts.mjs"
-import { presetUrl } from "./preset.mjs"
-import { engineOutput } from "./terminal.mjs"
+import { createInstaller } from "./engine.mjs"
+import { upstream } from "./upstream.mjs"
 import { createProgram } from "./commands.mjs"
-import { componentUrls, registry, missingMessage, deduplicateRegistryFetch } from "./registry.mjs"
+import { componentUrls, registry, missingMessage, collectItems } from "./registry.mjs"
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8"))
 
@@ -89,8 +88,8 @@ test("init and add use the same registry and preserve flags", async t => {
   await execute("add", "button", "@velvet/button", "-c", ".", "--path", "ui files", "--dry-run")
   assert.equal(globalThis.fetch.mock.callCount(), 0)
   assert.deepEqual(calls, [
-    ["init", `${registry}/button.json`, "--base", "base", "--no-monorepo", "--rtl", "--preset", presetUrl],
-    ["add", `${registry}/button.json`, "--cwd", ".", "--path", "ui files", "--dry-run"],
+    { action: "init", names: ["button"], cwd: process.cwd(), monorepo: false, rtl: true, preset: "velvet" },
+    { action: "add", names: ["button"], cwd: process.cwd(), path: "ui files", dryRun: true },
   ])
 })
 
@@ -168,17 +167,16 @@ test("add scaffolds a selected framework and installs into the new app only", as
     version, interactive: true, ask: async () => answers.shift(),
     run: args => {
       calls.push(args)
-      if (args[0] === "init") {
+      if (args.action === "init") {
         cpSync("templates/vite-app", app, { recursive: true })
         for (const file of ["package.json", "components.json"]) writeFileSync(join(app, file), "{}")
       }
     },
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets", "--silent"], { from: "user" })
-  assert.deepEqual(calls, [
-    ["init", "--template", "vite", "--name", "demo", "--no-monorepo", "--cwd", cwd,
-      "--base", "base", "--preset", presetUrl, "--yes", "--silent"],
-    ["add", ...componentUrls(["button", "slider", "switch"]), "--cwd", app, "--overwrite", "--silent"],
-    ["add", ...componentUrls(["button", "dialog"]), "--cwd", app, "--path", "widgets", "--silent"],
+  assert.equal(calls[0].id, "vite-app")
+  assert.deepEqual(calls.slice(1), [
+    { action: "add", names: ["button", "slider", "switch"], cwd: app, overwrite: true, silent: true },
+    { action: "add", names: ["button", "dialog"], cwd: app, path: "widgets", silent: true },
   ])
   assert.match(readFileSync(join(app, "src/App.tsx"), "utf8"), /VelvetExample as App/)
 })
@@ -208,17 +206,17 @@ test("create and init install the interactive starter once across framework entr
     const calls = []
     await createProgram({
       version, interactive: false,
-      run: (args, id) => {
+      run: args => {
         calls.push(args)
-        if (args[0] !== "init") return
-        assert.equal(id, template + "-app")
+        if (args.action !== "init") return
+        assert.equal(args.id, template + "-app")
         cpSync(`templates/${template}-app`, app, { recursive: true })
         for (const file of ["package.json", "components.json"]) writeFileSync(join(app, file), "{}")
       },
     }).parseAsync([template === "next" ? "init" : "create", "button", "dialog", "-c", cwd,
       "--template", template, "--name", template], { from: "user" })
-    assert.ok(calls[0].includes("--no-monorepo"))
-    assert.deepEqual(calls[1], ["add", ...componentUrls(["button", "slider", "switch", "dialog"]), "--cwd", app, "--overwrite"])
+    assert.ok(!calls[0].monorepo)
+    assert.deepEqual(calls[1], { action: "add", names: ["button", "slider", "switch", "dialog"], cwd: app, overwrite: true, silent: undefined })
     const page = readFileSync(join(app, entry), "utf8")
     assert.match(page, /VelvetExample/)
     if (template === "astro") assert.match(page, /layouts[\s\S]*client:load/)
@@ -237,16 +235,15 @@ test("only explicit --monorepo scaffolds a workspace and targets apps/web", asyn
     const flags = action === "add" ? [] : ["--template", "next", "--name", "demo"]
     await createProgram({
       version, interactive: action === "add", ask: async () => answers.shift(),
-      run: (args, id) => {
+      run: args => {
         calls.push(args)
-        if (args[0] !== "init") return
-        assert.equal(id, "next-monorepo")
+        if (args.action !== "init") return
+        assert.equal(args.id, "next-monorepo")
         cpSync("templates/next-monorepo", join(cwd, "demo"), { recursive: true })
       },
     }).parseAsync([action, "dialog", "-c", cwd, "--monorepo", ...flags], { from: "user" })
-    assert.ok(calls[0].includes("--monorepo"))
-    assert.ok(!calls[0].includes("--no-monorepo"))
-    assert.deepEqual(calls[1], ["add", ...componentUrls(["button", "slider", "switch", "dialog"]), "--cwd", app, "--overwrite"])
+    assert.ok(calls[0].monorepo)
+    assert.deepEqual(calls[1], { action: "add", names: ["button", "slider", "switch", "dialog"], cwd: app, overwrite: true, silent: undefined })
     const source = readFileSync(join(app, "app/velvet-example.tsx"), "utf8")
     assert.ok(source.includes("@workspace/ui/components/ui/button"))
     assert.ok(!source.includes("@/components/ui/"))
@@ -272,14 +269,14 @@ test("first add confirms once, initializes the selected app and preserves add fl
     version, interactive: true, ask,
     run: args => {
       calls.push(args)
-      if (args[0] === "init") writeFileSync(join(cwd, "components.json"), "{}")
+      if (args.action === "init") writeFileSync(join(cwd, "components.json"), "{}")
     },
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets"], { from: "user" })
   assert.equal(ask.mock.callCount(), 1)
   assert.equal(ask.mock.calls[0].arguments[0].initial, true)
   assert.deepEqual(calls, [
-    ["init", "--base", "base", "--preset", presetUrl, "--yes", "--cwd", cwd],
-    ["add", ...componentUrls(["button", "dialog"]), "--cwd", cwd, "--path", "widgets"],
+    { action: "init", cwd, yes: true, silent: undefined },
+    { action: "add", names: ["button", "dialog"], cwd, path: "widgets" },
   ])
 })
 
@@ -302,7 +299,7 @@ test("first add --yes stops after failed or incomplete initialization", async t 
   const execute = result => createProgram({
     version, interactive: false,
     ask: () => assert.fail("unexpected prompt"),
-    run: args => { calls.push(args[0]); return result },
+    run: args => { calls.push(args.action); return result },
   }).parseAsync(["add", "button", "--yes", "-c", cwd], { from: "user" })
   await execute(false)
   await assert.rejects(execute(true), /did not create/)
@@ -313,15 +310,15 @@ test("interactive launcher opens the picker and respects cancellation", async t 
   const { execute, calls } = fixture(t, [{ action: "add" }, { selected: ["button", "dialog"] }, {}])
   await execute()
   await execute("add")
-  assert.deepEqual(calls, [["add", ...componentUrls(["button", "dialog"])]])
+  assert.deepEqual(calls, [{ action: "add", names: ["button", "dialog"], cwd: process.cwd() }])
 })
 
 test("add --all expands only Velvet URLs", async t => {
   const { execute, calls } = fixture(t)
   await execute("add", "--all", "--dry-run")
   const { items } = JSON.parse(readFileSync("public/r/registry.json"))
-  assert.deepEqual(calls[0].slice(1, -1).sort(), componentUrls(items.map(i => i.name)).sort())
-  assert.equal(calls[0].at(-1), "--dry-run")
+  assert.deepEqual(componentUrls(calls[0].names).sort(), componentUrls(items.map(i => i.name)).sort())
+  assert.equal(calls[0].dryRun, true)
 })
 
 test("view fetches the index only after a missing component", async t => {
@@ -334,15 +331,11 @@ test("view fetches the index only after a missing component", async t => {
   assert.deepEqual(calls, [])
 })
 
-test("installer requests suggestions only for a missing top-level item", async t => {
+test("installer uses Velvet suggestions on a missing item", async t => {
   fixture(t)
-  const names = []
-  const render = engineOutput(["add", ...componentUrls(["trace"])], name => names.push(name))
-  render("Something went wrong. Please check the error below for more details.")
-  render(`The item at ${registry}/motion.json was not found.`)
-  render(`The item at ${registry}/trace.json was not found.`)
-  assert.deepEqual(names, ["trace"])
-  assert.match(await missingMessage(names[0]), /stack-trace/)
+  globalThis.fetch.mock.mockImplementationOnce(async () => new Response("", { status: 404 }))
+  await assert.rejects(createInstaller()({ action: "add", cwd: process.cwd(), names: ["trace"], dryRun: true }), /stack-trace/)
+  assert.equal(globalThis.fetch.mock.callCount(), 2)
   assert.match(await missingMessage("button"), /listed but its source is unavailable/)
 })
 
@@ -353,13 +346,10 @@ test("add requires an explicit overwrite flag to force replacement", async t => 
   await execute("add", "button", "--dry-run")
   await execute("add", "button", "--yes")
   await execute("add", "button", "--overwrite")
-  const base = ["add", `${registry}/button.json`]
+  const base = { action: "add", names: ["button"], cwd: process.cwd() }
   assert.deepEqual(calls, [
-    [...base, "--diff", "button.tsx"],
-    [...base, "--diff"],
-    [...base, "--dry-run"],
-    [...base, "--yes"],
-    [...base, "--overwrite"],
+    { ...base, diff: "button.tsx" }, { ...base, diff: true }, { ...base, dryRun: true },
+    { ...base, yes: true }, { ...base, overwrite: true },
   ])
 })
 
@@ -395,52 +385,20 @@ test("Velvet headings stay out of machine-readable output", () => {
   assert.ok(run("--help").includes(`v${version}`))
 })
 
-test("preview labels use short names and code payloads stay unchanged", () => {
-  const urls = componentUrls(["button", "dialog"])
-  const render = engineOutput(["add", ...urls, "--diff"])
-  const source = '│ │ + const command = "npx shadcn@latest init"\n│ │ - shadcn add button\n'
-  const header = `\x1b[1m┌\x1b[22m shadcn add ${urls.join(", ")} (dry run)\n`
-  const preview = render(header + source + "└ Run without --dry-run to apply.\n")
-  assert.match(preview, /velvet-cli add button dialog.*·  diff/)
-  assert.match(render("│ Run with --diff to view changes."), /velvet-cli add button dialog --diff/)
-  assert.ok(preview.includes(source))
-  assert.doesNotMatch(preview, /https:|without --dry-run/)
-  assert.equal(render("\x1b[?25lOverwrite button.tsx? (y/N)"), "\x1b[?25lOverwrite button.tsx? (y/N)")
-  assert.equal(render("│ + shadcn\n"), "│ + shadcn\n")
-  assert.equal(render("Request to https://ui.shadcn.com/init failed"), "Request to https://ui.shadcn.com/init failed")
-})
-
-test("progress, initialization, silent output and retry guidance", () => {
-  const render = engineOutput(["init"])
-  assert.match(render("- Checking registry.\n"), /Velvet registry/)
-  assert.match(render("✔ Created 2 files:\n"), /◆ Created 2 files/)
-  assert.match(render("Project initialization completed.\nYou may now add components.\n"), /Velvet UI is ready.*\n.*velvet-cli add/)
-  assert.match(render("Run 'npx shadcn@latest init' first."), /npx velvet-cli@latest init/)
-  assert.match(render("You can also try a previous version to see if that works:\n"), /velvet-cli init --help/)
-  assert.equal(render("pnpm dlx shadcn@4.23.0 init\n"), "")
-  const silent = engineOutput(["init", "--silent"])
-  assert.equal(silent("Project initialization completed.\nYou may now add components.\n"), "")
-  assert.equal(silent("\x1b[?25h"), "\x1b[?25h")
-  assert.equal(silent("Permission denied\n"), "Permission denied\n")
-})
-
-test("installer subprocess preserves failures and removes upstream retry commands", () => {
+test("installer failures retain Velvet guidance and a nonzero exit status", t => {
   const result = spawnSync(process.execPath, [
-    "--import", new URL("./engine.mjs", import.meta.url).href,
-    fileURLToPath(import.meta.resolve("shadcn")),
-    "add", "button", "--dry-run", "--cwd", "packages/cli/no-such-project",
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "init", "-c", unconfiguredApp(t),
   ], { encoding: "utf8" })
   assert.equal(result.status, 1)
-  const output = result.stdout + result.stderr
-  assert.match(output, /Velvet CLI.*add failed/)
-  assert.match(output, /no-such-project/)
-  assert.doesNotMatch(output, /shadcn@|try a previous version/)
+  assert.match(result.stderr, /Velvet CLI.*Tailwind/)
+  assert.doesNotMatch(result.stderr, /shadcn@/)
 })
 
 test("Velvet is the only preset and matches the site configuration", async t => {
   const { execute, calls } = fixture(t)
   await execute("init", "--preset", "velvet")
-  assert.deepEqual(calls, [["init", "--base", "base", "--preset", presetUrl]])
+  assert.deepEqual(calls, [{ action: "init", cwd: process.cwd(), names: [], preset: "velvet" }])
   assert.throws(() => run("init", "--preset", "nova"), /velvet/)
   const preset = JSON.parse(readFileSync("public/presets/velvet.json", "utf8"))
   const site = JSON.parse(readFileSync("components.json", "utf8"))
@@ -470,51 +428,13 @@ test("diff and update are no longer standalone commands", () => {
   assert.doesNotMatch(run("--help"), /^  (diff|update)\b/m)
 })
 
-test("one engine shares concurrent and sequential reads without consuming the original body", async () => {
-  const [url] = componentUrls(["button"])
-  let count = 0
-  const fetchItem = async () => Response.json({ count: ++count })
-  const request = deduplicateRegistryFetch(fetchItem)
-  const [first, second] = await Promise.all([request(url), request(url)])
-  assert.deepEqual(await first.json(), { count: 1 })
-  assert.deepEqual(await second.json(), { count: 1 })
-  assert.deepEqual(await (await request(url)).json(), { count: 1 })
-  assert.deepEqual(await (await deduplicateRegistryFetch(fetchItem)(url)).json(), { count: 2 })
-})
-
-test("only identical public Velvet item GETs share responses", async () => {
-  const [url] = componentUrls(["button"])
-  let count = 0
-  const request = deduplicateRegistryFetch(async () => Response.json(++count))
-  for (const [input, options] of [
-    [url, { headers: { authorization: "Bearer test" } }],
-    [url, { method: "POST" }],
-    [url, { signal: new AbortController().signal }],
-    [url, { cache: "no-store" }],
-    [url + "?preview=1"],
-    ["https://example.org/r/button.json"],
-    [new Request(url)],
-  ]) {
-    assert.notEqual(await (await request(input, options)).json(), await (await request(input, options)).json())
-  }
-  await request(url, { headers: { accept: "application/json" } })
-  await request(url, { headers: { accept: "text/plain" } })
-  assert.equal(count, 16)
-})
-
-test("network errors and temporary failures can retry, 404s are reused within the engine", async () => {
-  const [url] = componentUrls(["buton"])
-  let calls = 0
-  const request = deduplicateRegistryFetch(async () => {
-    calls++
-    if (calls === 1) throw new Error("offline")
-    return new Response(null, { status: calls === 2 ? 503 : 404 })
-  })
-  await assert.rejects(request(url), /offline/)
-  assert.equal((await request(url)).status, 503)
-  assert.equal((await request(url)).status, 404)
-  assert.equal((await request(url)).status, 404)
-  assert.equal(calls, 3)
+test("dependency traversal rejects external URLs and cycles before installation", async () => {
+  await assert.rejects(collectItems(["button"], async () => ({
+    registryDependencies: ["https://other.example/r/button.json"],
+  })), /external/)
+  await assert.rejects(collectItems(["button"], async () => ({
+    registryDependencies: componentUrls(["button"]),
+  })), /Circular/)
 })
 
 const offlineRegistry = `
@@ -523,6 +443,10 @@ const offlineRegistry = `
       const url = new URL(input)
       if (url.origin !== "${new URL(registry).origin}") throw new Error("Unexpected URL " + url)
       console.error("GET " + url.pathname)
+      if (url.pathname.startsWith("/templates/")) {
+        const { encodeTemplate } = await import("${new URL("../../scripts/templates.mjs", import.meta.url).href}")
+        return new Response(encodeTemplate(url.pathname.split("/").pop().split(".")[0]))
+      }
       return Response.json(JSON.parse(readFileSync("public" + url.pathname, "utf8")))
     }
   `
@@ -536,9 +460,8 @@ test("real init writes Velvet tokens, fonts and helpers without upstream request
   }
   const result = spawnSync(process.execPath, [
     "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
-    "--import", new URL("./engine.mjs", import.meta.url).href,
-    fileURLToPath(import.meta.resolve("shadcn")), "init", "--cwd", cwd,
-    "--base", "base", "--preset", presetUrl, "--yes", "--template", "vite",
+    "packages/cli/index.mjs", "init", "--cwd", cwd,
+    "--preset", "velvet", "--yes", "--template", "vite",
   ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
   const output = result.stdout + result.stderr
   assert.equal(result.status, 0, output)
@@ -554,18 +477,16 @@ test("real init writes Velvet tokens, fonts and helpers without upstream request
   assert.ok(existsSync(join(cwd, "src/components/ui/button.tsx")))
 })
 
-test("the installed shadcn engine reads each Velvet JSON once per preview", () => {
-  // Run the actual engine offline. Count requests below the adapter, using
-  // the committed registry as the server response, including shared deps.
+test("the Velvet CLI reads each Velvet JSON once per preview", () => {
   const result = spawnSync(process.execPath, [
     "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
-    "--import", new URL("./engine.mjs", import.meta.url).href,
-    fileURLToPath(import.meta.resolve("shadcn")),
-    "add", ...componentUrls(["stack-trace", "code-block"]), "--dry-run",
+    "packages/cli/index.mjs",
+    "add", "stack-trace", "code-block", "--dry-run",
   ], { encoding: "utf8", timeout: 15000 })
   const output = result.stdout + result.stderr
   assert.equal(result.status, 0, output)
-  assert.equal(output.split("GET /presets/velvet.json").length - 1, 1)
+  assert.doesNotMatch(output, /GET \/presets/)
+  assert.match(output, /velvet-cli add stack-trace code-block/)
   const paths = [...output.matchAll(/GET (\/r\/[a-z0-9-]+\.json)/g)].map(match => match[1])
   assert.deepEqual(paths.sort(), [
     "/r/button.json", "/r/code-block.json", "/r/collapsible.json",
@@ -597,38 +518,38 @@ test("keep both preserves the original and routes later previews to the Velvet m
   const original = join(dir, "button.tsx")
   const sibling = join(dir, "velvet-button.tsx")
   writeFileSync(original, "export const Button = 1")
-  const [button, dialog] = componentUrls(["button", "alert-dialog"])
-  const args = ["add", dialog, button, "--cwd", cwd]
-  const read = async url => Response.json(JSON.parse(readFileSync("public" + new URL(url).pathname, "utf8")))
-  const plan = await planConflicts(args, read, async prompt => {
+  fixture(t)
+  const config = await upstream("get-config").getConfig(cwd)
+  const files = (await collectItems(["alert-dialog", "button"])).flatMap(item => item.files)
+  const review = (ask, flags = {}) => planConflicts(files, config, { cwd, ...flags }, ask, true)
+  const plan = await review(async prompt => {
     assert.deepEqual(prompt.choices.map(x => x.title), ["Keep both", "View diff", "Backup & replace", "Replace", "Skip", "Cancel"])
     return { choice: "copy" }
-  }, true)
-  const copied = (await (await plan.request(button)).json()).files[0]
-  assert.match(copied.path, /velvet-button.tsx$/)
-  assert.match(copied.content, /Button as VelvetButton,/)
-  assert.match((await (await plan.request(dialog)).json()).files[0].content, /from "@\/components\/ui\/velvet-button"/)
-  assert.equal(plan.replace, false)
-  assert.equal(await planConflicts(args, read, async () => ({}), true), null)
-  assert.equal((await planConflicts(args, read, async () => ({ choice: "replace" }), true)).replace, true)
-  writeFileSync(sibling, copied.content + "\n// local edits")
-  for (const flag of ["--diff", "--overwrite", "--view", "--dry-run"]) {
-    const next = await planConflicts([...args, flag], read, () => assert.fail("unexpected prompt"), true)
-    assert.equal((await (await next.request(button)).json()).files[0].path, copied.path)
+  })
+  const copied = plan.find(file => file.target === sibling)
+  assert.match(copied.incoming, /Button as VelvetButton,/)
+  assert.match(plan.find(file => file.target.endsWith("alert-dialog.tsx")).incoming, /from "@\/components\/ui\/velvet-button"/)
+  assert.equal(copied.status, "Create")
+  assert.equal(await review(async () => ({})), null)
+  assert.equal((await review(async () => ({ choice: "replace" }))).find(file => file.target === original).status, "Update")
+  writeFileSync(sibling, copied.incoming + "\n// local edits")
+  for (const flag of ["preview", "overwrite"]) {
+    const next = await review(() => assert.fail("unexpected prompt"), { [flag]: true })
+    assert.ok(next.some(file => file.target === sibling))
   }
-  assert.equal(await planConflicts(args, read, async prompt => {
+  assert.equal(await review(async prompt => {
     assert.match(prompt.message, /velvet-button\.tsx/)
     assert.equal(prompt.choices[prompt.initial].title, "View diff")
     return { choice: "cancel" }
-  }, true), null)
+  }), null)
   assert.equal(readFileSync(original, "utf8"), "export const Button = 1")
   writeFileSync(sibling, "unrelated")
-  await assert.rejects(planConflicts(args, read, async prompt => {
+  await assert.rejects(review(async prompt => {
     assert.doesNotMatch(prompt.message, /velvet-button/)
     assert.deepEqual(prompt.choices.map(x => x.title), ["View diff", "Backup & replace", "Replace", "Skip", "Cancel"])
     writeFileSync(original, "new changes")
     return { choice: "replace" }
-  }, true), /changed during review/)
+  }), /changed during review/)
 })
 
 function backupBatches(root) {
@@ -665,10 +586,10 @@ test("upgrade review defers backups until every choice is confirmed and never re
   const local = Buffer.from("export const Button = 'custom'\r\n")
   writeFileSync(button, local)
   writeFileSync(slider, "export const Slider = 1")
-  const urls = componentUrls(["button", "slider"])
-  const args = ["add", ...urls, "--cwd", cwd]
-  const read = async url => Response.json(JSON.parse(readFileSync("public" + new URL(url).pathname, "utf8")))
-  const review = (...choices) => planConflicts(args, read, async () => ({ choice: choices.shift() }), true)
+  fixture(t)
+  const config = await upstream("get-config").getConfig(cwd)
+  const files = (await collectItems(["button", "slider"])).flatMap(item => item.files)
+  const review = (...choices) => planConflicts(files, config, { cwd }, async () => ({ choice: choices.shift() }), true)
   const output = []
   t.mock.method(console, "log", line => output.push(line))
   assert.equal(await review("backup", "cancel"), null)
@@ -678,8 +599,7 @@ test("upgrade review defers backups until every choice is confirmed and never re
   assert.ok(output[1].includes(join(".velvet", "backups")))
   const [first] = backupBatches(cwd)
   const buttonBackup = join(first, "src/components/ui/button.tsx")
-  assert.equal(plan.replace, true)
-  assert.equal((await (await plan.request(urls[1])).json()).files.length, 0)
+  assert.deepEqual(plan.map(file => file.status), ["Create", "Update", "Kept"])
   assert.deepEqual(readFileSync(buttonBackup), local)
   writeFileSync(button, "another edit")
   await review("backup", "backup")
@@ -727,8 +647,7 @@ test("mixed upgrade backs up the Velvet copy, skips its parent and leaves the or
   `
   const result = spawnSync(process.execPath, [
     "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry + injected),
-    "--import", new URL("./engine.mjs", import.meta.url).href,
-    fileURLToPath(import.meta.resolve("shadcn")), "add", ...componentUrls(["alert-dialog"]), "--cwd", cwd,
+    "packages/cli/index.mjs", "add", "alert-dialog", "--cwd", cwd,
   ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
   assert.equal(result.status, 0, result.stdout + result.stderr)
   const [batch] = backupBatches(cwd)
@@ -920,4 +839,115 @@ test("script cleanup needs a scope and consent and ignores unrelated directories
   assert.ok(folders.every(dir => existsSync(dir)))
   assert.ok(existsSync(join(cwd, ".velvet/backups/.gitignore")))
   assert.equal(readFileSync(button, "utf8"), "new button")
+})
+
+for (const id of templateIds) {
+  test(`offline create installs Velvet into ${id}`, { skip: process.platform === "win32" }, t => {
+    const cwd = temporaryDirectory(t)
+    const mono = id.endsWith("-monorepo")
+    const template = id.replace(/-(monorepo|app)$/, "")
+    for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+      writeFileSync(join(cwd, manager), "#!/bin/sh\necho 10.0.0\n", { mode: 0o755 })
+    }
+    const result = spawnSync(process.execPath, [
+      "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+      "packages/cli/index.mjs", "create", "alert-dialog", "--name", "demo", "-c", cwd,
+      "--template", template, "--silent", "--pointer", ...(mono ? ["--monorepo"] : []),
+    ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: cwd, npm_config_user_agent: "npm/10" } })
+    assert.equal(result.status, 0, result.stdout + result.stderr)
+    assert.equal(result.stdout, "")
+    assert.equal(result.stderr.split("GET /r/button.json").length - 1, 1)
+    const root = join(cwd, "demo")
+    const ui = mono ? join(root, "packages/ui") : root
+    const config = JSON.parse(readFileSync(join(ui, "components.json"), "utf8"))
+    assert.deepEqual(Object.keys(config.registries ?? {}), [])
+    const css = readFileSync(join(ui, config.tailwind.css), "utf8")
+    assert.match(css, /cursor: pointer/)
+    const dir = mono || ["vite", "astro", "start"].includes(template) ? "src" : template === "react-router" ? "app" : ""
+    const component = readFileSync(join(ui, dir, "components/ui/alert-dialog.tsx"), "utf8")
+    assert.equal(config.aliases.ui, mono ? "@workspace/ui/components/ui" : template === "react-router" ? "~/components/ui" : "@/components/ui")
+    assert.ok(component.includes(config.aliases.ui + "/button"))
+    if (mono) assert.ok(JSON.parse(readFileSync(join(root, "package.json"))).workspaces.length)
+  })
+}
+
+test("diff and view share transformed output without altering local files or global hooks", async t => {
+  fixture(t)
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/react-router-app", cwd, { recursive: true })
+  const config = JSON.parse(readFileSync("components.json"))
+  config.aliases = Object.fromEntries(Object.entries(config.aliases).map(([key, path]) => [key, path.replace("@/", "~/")]))
+  writeFileSync(join(cwd, "components.json"), JSON.stringify(config))
+  const file = join(cwd, "app/components/ui/button.tsx")
+  mkdirSync(join(cwd, "app/components/ui"), { recursive: true })
+  writeFileSync(file, "export const Button = 'local'")
+  const output = []
+  t.mock.method(console, "log", line => output.push(line))
+  const hooks = [globalThis.fetch, process.stdout.write, process.stderr.write, process.env.REGISTRY_URL]
+  const install = createInstaller()
+  const options = { action: "add", names: ["button"], cwd }
+  await install({ ...options, diff: "button.tsx" })
+  await install({ ...options, view: "button.tsx" })
+  assert.match(output.join("\n"), /-export const Button = 'local'/)
+  assert.ok(output.some(line => line.includes("~/lib/utils")))
+  assert.equal(readFileSync(file, "utf8"), "export const Button = 'local'")
+  assert.equal(existsSync(join(cwd, "app/lib/motion.tsx")), false)
+  assert.equal(existsSync(join(cwd, ".velvet")), false)
+  assert.deepEqual([globalThis.fetch, process.stdout.write, process.stderr.write, process.env.REGISTRY_URL], hooks)
+})
+
+test("failed CSS update rolls back configuration and component writes", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  const cwd = join(root, "web")
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  const config = readFileSync("components.json", "utf8")
+  writeFileSync(join(cwd, "components.json"), config)
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+  }
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "init", "button", "--cwd", cwd, "--force", "--rtl",
+  ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /globals.css/)
+  assert.equal(readFileSync(join(cwd, "components.json"), "utf8"), config)
+  assert.equal(existsSync(join(cwd, "src/lib/utils.ts")), false)
+  assert.equal(existsSync(join(cwd, "src/components/ui/button.tsx")), false)
+})
+
+test("full registry preview reads each item once and skips presets for CSS variable projects", t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "add", "--all", "--dry-run", "-c", cwd,
+  ], { encoding: "utf8", timeout: 30000 })
+  assert.equal(result.status, 0, result.stderr)
+  const { items } = JSON.parse(readFileSync("public/r/registry.json"))
+  const requests = result.stderr.trim().split("\n").filter(line => line.startsWith("GET "))
+  assert.deepEqual(requests.sort(), ["registry", ...items.map(item => item.name)].map(name => "GET /r/" + name + ".json").sort())
+  assert.equal(existsSync(join(cwd, "src/components/ui/button.tsx")), false)
+})
+
+test("first add --yes initializes the project and keeps customized files", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  const cwd = join(root, "app")
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+  }
+  const ui = join(cwd, "src/components/ui")
+  mkdirSync(ui, { recursive: true })
+  writeFileSync(join(ui, "button.tsx"), "export const Button = 'custom'")
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "add", "alert-dialog", "--yes", "-c", cwd,
+  ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stderr.split("GET /presets/velvet.json").length - 1, 1)
+  assert.equal(readFileSync(join(ui, "button.tsx"), "utf8"), "export const Button = 'custom'")
+  assert.ok(existsSync(join(ui, "alert-dialog.tsx")))
+  assert.ok(existsSync(join(cwd, "components.json")))
 })

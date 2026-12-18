@@ -1,30 +1,160 @@
-// Loaded only in the installer subprocess. Keep the real terminal attached so
-// prompts, raw input, resize events and cursor movement work without a PTY.
-import { writeSync } from "node:fs"
-import { engineOutput, failure } from "./terminal.mjs"
-import { presetFetch } from "./preset.mjs"
-import { registry, deduplicateRegistryFetch } from "./registry.mjs"
+// Adapted from shadcn's registry/src/{registry/resolver,add-components}.ts
+// and shadcn/src/commands/init.ts. MIT, see LICENSE-shadcn.md.
+import { existsSync, readFileSync, readdirSync, unlinkSync } from "node:fs"
+import { join, relative } from "node:path"
+import prompts from "prompts"
+import { dependency, upstream } from "./upstream.mjs"
+import { collectItems, listItems, viewItem } from "./registry.mjs"
+import { loadPreset } from "./preset.mjs"
+import { planConflicts, verifyPlan } from "./conflicts.mjs"
+import { writeSource } from "./source.mjs"
+import { projectRoot } from "./backups.mjs"
+import { scaffold } from "./scaffold.mjs"
+import { printPreview } from "./terminal.mjs"
 
-process.env.REGISTRY_URL = registry
-globalThis.fetch = presetFetch(deduplicateRegistryFetch(globalThis.fetch))
+const { explorer, getWorkspaceConfig, resolveConfigPaths, getRawConfig, getConfig } = upstream("get-config")
+const { getProjectConfig, getProjectTailwindVersionFromConfig } = upstream("get-project-info")
+const { registryResolvedItemsTreeSchema, rawConfigSchema } = upstream("registry/schema")
+const { deduplicateFilesByTarget } = upstream("registry/utils")
+const { validateFilesTarget } = upstream("add-components")
+const { updateDependencies } = upstream("updaters/update-dependencies")
+const { updateCss } = upstream("updaters/update-css")
+const { updateTailwindConfig } = upstream("updaters/update-tailwind-config")
+const deepmerge = dependency("deepmerge")
 
-// fd 3 carries only the missing requested name. Keep stdout/stderr attached to the TTY.
-const render = engineOutput(process.argv.slice(2),
-  name => writeSync(3, name))
-for (const stream of [process.stdout, process.stderr]) {
-  const write = stream.write.bind(stream)
-  stream.write = (chunk, ...args) => write(render(chunk), ...args)
+async function resolveTree(payload, config) {
+  const merge = key => deepmerge.all(payload.map(item => item[key] ?? {}))
+  const packages = key => [...new Set(payload.flatMap(item => item[key] ?? []))]
+  const files = payload.map(item => item.files ?? [])
+  validateFilesTarget(files.flat(), config.resolvedPaths.cwd)
+  return registryResolvedItemsTreeSchema.parse({
+    dependencies: packages("dependencies"),
+    devDependencies: packages("devDependencies"),
+    files: await deduplicateFilesByTarget(files, config),
+    tailwind: merge("tailwind"), cssVars: merge("cssVars"), css: merge("css"),
+  })
 }
 
-if (process.argv[2] === "add") {
+async function configure(cwd, preset, options, configs) {
+  const project = await getProjectConfig(cwd)
+  if (!project) throw new Error("Check Tailwind CSS and import aliases. See https://velvet.shishishi.cc/docs/installation")
+  const path = join(cwd, "components.json")
+  const original = existsSync(path) ? readFileSync(path, "utf8") : null
+  // Resolved configs include internal registries. Persist only the user's entries.
+  const raw = original === null ? rawConfigSchema.strip().parse(project) : await getRawConfig(cwd)
+  if (original === null) raw.registries = {}
+  const config = rawConfigSchema.parse({
+    ...raw, ...preset.config,
+    tailwind: {
+      ...raw.tailwind, ...preset.config.tailwind,
+      cssVariables: options.cssVariables ?? raw.tailwind.cssVariables,
+    },
+  })
+  configs.set(path, { original, content: JSON.stringify(config, null, 2) + "\n" })
+  return resolveConfigPaths(cwd, config)
+}
+
+async function installedNames(config) {
+  const dir = config.resolvedPaths.ui
+  if (!existsSync(dir)) return []
+  const available = new Set((await listItems()).map(item => item.name))
+  return readdirSync(dir).filter(file => /\.[jt]sx$/.test(file))
+    .map(file => file.replace(/\.[jt]sx$/, "").replace(/^velvet-/, ""))
+    .filter(name => available.has(name))
+}
+
+async function apply(tree, config, plan, configs, options) {
+  const silent = { silent: true }
+  const tailwindVersion = await getProjectTailwindVersionFromConfig(config)
+  await updateDependencies(tree.dependencies, tree.devDependencies, config, { ...silent, interactive: false })
+  await updateTailwindConfig(tree.tailwind?.config, config, { ...silent, tailwindVersion })
+  verifyPlan(plan, projectRoot(config.resolvedPaths.cwd))
+  const written = []
   try {
-    const { planConflicts } = await import("./conflicts.mjs")
-    const plan = await planConflicts(process.argv.slice(2), globalThis.fetch)
-    if (!plan) process.exit(0)
-    globalThis.fetch = plan.request
-    if (plan.replace) process.argv.push("--overwrite")
+    for (const [path, { original, content }] of configs) {
+      if ((existsSync(path) ? readFileSync(path, "utf8") : null) !== original) throw new Error(`${path} changed during setup.`)
+      writeSource(path, content)
+      written.push({ target: path, current: original })
+    }
+    for (const { target, status, incoming, current } of plan) {
+      if (status !== "Create" && status !== "Update") continue
+      writeSource(target, incoming)
+      written.push({ target, current })
+    }
+    // Write CSS last, after component files and dependencies are in place.
+    await updateCss(tree.css, config, {
+      ...silent, cssVars: tree.cssVars, tailwindVersion, tailwindConfig: tree.tailwind?.config,
+      cleanupDefaultNextStyles: Boolean(options.id), overwriteCssVars: options.action === "init",
+    })
   } catch (error) {
-    console.error(failure(error.message))
-    process.exit(1)
+    for (const { target, current } of written.reverse()) {
+      if (current === null) unlinkSync(target)
+      else writeSource(target, current)
+    }
+    throw error
+  } finally {
+    explorer.clearCaches()
+  }
+}
+
+export function createInstaller() {
+  const items = new Map()
+  let preset
+  function getItem(name) {
+    if (!items.has(name)) {
+      items.set(name, viewItem(name).catch(error => {
+        items.delete(name)
+        throw error
+      }))
+    }
+    return items.get(name)
+  }
+
+  return async function install(options) {
+    const { action, id, silent, diff, view, dryRun } = options
+    const init = action === "init"
+    const preview = Boolean(dryRun || diff || view)
+    const cwd = id ? await scaffold(options) : options.cwd
+    const configs = new Map()
+    const names = [...(options.names ?? [])]
+    if (init && !id && existsSync(join(cwd, "components.json")) && !options.force) {
+      if (!process.stdin.isTTY) throw new Error("components.json already exists. Use velvet-cli init --force to replace it.")
+      const { proceed } = await prompts({ type: "confirm", name: "proceed", message: "Replace components.json?", initial: false })
+      if (!proceed) return false
+    }
+    if (!silent && !preview) console.log("◇ Resolving Velvet components")
+    if (init) preset = await loadPreset(options)
+    const config = init ? await configure(cwd, preset, options, configs) : await getConfig(cwd)
+    if (!config) throw new Error("Run velvet-cli init first.")
+    const workspace = await getWorkspaceConfig(config)
+    let main = workspace?.ui ?? config
+    if (init && main.resolvedPaths.cwd !== cwd) {
+      main = await configure(main.resolvedPaths.cwd, preset, options, configs)
+      for (const key of Object.keys(workspace)) {
+        if (workspace[key].resolvedPaths.cwd === main.resolvedPaths.cwd) workspace[key] = main
+      }
+    }
+    if (init && options.reinstall) names.push(...await installedNames(main))
+    if (init && !id && (options.template || options.defaults)) names.push("button")
+    const payload = await collectItems(names, getItem)
+    if (init) payload.unshift(preset)
+    const tree = await resolveTree(payload, config)
+    if (!main.tailwind.cssVariables) preset ??= await loadPreset(options)
+    const plan = await planConflicts(tree.files, config, {
+      ...options, cwd, workspace, preview, baseColor: preset && { inlineColors: preset.cssVars },
+    })
+    if (!plan) return false
+    if (preview) {
+      printPreview(plan, tree, options)
+      return true
+    }
+    if (!init && plan.length && plan.every(file => file.status === "Kept")) return false
+    if (!silent) console.log("◇ Installing packages and applying source changes")
+    await apply(tree, main, plan, configs, options)
+    if (!silent) {
+      for (const file of plan) console.log(`  ${file.status.padEnd(10)} ${relative(cwd, file.target)}`)
+      if (init) console.log("✓ Velvet UI is ready.")
+    }
+    return true
   }
 }

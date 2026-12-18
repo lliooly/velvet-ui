@@ -43,3 +43,14 @@ A component name such as `button` matches `button.tsx` or `velvet-button.tsx`. I
 Each successful backup keeps the five most recent batches per project or workspace, including backups created by restore. Older batches are deleted automatically after the new batch is saved. Copy any long-term snapshots outside `.velvet/backups/` before the next backup.
 
 Run `velvet-cli restore --clean` to select batches and confirm permanent deletion. Use `--from <id>` for a single batch or `--all` for every backup. Add `--dry-run` to preview the selection without deleting anything. Scripts require an explicit selection and `--yes`. Cleanup leaves current source files unchanged.
+
+## Installer maintenance
+
+The CLI uses [shadcn 4.24.1 and @shadcn/registry 0.3.1](https://github.com/shadcn-ui/ui/tree/b19754fa65a9b47d361d1c4c3d4167505fdaf41c/packages) in process. The adapted source is covered by [the upstream MIT license](./LICENSE-shadcn.md).
+
+- `upstream.mjs` loads the pinned project's configuration, path resolution, transforms and dependency and CSS updaters. These internal APIs can change between releases.
+- `engine.mjs` adapts the upstream registry resolver and component installation sequence. Velvet fetches components, presets and templates from velvet.shishishi.cc. The project package manager handles npm dependencies.
+- `conflicts.mjs` uses the component transforms from the upstream file updater. Preview, review and installation share the resulting source. If a write fails, the CLI rolls back source files and components.json for that installation step. Package manager changes are outside this rollback.
+- `scaffold.mjs` adapts the workspace conversion and install flags from shadcn's `create-template.ts` for Velvet archives.
+
+When upgrading shadcn, compare these modules with the matching upstream revision and run `node --test packages/cli/cli.test.mjs` from the repository root.

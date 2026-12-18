@@ -24,7 +24,7 @@ export async function fetchVelvet(url, request = fetch) {
   let response
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
-      response = await request(url, { signal })
+      response = await request(url, { signal, redirect: "error" })
       if (attempt || ![502, 503, 504].includes(response.status)) break
       await response.body?.cancel()
     } catch (error) {
@@ -110,37 +110,39 @@ export async function missingMessage(slug) {
     : fallback
 }
 
-// shadcn's initial item lookup and dependency resolution can use separate
-// caches. Share only public item GETs for the lifetime of one engine process.
-export function deduplicateRegistryFetch(fetchImpl) {
-  const requests = new Map()
-  return async (input, options = {}) => {
-    if (typeof input !== "string" || !input.startsWith(`${registry}/`) ||
-        !/^[a-z0-9-]+\.json$/.test(input.slice(registry.length + 1)) ||
-        (options.method ?? "GET") !== "GET" || options.signal || options.cache) {
-      return fetchImpl(input, options)
-    }
+function dependencies(item) {
+  return (item.registryDependencies ?? []).map(url => {
+    const name = url.split("/").pop().replace(/\.json$/, "")
+    if (componentUrls([name])[0] !== url) throw new Error("Unexpected external Velvet dependency.")
+    return name
+  })
+}
 
-    const headers = new Headers(options.headers)
-    for (const name of headers.keys()) {
-      if (name !== "accept" && name !== "user-agent") return fetchImpl(input, options)
+export async function collectItems(names, loadItem = viewItem) {
+  const items = new Map()
+  const pending = new Set(names)
+  while (pending.size) {
+    const batch = [...pending]
+    pending.clear()
+    const results = await Promise.all(batch.map(loadItem))
+    results.forEach((item, index) => items.set(batch[index], item))
+    for (const item of results) {
+      for (const dep of dependencies(item)) {
+        if (!items.has(dep)) pending.add(dep)
+      }
     }
-
-    const key = JSON.stringify([input, options.redirect, ...headers])
-    let pending = requests.get(key)
-    if (!pending) {
-      pending = fetchImpl(input, options).then(response => {
-        // A missing name should trigger one spelling lookup. Allow retries
-        // for transient failures and let the engine handle redirects itself.
-        if (response.status !== 200 && response.status !== 404) requests.delete(key)
-        return response
-      }).catch(error => {
-        requests.delete(key)
-        throw error
-      })
-      requests.set(key, pending)
-    }
-    // Each parser consumes its own stream, including concurrent callers.
-    return (await pending).clone()
   }
+  const ordered = new Map()
+  const visiting = new Set()
+  function visit(name) {
+    if (ordered.has(name)) return
+    if (visiting.has(name)) throw new Error("Circular Velvet dependency.")
+    visiting.add(name)
+    const item = items.get(name)
+    for (const dep of dependencies(item)) visit(dep)
+    visiting.delete(name)
+    ordered.set(name, item)
+  }
+  for (const name of names) visit(name)
+  return [...ordered.values()]
 }
