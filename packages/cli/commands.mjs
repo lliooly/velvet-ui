@@ -2,6 +2,7 @@ import { existsSync } from "node:fs"
 import { join } from "node:path"
 import { Command, Option } from "commander"
 import prompts from "prompts"
+import { upstream } from "./upstream.mjs"
 import { restore } from "./restore.mjs"
 import { listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
@@ -42,20 +43,47 @@ async function createApp(directory, options, { interactive, ask }, run, selected
   if (valid !== true) throw new Error(valid)
   const id = template + (options.monorepo ? "-monorepo" : "-app")
   const { monorepo, silent, rtl, pointer, cssVariables } = options
-  if (await run({ action: "init", cwd: directory, template, name, id, monorepo, silent, rtl, pointer, cssVariables }) === false) return
+  // A custom destination needs a second copy when it overlaps the starter.
+  const items = options.path ? starterItems : [...starterItems, ...selected]
+  if (await run({
+    action: "init", cwd: directory, template, name, id, monorepo, silent, rtl, pointer, cssVariables,
+    names: componentNames(items), overwrite: true,
+    ...(options.path && { customNames: selected }),
+  }) === false) return
   const root = join(directory, name)
   const app = options.monorepo ? join(root, "apps/web") : root
   if (!existsSync(join(app, "package.json")) || !existsSync(join(app, "components.json"))) {
     throw new Error("Project setup did not finish. Installation stopped.")
   }
-  const items = options.path ? starterItems : [...starterItems, ...selected]
-  if (await run({ action: "add", names: componentNames(items), cwd: app, overwrite: true, silent: options.silent }) === false) return
   writeStarter(app, template)
   if (options.path) return run({ ...options, action: "add", names: selected, cwd: app })
 }
 
 function withDirectory(command) {
   return command.option("-c, --cwd <directory>", "Project directory")
+}
+
+async function selectWorkspace(directory, { ask, interactive }) {
+  if (existsSync(join(directory, "components.json"))) return directory
+  const { isMonorepoRoot, getMonorepoTargets } = upstream("get-monorepo-info")
+  if (!await isMonorepoRoot(directory)) return directory
+  const targets = await getMonorepoTargets(directory)
+  if (!targets.length) return directory
+  targets.sort((a, b) => a.name.localeCompare(b.name))
+  if (!interactive) {
+    const paths = targets.map(target => target.name).join(", ")
+    throw new Error(`Select a workspace with -c <directory>. Available workspaces: ${paths}.`)
+  }
+  const { workspace } = await ask({
+    type: "select",
+    name: "workspace",
+    message: "Which workspace would you like to use?",
+    choices: targets.map(({ name, hasConfig }) => ({
+      title: name, value: name, description: hasConfig ? "Configured" : "Needs initialization",
+    })),
+  })
+  if (!workspace) return
+  return projectDirectory(join(directory, workspace))
 }
 
 async function selectNames(names, all, { ask, interactive }) {
@@ -205,14 +233,16 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .option("-a, --all", "Install all Velvet registry items")
     .option("-s, --silent", "Mute output")
     .option("--dry-run", "Preview changes without writing files")
-    .addOption(new Option("--diff [path]", "Preview changes as a diff").conflicts("view"))
-    .option("--view [path]", "Preview file contents")
-    .addHelpText("after", "\nExamples:\n  velvet-cli add stack-trace code-block\n  velvet-cli add button --dry-run")
+    .addOption(new Option("--diff [path]", "Choose a diff to inspect or specify a file path").conflicts("view"))
+    .option("--view [path]", "Choose source to inspect or specify a file path")
+    .addHelpText("after", "\nExamples:\n  velvet-cli add stack-trace code-block\n  velvet-cli add button -c apps/web\n  velvet-cli add button --dry-run")
     .action(async (names, options) => {
-      const directory = projectDirectory(options.cwd)
-      if (options.monorepo && (existsSync(join(directory, "package.json")) || existsSync(join(directory, "components.json")))) {
+      const root = projectDirectory(options.cwd)
+      if (options.monorepo && (existsSync(join(root, "package.json")) || existsSync(join(root, "components.json")))) {
         throw new Error("--monorepo is for new projects. In an existing workspace use add -c apps/web.")
       }
+      const directory = await selectWorkspace(root, ui)
+      if (!directory) return
       const selected = await selectNames(names, options.all, ui)
       if (!selected.length) return
       const config = join(directory, "components.json")
@@ -233,8 +263,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
           })
           if (!proceed) return
         }
-        if (await run({ action: "init", cwd: directory, yes: true, silent: options.silent }) === false) return
-        if (!existsSync(config)) throw new Error("Initialization did not create components.json. Installation stopped.")
+        return run({ ...options, action: "init", names: selected, cwd: directory, yes: true })
       }
       return run({ ...options, action: "add", names: selected, cwd: directory })
     })

@@ -104,13 +104,19 @@ export function verifyPlan(plan, root) {
   }
 }
 
-async function prepareFiles(files, config, path) {
+async function prepareFiles(files, config, path, presetPaths) {
   const { cwd } = config.resolvedPaths
   const projectInfo = await getProjectInfo(cwd)
   const tsConfig = loadConfig(cwd)
-  const filePaths = getPlannedFilePaths(files, config, {
-    path, isSrcDir: projectInfo?.isSrcDir, framework: projectInfo?.framework.name,
-  })
+  const layout = { isSrcDir: projectInfo?.isSrcDir, framework: projectInfo?.framework.name }
+  // --path applies to requested items only. Preset helpers keep their configured aliases.
+  const custom = path && presetPaths?.size ? files.filter(file => !presetPaths.has(file.path)) : files
+  const filePaths = getPlannedFilePaths(custom, config, { ...layout, path })
+  if (custom !== files) {
+    files.forEach((file, index) => {
+      if (presetPaths.has(file.path)) filePaths.splice(index, 0, ...getPlannedFilePaths([file], config, layout))
+    })
+  }
   if (filePaths.length !== files.length || new Set(filePaths).size !== files.length) {
     throw new Error("Cannot resolve distinct Velvet file paths. Check --path and components.json.")
   }
@@ -134,7 +140,7 @@ export async function planConflicts(files, config, options, ask = prompts, inter
   }
   const contexts = new Map()
   for (const [owner, group] of groups) {
-    const context = await prepareFiles(group, owner, path)
+    const context = await prepareFiles(group, owner, path, options.presetPaths)
     group.forEach((file, index) => contexts.set(file, { context, index }))
   }
 
@@ -167,7 +173,7 @@ export async function planConflicts(files, config, options, ask = prompts, inter
       plan.push({ target, current, incoming, status: "Unchanged" })
       continue
     }
-    if (current !== null && !preview && !overwrite) {
+    if (current !== null && !preview && (!overwrite || options.presetPaths?.has(file.path))) {
       const choice = interactive ? await reviewFile(ask, relative(cwd, target),
         alternateContent === null ? basename(sibling) : null, current, incoming) : "skip"
       if (choice === "copy" && alternateContent === null) {

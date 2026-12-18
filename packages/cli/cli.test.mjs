@@ -11,6 +11,7 @@ import { encodeTemplate, templateFiles } from "../../scripts/templates.mjs"
 import { backupIds, saveBackups } from "./backups.mjs"
 import { planConflicts, rewriteFile } from "./conflicts.mjs"
 import { createInstaller } from "./engine.mjs"
+import { printPreview } from "./terminal.mjs"
 import { upstream } from "./upstream.mjs"
 import { createProgram } from "./commands.mjs"
 import { componentUrls, registry, missingMessage, collectItems } from "./registry.mjs"
@@ -175,8 +176,8 @@ test("add scaffolds a selected framework and installs into the new app only", as
     },
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets", "--silent"], { from: "user" })
   assert.equal(calls[0].id, "vite-app")
+  assert.deepEqual(calls[0].names, ["button", "slider", "switch"])
   assert.deepEqual(calls.slice(1), [
-    { action: "add", names: ["button", "slider", "switch"], cwd: app, overwrite: true, silent: true },
     { action: "add", names: ["button", "dialog"], cwd: app, path: "widgets", silent: true },
   ])
   assert.match(readFileSync(join(app, "src/App.tsx"), "utf8"), /VelvetExample as App/)
@@ -217,7 +218,9 @@ test("create and init install the interactive starter once across framework entr
     }).parseAsync([template === "next" ? "init" : "create", "button", "dialog", "-c", cwd,
       "--template", template, "--name", template], { from: "user" })
     assert.ok(!calls[0].monorepo)
-    assert.deepEqual(calls[1], { action: "add", names: ["button", "slider", "switch", "dialog"], cwd: app, overwrite: true, silent: undefined })
+    assert.equal(calls.length, 1)
+    assert.deepEqual(calls[0].names, ["button", "slider", "switch", "dialog"])
+    assert.equal(calls[0].overwrite, true)
     const page = readFileSync(join(app, entry), "utf8")
     assert.match(page, /VelvetExample/)
     if (template === "astro") assert.match(page, /layouts[\s\S]*client:load/)
@@ -244,7 +247,9 @@ test("only explicit --monorepo scaffolds a workspace and targets apps/web", asyn
       },
     }).parseAsync([action, "dialog", "-c", cwd, "--monorepo", ...flags], { from: "user" })
     assert.ok(calls[0].monorepo)
-    assert.deepEqual(calls[1], { action: "add", names: ["button", "slider", "switch", "dialog"], cwd: app, overwrite: true, silent: undefined })
+    assert.equal(calls.length, 1)
+    assert.deepEqual(calls[0].names, ["button", "slider", "switch", "dialog"])
+    assert.equal(calls[0].overwrite, true)
     const source = readFileSync(join(app, "app/velvet-example.tsx"), "utf8")
     assert.ok(source.includes("@workspace/ui/components/ui/button"))
     assert.ok(!source.includes("@/components/ui/"))
@@ -268,16 +273,12 @@ test("first add confirms once, initializes the selected app and preserves add fl
   const ask = t.mock.fn(async () => ({ proceed: true }))
   await createProgram({
     version, interactive: true, ask,
-    run: args => {
-      calls.push(args)
-      if (args.action === "init") writeFileSync(join(cwd, "components.json"), "{}")
-    },
+    run: args => calls.push(args),
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets"], { from: "user" })
   assert.equal(ask.mock.callCount(), 1)
   assert.equal(ask.mock.calls[0].arguments[0].initial, true)
   assert.deepEqual(calls, [
-    { action: "init", cwd, yes: true, silent: undefined },
-    { action: "add", names: ["button", "dialog"], cwd, path: "widgets" },
+    { action: "init", cwd, yes: true, names: ["button", "dialog"], path: "widgets" },
   ])
 })
 
@@ -294,17 +295,21 @@ test("first add never initializes on cancellation, missing consent or preview", 
   assert.deepEqual(calls, [])
 })
 
-test("first add --yes stops after failed or incomplete initialization", async t => {
-  const cwd = unconfiguredApp(t)
-  const calls = []
-  const execute = result => createProgram({
-    version, interactive: false,
-    ask: () => assert.fail("unexpected prompt"),
-    run: args => { calls.push(args.action); return result },
-  }).parseAsync(["add", "button", "--yes", "-c", cwd], { from: "user" })
-  await execute(false)
-  await assert.rejects(execute(true), /did not create/)
-  assert.deepEqual(calls, ["init", "init"])
+test("a missing second component stops first add before setup or package installation", async t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  const css = readFileSync(join(cwd, "src/index.css"))
+  const requests = t.mock.method(globalThis, "fetch", async url => {
+    if (url.endsWith("/dialg.json")) return new Response(null, { status: 404 })
+    return new Response(readFileSync("public" + new URL(url).pathname))
+  })
+  await assert.rejects(createProgram({ version, interactive: false, run: createInstaller() })
+    .parseAsync(["add", "button", "dialg", "--yes", "-c", cwd], { from: "user" }), /Did you mean dialog/)
+  assert.ok(requests.mock.calls.every(call => !call.arguments[0].includes("/presets/")))
+  assert.equal(existsSync(join(cwd, "components.json")), false)
+  assert.equal(existsSync(join(cwd, "src/lib/utils.ts")), false)
+  assert.equal(existsSync(join(cwd, "src/components/ui/button.tsx")), false)
+  assert.deepEqual(readFileSync(join(cwd, "src/index.css")), css)
 })
 
 test("interactive launcher opens the picker and respects cancellation", async t => {
@@ -937,7 +942,7 @@ test("first add --yes initializes the project and keeps customized files", { ski
   const cwd = join(root, "app")
   cpSync("templates/vite-app", cwd, { recursive: true })
   for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
-    writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+    writeFileSync(join(root, manager), `#!/bin/sh\necho "$@" >> "${root}/calls"\n`, { mode: 0o755 })
   }
   const ui = join(cwd, "src/components/ui")
   mkdirSync(ui, { recursive: true })
@@ -947,8 +952,148 @@ test("first add --yes initializes the project and keeps customized files", { ski
     "packages/cli/index.mjs", "add", "alert-dialog", "--yes", "-c", cwd,
   ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
   assert.equal(result.status, 0, result.stderr)
+  const calls = readFileSync(join(root, "calls"), "utf8").trim().split("\n")
+  assert.equal(calls.length, 1)
+  assert.match(calls[0], /tw-animate-css/)
+  assert.match(calls[0], /\bmotion\b/)
+  assert.equal(calls[0].split("@base-ui/react").length - 1, 1)
   assert.equal(result.stderr.split("GET /presets/velvet.json").length - 1, 1)
   assert.equal(readFileSync(join(ui, "button.tsx"), "utf8"), "export const Button = 'custom'")
   assert.ok(existsSync(join(ui, "alert-dialog.tsx")))
   assert.ok(existsSync(join(cwd, "components.json")))
 })
+
+test("first add scopes --path and --overwrite to components, keeping the preset helper", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  const cwd = join(root, "web")
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  mkdirSync(join(cwd, "src/lib"), { recursive: true })
+  const helper = join(cwd, "src/lib/utils.ts")
+  writeFileSync(helper, "export const cn = () => 'custom'")
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+  }
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "add", "button", "--yes", "--overwrite", "--path", "src/widgets", "-c", cwd,
+  ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(readFileSync(helper, "utf8"), "export const cn = () => 'custom'")
+  assert.ok(existsSync(join(cwd, "src/widgets/button.tsx")))
+  assert.equal(existsSync(join(cwd, "src/widgets/utils.ts")), false)
+})
+
+test("add at a pnpm root selects the app and installs in its shared UI package", { skip: process.platform === "win32" }, t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/next-monorepo", cwd, { recursive: true })
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(cwd, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+  }
+  const injected = `
+    import prompts from "${import.meta.resolve("prompts")}"
+    Object.defineProperty(process.stdin, "isTTY", { value: true })
+    prompts.inject(["apps/web"])
+  `
+  const registryFixture = offlineRegistry.replace('"public"', JSON.stringify(join(process.cwd(), "public")))
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(registryFixture + injected),
+    join(process.cwd(), "packages/cli/index.mjs"), "add", "button",
+  ], { cwd, encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: cwd } })
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.ok(existsSync(join(cwd, "packages/ui/src/components/ui/button.tsx")))
+  assert.equal(existsSync(join(cwd, "components.json")), false)
+  assert.doesNotMatch(result.stderr, /GET \/presets/)
+})
+
+test("workspace selection supports unconfigured npm apps, cancellation and -c", async t => {
+  const cwd = temporaryDirectory(t)
+  writeFileSync(join(cwd, "package.json"), JSON.stringify({ workspaces: ["apps/*", "packages/*"] }))
+  const admin = join(cwd, "apps/admin")
+  const web = join(cwd, "apps/web")
+  for (const dir of [admin, web, join(cwd, "packages/tools")]) {
+    mkdirSync(dir, { recursive: true })
+    writeFileSync(join(dir, "package.json"), "{}")
+  }
+  writeFileSync(join(admin, "vite.config.ts"), "")
+  writeFileSync(join(web, "components.json"), "{}")
+  const calls = []
+  const answers = [{}, { workspace: "apps/admin" }, { proceed: true }, { workspace: "apps/web" }]
+  const ask = t.mock.fn(async prompt => {
+    if (prompt.name === "workspace") {
+      assert.deepEqual(prompt.choices.map(choice => choice.value), ["apps/admin", "apps/web"])
+    }
+    return answers.shift()
+  })
+  const execute = (...args) => createProgram({
+    version, interactive: true, ask, run: options => calls.push(options),
+  }).parseAsync(["add", ...args], { from: "user" })
+  await execute("-c", cwd)
+  assert.deepEqual(calls, [])
+  await execute("button", "-c", cwd)
+  await execute("dialog", "-c", cwd, "--diff", "dialog.tsx")
+  await execute("button", "-c", web, "--dry-run")
+  assert.equal(ask.mock.callCount(), 4)
+  assert.deepEqual(calls, [
+    { action: "init", names: ["button"], cwd: admin, yes: true },
+    { action: "add", names: ["dialog"], cwd: web, diff: "dialog.tsx" },
+    { action: "add", names: ["button"], cwd: web, dryRun: true },
+  ])
+  assert.throws(() => run("add", "button", "--yes", "--cwd", cwd), /-c <directory>.*apps\/admin, apps\/web/)
+  assert.equal(existsSync(join(cwd, "components.json")), false)
+})
+
+for (const mode of ["diff", "view"]) {
+  test(`interactive --${mode} searches files, reopens the picker and exits without printing the highlighted file`, async t => {
+    const cwd = temporaryDirectory(t)
+    const plan = [
+      { target: join(cwd, "ui/button.tsx"), current: "old", incoming: "new", status: "Update" },
+      { target: join(cwd, "ui/dialog.tsx"), current: null, incoming: "dialog source", status: "Create" },
+      { target: join(cwd, "lib/utils.ts"), current: "same", incoming: "same", status: "Unchanged" },
+    ]
+    const lines = []
+    t.mock.method(console, "log", line => lines.push(line))
+    const ask = t.mock.fn(async prompt => {
+      const { choices, initial, onState, suggest } = prompt
+      assert.deepEqual(choices.map(choice => choice.title[0]), ["M", "+", "="])
+      const matches = await suggest("DIALOG", choices)
+      assert.equal(matches.length, 1)
+      if (lines.length === 2) return { path: matches[0].value }
+      if (initial === 1) return { path: choices[0].value }
+      onState({ exited: true })
+      return { path: choices[2].value }
+    })
+    await printPreview(plan, {}, { cwd, names: ["dialog"], [mode]: true }, { interactive: true, ask })
+    assert.equal(ask.mock.callCount(), 3)
+    const output = lines.join("\n")
+    assert.match(output, /3 files · 2 changed · 1 unchanged/)
+    assert.match(output, /dialog source[\s\S]*ui\/button.tsx/)
+    assert.doesNotMatch(output, /utils.ts/)
+    if (mode === "diff") assert.match(output, /-old[\s\S]*\+new/)
+    else assert.doesNotMatch(output, /old/)
+    assert.match(output, /No files written/)
+  })
+
+  test(`--${mode} limits piped output and supports exact and partial paths without prompting`, async t => {
+    const cwd = temporaryDirectory(t)
+    const plan = Array.from({ length: 7 }, (_, i) => ({
+      target: join(cwd, i === 6 ? "nested" : "", `ui/file${Math.min(i, 5)}.tsx`),
+      current: null, incoming: "source-" + i, status: "Create",
+    }))
+    const lines = []
+    t.mock.method(console, "log", line => lines.push(line))
+    async function show(value) {
+      lines.length = 0
+      await printPreview(plan, {}, { cwd, names: ["demo"], [mode]: value }, {
+        interactive: value !== true, ask: () => assert.fail("unexpected picker"),
+      })
+      return lines.join("\n")
+    }
+    const overview = await show(true)
+    assert.match(overview, new RegExp(`Showing 5 of 7 files. Use --${mode} <path>`))
+    assert.doesNotMatch(overview, /source-[56]/)
+    assert.match(await show("file5"), /source-5[\s\S]*source-6/)
+    assert.doesNotMatch(await show("ui/file5.tsx"), /source-6/)
+    assert.match(await show("nested\\ui"), /source-6/)
+    assert.match(await show("missing"), /No file matching/)
+  })
+}

@@ -114,7 +114,7 @@ export function createInstaller() {
     const { action, id, silent, diff, view, dryRun } = options
     const init = action === "init"
     const preview = Boolean(dryRun || diff || view)
-    const cwd = id ? await scaffold(options) : options.cwd
+    let cwd = options.cwd
     const configs = new Map()
     const names = [...(options.names ?? [])]
     if (init && !id && existsSync(join(cwd, "components.json")) && !options.force) {
@@ -123,7 +123,14 @@ export function createInstaller() {
       if (!proceed) return false
     }
     if (!silent && !preview) console.log("◇ Resolving Velvet components")
-    if (init) preset = await loadPreset(options)
+    if (init && !id && (options.template || options.defaults)) names.push("button")
+    // Resolve every requested item before scaffolding or modifying the project.
+    let payload = await collectItems(names, getItem)
+    if (init) {
+      if (options.customNames) await collectItems(options.customNames, getItem)
+      preset = await loadPreset(options)
+      if (id) cwd = await scaffold(options)
+    }
     const config = init ? await configure(cwd, preset, options, configs) : await getConfig(cwd)
     if (!config) throw new Error("Run velvet-cli init first.")
     const workspace = await getWorkspaceConfig(config)
@@ -134,18 +141,20 @@ export function createInstaller() {
         if (workspace[key].resolvedPaths.cwd === main.resolvedPaths.cwd) workspace[key] = main
       }
     }
-    if (init && options.reinstall) names.push(...await installedNames(main))
-    if (init && !id && (options.template || options.defaults)) names.push("button")
-    const payload = await collectItems(names, getItem)
+    if (init && options.reinstall) {
+      names.push(...await installedNames(main))
+      payload = await collectItems(names, getItem)
+    }
     if (init) payload.unshift(preset)
     const tree = await resolveTree(payload, config)
     if (!main.tailwind.cssVariables) preset ??= await loadPreset(options)
     const plan = await planConflicts(tree.files, config, {
+      presetPaths: new Set(init ? preset.files?.map(file => file.path) : []),
       ...options, cwd, workspace, preview, baseColor: preset && { inlineColors: preset.cssVars },
     })
     if (!plan) return false
     if (preview) {
-      printPreview(plan, tree, options)
+      await printPreview(plan, tree, options)
       return true
     }
     if (!init && plan.length && plan.every(file => file.status === "Kept")) return false
