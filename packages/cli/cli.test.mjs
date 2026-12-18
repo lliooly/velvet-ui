@@ -9,7 +9,7 @@ import { gzipSync } from "node:zlib"
 import { templateIds, withTemplate } from "./templates.mjs"
 import { encodeTemplate, templateFiles } from "../../scripts/templates.mjs"
 import { backupIds, saveBackups } from "./backups.mjs"
-import { planConflicts, rewriteFile } from "./conflicts.mjs"
+import { planConflicts, rewriteFile, sameSource } from "./conflicts.mjs"
 import { createInstaller } from "./engine.mjs"
 import { printPreview } from "./terminal.mjs"
 import { upstream } from "./upstream.mjs"
@@ -1097,3 +1097,55 @@ for (const mode of ["diff", "view"]) {
     assert.match(await show("missing"), /No file matching/)
   })
 }
+
+test("formatting comparison keeps TypeScript, JSX, comments and literal values significant", () => {
+  const same = (a, b, target = "button.tsx") => sameSource(a, b, target)
+  assert.ok(same('"use client"\nexport const n = { a: "hi" }', "'use client';\r\nexport const n={\r\n  a:'hi',\r\n};"))
+  assert.ok(same("const f = x => x", "const f = (x) => x;", "helper.js"))
+  assert.ok(same("const f = <T>(x:T)=>x", "const f = <T>(x: T) => x;", "helper.ts"))
+  assert.ok(same('/**\n * text\n */\nconst n = 1', '/**\n    * text\n    */\nconst n = 1;'))
+  assert.ok(same('const a=<Tip>{a}: {b}</Tip>', 'const a=<Tip>{a}:{" "}\n    {b}</Tip>'))
+  assert.ok(same("const a=<div><X /></div>", "const a = (\n  <div>\n    <X />\n  </div>\n);", "a.jsx"))
+  for (const [a, b] of [
+    ['const x = "a  b"', 'const x = "a b"'],
+    ['const x = "a;b"', 'const x = "ab"'],
+    ['const x = `a  b`', 'const x = `a b`'],
+    ['const x = /a b/', 'const x = /ab/'],
+    ['const a=<Tip>{a}: {b}</Tip>', 'const a=<Tip>{a}:{"  "}\n    {b}</Tip>'],
+    ["const a=<div>A B</div>", "const a=<div>AB</div>"],
+    ["const a=<div><X /> <Y /></div>", "const a=<div><X /><Y /></div>"],
+    ["function f(){return\n1}", "function f(){return 1}"],
+    ["type A = string", "type A = number"],
+    ["// custom\nconst a=1", "// other\nconst a=1"],
+    ["const x = (a?.b).c", "const x = a?.b.c"],
+    ["const x =", "const x = ;"],
+  ]) assert.equal(same(a, b), false, a)
+})
+
+test("formatting alone skips review, backup and writes even with --overwrite", async t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const config = await upstream("get-config").getConfig(cwd)
+  const dir = join(cwd, "src/components/ui")
+  mkdirSync(dir, { recursive: true })
+  const target = join(dir, "sample.tsx")
+  const original = "export const Sample = () => (\r\n  <span title='hello'>Hello</span>\r\n);\r\n"
+  writeFileSync(target, original)
+  const file = { path: "src/components/ui/sample.tsx", type: "registry:ui",
+    content: 'export const Sample = () => <span title="hello">Hello</span>' }
+  const ask = () => assert.fail("unexpected prompt")
+  for (const flags of [{}, { preview: true }, { overwrite: true }]) {
+    const [entry] = await planConflicts([file], config, { cwd, ...flags }, ask, true)
+    assert.equal(entry.status, "Unchanged")
+    assert.equal(entry.incoming, original)
+  }
+  t.mock.method(globalThis, "fetch", async () => Response.json({ name: "sample", type: "registry:ui", files: [file] }))
+  const before = fs.statSync(target)
+  await createInstaller()({ action: "add", names: ["sample"], cwd, overwrite: true, silent: true })
+  assert.equal(fs.statSync(target).ino, before.ino)
+  assert.equal(readFileSync(target, "utf8"), original)
+  assert.equal(existsSync(join(cwd, ".velvet")), false)
+  const modified = { ...file, content: file.content.replace("Hello", "Changed") }
+  assert.equal(await planConflicts([modified], config, { cwd }, async () => ({ choice: "cancel" }), true), null)
+})

@@ -76,6 +76,58 @@ export function rewriteFile(file, copies) {
   return { ...file, path: alternate(file.path), content: content.trimEnd() + "\n" + marker(file.path) + "\n" }
 }
 
+// Prettier can split a JSX text run at a line wrap using an explicit {" "}.
+// Preserve other expression boundaries and all inline spaces.
+function comparableChildren(element) {
+  const { buildChildren } = dependency("@babel/core").types.react
+  const children = []
+  for (const [index, child] of element.children.entries()) {
+    const next = element.children[index + 1]
+    const explicitSpace = child.type === "JSXExpressionContainer" &&
+      child.expression.type === "StringLiteral" && child.expression.value === " " &&
+      next?.type === "JSXText" && /^\s*\n/.test(next.value)
+    if (child.type !== "JSXText" && !explicitSpace) {
+      children.push(child)
+      continue
+    }
+    const text = explicitSpace ? " " : buildChildren({ children: [child] })[0]?.value
+    if (!text) continue
+    if (typeof children.at(-1) === "string") children[children.length - 1] += text
+    else children.push(text)
+  }
+  return children
+}
+
+// Compare parsed source, not whitespace-stripped text. Keep comments, literal
+// values, TypeScript annotations and statement boundaries (including ASI).
+function comparableSource(source, target) {
+  const plugins = []
+  if (/\.tsx?$/.test(target)) plugins.push("typescript")
+  if (!target.endsWith(".ts")) plugins.push("jsx")
+  const ast = parse(source, { sourceType: "module", plugins })
+  return JSON.stringify(ast, function (key, value) {
+    if (key === "start" || key === "end" || key === "loc" || key === "extra") return
+    if (key === "value" && this.type === "CommentBlock") {
+      return value.replace(/\r?\n[ \t]*(?=\*|$)/g, "\n")
+    }
+    if (key === "children" && (this.type === "JSXElement" || this.type === "JSXFragment")) {
+      return comparableChildren(this)
+    }
+    return value
+  })
+}
+
+export function sameSource(current, incoming, target) {
+  if (isContentSame(current, incoming)) return true
+  if (!/\.[jt]sx?$/.test(target)) return false
+  try {
+    return comparableSource(current, target) === comparableSource(incoming, target)
+  } catch {
+    // Unparseable files still need the usual conflict decision.
+    return false
+  }
+}
+
 async function reviewFile(ask, filename, alternateName, current, incoming) {
   const choices = [
     { title: "View diff", value: "diff" },
@@ -169,8 +221,8 @@ export async function planConflicts(files, config, options, ask = prompts, inter
     }
     let current = owned ? alternateContent : read(project, target)
     let incoming = await render()
-    if (current !== null && isContentSame(current, incoming)) {
-      plan.push({ target, current, incoming, status: "Unchanged" })
+    if (current !== null && sameSource(current, incoming, target)) {
+      plan.push({ target, current, incoming: current, status: "Unchanged" })
       continue
     }
     if (current !== null && !preview && (!overwrite || options.presetPaths?.has(file.path))) {
