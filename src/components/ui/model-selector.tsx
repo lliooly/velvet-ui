@@ -96,8 +96,8 @@ interface ModelSelectorContextValue {
   setHoveredItem: (value: string | null) => void
   hoverLayoutId: string
   setCardDeform: (next: CardDeformTargets) => void
-  cardDeformRef: React.MutableRefObject<((next: CardDeformTargets) => void) | null>
-  triggerRef: React.MutableRefObject<HTMLElement | null>
+  cardDeformRef: React.RefObject<((next: CardDeformTargets) => void) | null>
+  triggerRef: React.RefObject<HTMLElement | null>
   disableMotion: boolean
 }
 
