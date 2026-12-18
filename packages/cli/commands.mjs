@@ -213,7 +213,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .description("Install components or create a project interactively")
     .argument("[components...]")
     .option("-y, --yes", "Skip confirmation")
-    .option("-o, --overwrite", "Overwrite existing files")
+    .option("-o, --overwrite", "Overwrite existing files without prompts or backups")
     .option("-p, --path <path>", "Destination for components")
     .option("--monorepo", "Create a monorepo when starting a new project")
     .option("-a, --all", "Install all Velvet registry items")

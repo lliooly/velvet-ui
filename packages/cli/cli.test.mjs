@@ -1,6 +1,7 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { existsSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import fs, { existsSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { syncBuiltinESMExports } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
@@ -8,6 +9,7 @@ import { fileURLToPath } from "node:url"
 import { gzipSync } from "node:zlib"
 import { templateIds, withTemplate } from "./templates.mjs"
 import { encodeTemplate, templateFiles } from "../../scripts/templates.mjs"
+import { planConflicts, rewriteFile } from "./conflicts.mjs"
 import { presetUrl } from "./preset.mjs"
 import { engineOutput } from "./terminal.mjs"
 import { createProgram } from "./commands.mjs"
@@ -568,4 +570,140 @@ test("the installed shadcn engine reads each Velvet JSON once per preview", () =
     "/r/button.json", "/r/code-block.json", "/r/collapsible.json",
     "/r/motion.json", "/r/stack-trace.json",
   ])
+})
+
+test("coexistence aliases are valid for every UI item and only rewrite module paths", () => {
+  const read = name => JSON.parse(readFileSync(`public/r/${name}.json`, "utf8"))
+  for (const item of read("registry").items) {
+    for (const file of read(item.name).files) {
+      if (file.type !== "registry:ui") continue
+      const key = file.path.replace(/^src\//, "@/").replace(/\.tsx?$/, "")
+      const copy = rewriteFile(file, new Set([key]))
+      assert.match(copy.content, / as Velvet[A-Z]/)
+      assert.doesNotThrow(() => rewriteFile(copy, new Set([key])))
+    }
+  }
+  const content = 'const sample = "@/components/ui/button"'
+  assert.equal(rewriteFile({ path: "demo.ts", content }, new Set(["@/components/ui/button"])).content, content)
+})
+
+test("keep both preserves the original and routes later previews to the Velvet module", async t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const dir = join(cwd, "src/components/ui")
+  mkdirSync(dir, { recursive: true })
+  const original = join(dir, "button.tsx")
+  const sibling = join(dir, "velvet-button.tsx")
+  writeFileSync(original, "export const Button = 1")
+  const [button, dialog] = componentUrls(["button", "alert-dialog"])
+  const args = ["add", dialog, button, "--cwd", cwd]
+  const read = async url => Response.json(JSON.parse(readFileSync("public" + new URL(url).pathname, "utf8")))
+  const plan = await planConflicts(args, read, async prompt => {
+    assert.deepEqual(prompt.choices.map(x => x.title), ["Keep both", "View diff", "Backup & replace", "Replace", "Skip", "Cancel"])
+    return { choice: "copy" }
+  }, true)
+  const copied = (await (await plan.request(button)).json()).files[0]
+  assert.match(copied.path, /velvet-button.tsx$/)
+  assert.match(copied.content, /Button as VelvetButton,/)
+  assert.match((await (await plan.request(dialog)).json()).files[0].content, /from "@\/components\/ui\/velvet-button"/)
+  assert.equal(plan.replace, false)
+  assert.equal(await planConflicts(args, read, async () => ({}), true), null)
+  assert.equal((await planConflicts(args, read, async () => ({ choice: "replace" }), true)).replace, true)
+  writeFileSync(sibling, copied.content + "\n// local edits")
+  for (const flag of ["--diff", "--overwrite", "--view", "--dry-run"]) {
+    const next = await planConflicts([...args, flag], read, () => assert.fail("unexpected prompt"), true)
+    assert.equal((await (await next.request(button)).json()).files[0].path, copied.path)
+  }
+  assert.equal(await planConflicts(args, read, async prompt => {
+    assert.match(prompt.message, /velvet-button\.tsx/)
+    assert.equal(prompt.choices[prompt.initial].title, "View diff")
+    return { choice: "cancel" }
+  }, true), null)
+  assert.equal(readFileSync(original, "utf8"), "export const Button = 1")
+  writeFileSync(sibling, "unrelated")
+  await assert.rejects(planConflicts(args, read, async prompt => {
+    assert.doesNotMatch(prompt.message, /velvet-button/)
+    assert.deepEqual(prompt.choices.map(x => x.title), ["View diff", "Backup & replace", "Replace", "Skip", "Cancel"])
+    writeFileSync(original, "new changes")
+    return { choice: "replace" }
+  }, true), /changed during review/)
+})
+
+test("upgrade review defers backups until every choice is confirmed and never reuses a backup", async t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const dir = join(cwd, "src/components/ui")
+  mkdirSync(dir, { recursive: true })
+  const button = join(dir, "button.tsx")
+  const slider = join(dir, "slider.tsx")
+  const local = Buffer.from("export const Button = 'custom'\r\n")
+  writeFileSync(button, local)
+  writeFileSync(slider, "export const Slider = 1")
+  const urls = componentUrls(["button", "slider"])
+  const args = ["add", ...urls, "--cwd", cwd]
+  const read = async url => Response.json(JSON.parse(readFileSync("public" + new URL(url).pathname, "utf8")))
+  const review = (...choices) => planConflicts(args, read, async () => ({ choice: choices.shift() }), true)
+  const output = []
+  t.mock.method(console, "log", line => output.push(line))
+  assert.equal(await review("backup", "cancel"), null)
+  assert.equal(existsSync(button + ".bak"), false)
+  const plan = await review("diff", "backup", "skip")
+  assert.match(output[0], /-export const Button = 'custom'/)
+  assert.match(output[1], /button\.tsx\.bak/)
+  assert.equal(plan.replace, true)
+  assert.equal((await (await plan.request(urls[1])).json()).files.length, 0)
+  assert.deepEqual(readFileSync(button + ".bak"), local)
+  writeFileSync(button, "another edit")
+  await review("backup", "replace")
+  assert.deepEqual(readFileSync(button + ".bak"), local)
+  assert.equal(readFileSync(button + ".1.bak", "utf8"), "another edit")
+  assert.equal(existsSync(slider + ".bak"), false)
+  assert.equal(readFileSync(slider, "utf8"), "export const Slider = 1")
+  const copy = t.mock.method(fs, "copyFileSync", () => { throw new Error("Disk full") })
+  syncBuiltinESMExports()
+  try {
+    await assert.rejects(review("backup", "replace"), /Disk full/)
+    assert.equal(readFileSync(button, "utf8"), "another edit")
+    assert.equal(readFileSync(slider, "utf8"), "export const Slider = 1")
+  } finally {
+    copy.mock.restore()
+    syncBuiltinESMExports()
+  }
+})
+
+test("mixed upgrade backs up the Velvet copy, skips its parent and leaves the original intact", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  const cwd = join(root, "web")
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const dir = join(cwd, "src/components/ui")
+  mkdirSync(dir, { recursive: true })
+  const target = join(dir, "velvet-button.tsx")
+  const original = join(dir, "button.tsx")
+  const dialog = join(dir, "alert-dialog.tsx")
+  const local = "// @velvet-cli src/components/ui/button.tsx\r\n// local edit\r\n"
+  writeFileSync(original, "original")
+  writeFileSync(target, local)
+  writeFileSync(dialog, "keep this dialog")
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+  }
+  const injected = `
+    import prompts from "${import.meta.resolve("prompts")}"
+    Object.defineProperty(process.stdin, "isTTY", { value: true })
+    prompts.inject(["backup", "skip", "cancel"])
+  `
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry + injected),
+    "--import", new URL("./engine.mjs", import.meta.url).href,
+    fileURLToPath(import.meta.resolve("shadcn")), "add", ...componentUrls(["alert-dialog"]), "--cwd", cwd,
+  ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
+  assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.equal(readFileSync(target + ".bak", "utf8"), local)
+  assert.match(readFileSync(target, "utf8"), /Button as VelvetButton/)
+  assert.equal(readFileSync(original, "utf8"), "original")
+  assert.equal(readFileSync(dialog, "utf8"), "keep this dialog")
+  assert.equal(existsSync(dialog + ".bak"), false)
 })
