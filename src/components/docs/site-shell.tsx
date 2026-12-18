@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSelectedLayoutSegment } from "next/navigation"
 import {
   BookOpenIcon,
   ComponentIcon,
@@ -62,6 +62,11 @@ function HeaderSidebarTrigger() {
 }
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
+  const segment = useSelectedLayoutSegment()
+  return segment === "starter" ? children : <DocsShell>{children}</DocsShell>
+}
+
+function DocsShell({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const { setDarkMode } = useDarkMode()
   const { presets: colorPresets, setColorMode } = useColorMode()

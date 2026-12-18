@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
 import { execFileSync, spawnSync } from "node:child_process"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
+import { templateSource } from "./starter.mjs"
 import { engineOutput } from "./terminal.mjs"
 import { createProgram } from "./commands.mjs"
 import { componentUrls, registry, missingMessage, deduplicateRegistryFetch } from "./registry.mjs"
@@ -99,6 +100,28 @@ function unconfiguredApp(t) {
   return cwd
 }
 
+test("source checkout uses local templates and installed CLI targets Velvet Git", () => {
+  const local = templateSource()
+  assert.equal(local.SHADCN_TEMPLATE_DIR, fileURLToPath(new URL("../../templates/", import.meta.url)))
+  const packaged = templateSource(new URL("./", import.meta.url))
+  assert.equal(packaged.SHADCN_TEMPLATE_DIR, "")
+  assert.equal(packaged.SHADCN_GITHUB_URL, "https://github.com/lliooly/velvet-ui.git")
+})
+
+test("all monorepo templates provide the Velvet homepage and shared UI exports", () => {
+  for (const [template, entry] of Object.entries({
+    next: "app/page.tsx", vite: "src/App.tsx", start: "src/routes/index.tsx",
+    astro: "src/pages/index.astro", "react-router": "app/routes/home.tsx",
+  })) {
+    const root = `templates/${template}-monorepo`
+    assert.match(readFileSync(join(root, "apps/web", entry), "utf8"), /VelvetExample/)
+    const config = JSON.parse(readFileSync(join(root, "apps/web/components.json"), "utf8"))
+    assert.equal(config.aliases.ui, "@workspace/ui/components")
+    const ui = JSON.parse(readFileSync(join(root, "packages/ui/package.json"), "utf8"))
+    assert.equal(ui.exports["./lib/motion"], "./src/lib/motion.tsx")
+  }
+})
+
 test("add scaffolds a selected framework and installs into the new app only", async t => {
   const cwd = temporaryDirectory(t)
   const app = join(cwd, "demo")
@@ -109,16 +132,18 @@ test("add scaffolds a selected framework and installs into the new app only", as
     run: args => {
       calls.push(args)
       if (args[0] === "init") {
-        mkdirSync(app)
+        cpSync("templates/vite-app", app, { recursive: true })
         for (const file of ["package.json", "components.json"]) writeFileSync(join(app, file), "{}")
       }
     },
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets", "--silent"], { from: "user" })
   assert.deepEqual(calls, [
-    ["init", "--template", "vite", "--name", "demo", "--no-monorepo", "--base", "base",
-      "--preset", "luma", "--yes", "--cwd", cwd, "--silent"],
-    ["add", ...componentUrls(["button", "dialog"]), "--cwd", app, "--overwrite", "--path", "widgets", "--silent"],
+    ["init", "--template", "vite", "--name", "demo", "--no-monorepo", "--cwd", cwd,
+      "--base", "base", "--preset", "luma", "--yes", "--silent"],
+    ["add", ...componentUrls(["button", "slider", "switch"]), "--cwd", app, "--overwrite", "--silent"],
+    ["add", ...componentUrls(["button", "dialog"]), "--cwd", app, "--path", "widgets", "--silent"],
   ])
+  assert.match(readFileSync(join(app, "src/App.tsx"), "utf8"), /VelvetExample as App/)
 })
 
 test("empty directory add respects cancellation, previews and project boundaries", async t => {
@@ -136,11 +161,68 @@ test("empty directory add respects cancellation, previews and project boundaries
   assert.deepEqual(calls, [])
 })
 
-test("create is an alias for init with an explicit template and name", async t => {
-  const { execute, calls } = fixture(t)
+test("create and init install the interactive starter once across framework entries", async t => {
   const cwd = temporaryDirectory(t)
-  await execute("create", "-c", cwd, "--template", "next", "--name", "demo")
-  assert.deepEqual(calls, [["init", "--base", "base", "--cwd", cwd, "--template", "next", "--name", "demo", "--preset", "luma"]])
+  for (const [template, entry] of Object.entries({
+    next: "app/page.tsx", vite: "src/App.tsx", start: "src/routes/index.tsx",
+    astro: "src/pages/index.astro", "react-router": "app/routes/home.tsx",
+  })) {
+    const app = join(cwd, template)
+    const calls = []
+    await createProgram({
+      version, interactive: false,
+      run: args => {
+        calls.push(args)
+        if (args[0] !== "init") return
+        cpSync(`templates/${template}-app`, app, { recursive: true })
+        for (const file of ["package.json", "components.json"]) writeFileSync(join(app, file), "{}")
+      },
+    }).parseAsync([template === "next" ? "init" : "create", "button", "dialog", "-c", cwd,
+      "--template", template, "--name", template], { from: "user" })
+    assert.ok(calls[0].includes("--no-monorepo"))
+    assert.deepEqual(calls[1], ["add", ...componentUrls(["button", "slider", "switch", "dialog"]), "--cwd", app, "--overwrite"])
+    const page = readFileSync(join(app, entry), "utf8")
+    assert.match(page, /VelvetExample/)
+    if (template === "astro") assert.match(page, /layouts[\s\S]*client:load/)
+    if (template === "start") assert.match(page, /createFileRoute/)
+    const source = readFileSync(join(app, entry.split("/")[0], "velvet-example.tsx"), "utf8")
+    for (const item of ["Button", "Slider", "Switch"]) assert.ok(source.includes("<" + item))
+  }
+})
+
+test("only explicit --monorepo scaffolds a workspace and targets apps/web", async t => {
+  for (const action of ["create", "init", "add"]) {
+    const cwd = temporaryDirectory(t)
+    const app = join(cwd, "demo/apps/web")
+    const calls = []
+    const answers = [{ template: "next" }, { name: "demo" }]
+    const flags = action === "add" ? [] : ["--template", "next", "--name", "demo"]
+    await createProgram({
+      version, interactive: action === "add", ask: async () => answers.shift(),
+      run: args => {
+        calls.push(args)
+        if (args[0] !== "init") return
+        cpSync("templates/next-monorepo", join(cwd, "demo"), { recursive: true })
+      },
+    }).parseAsync([action, "dialog", "-c", cwd, "--monorepo", ...flags], { from: "user" })
+    assert.ok(calls[0].includes("--monorepo"))
+    assert.ok(!calls[0].includes("--no-monorepo"))
+    assert.deepEqual(calls[1], ["add", ...componentUrls(["button", "slider", "switch", "dialog"]), "--cwd", app, "--overwrite"])
+    const source = readFileSync(join(app, "app/velvet-example.tsx"), "utf8")
+    assert.ok(source.includes("@workspace/ui/components/button"))
+    assert.ok(!source.includes("@/components/ui/"))
+  }
+})
+
+test("existing project pages are never replaced by the starter", async t => {
+  const cwd = unconfiguredApp(t)
+  const page = join(cwd, "src/App.tsx")
+  mkdirSync(join(cwd, "src"))
+  writeFileSync(page, "my page")
+  const { execute, calls } = fixture(t)
+  await execute("init", "--template", "vite", "-c", cwd)
+  assert.equal(calls.length, 1)
+  assert.equal(readFileSync(page, "utf8"), "my page")
 })
 
 test("first add confirms once, initializes the selected app and preserves add flags", async t => {
@@ -388,7 +470,7 @@ test("the installed shadcn engine reads each Velvet JSON once per preview", () =
   // Run the actual engine offline. Count requests below the adapter, using
   // the committed registry as the server response, including shared deps.
   const fixture = `
-    import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+    import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
     globalThis.fetch = async input => {

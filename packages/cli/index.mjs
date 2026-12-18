@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process"
 import { createRequire } from "node:module"
 import { fileURLToPath } from "node:url"
 import { missingMessage } from "./registry.mjs"
+import { templateSource } from "./starter.mjs"
 import { failure } from "./terminal.mjs"
 import { createProgram } from "./commands.mjs"
 
@@ -14,6 +15,7 @@ async function run(args) {
   const entry = fileURLToPath(import.meta.resolve("shadcn"))
   const adapter = new URL("./engine.mjs", import.meta.url)
   const result = spawnSync(process.execPath, ["--import", adapter.href, entry, ...args], {
+    env: args[0] === "init" ? { ...process.env, ...templateSource() } : process.env,
     stdio: ["inherit", "inherit", "inherit", "pipe"],
   })
   if (result.error) throw result.error

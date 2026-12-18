@@ -6,6 +6,7 @@ import { PRESET_STYLES } from "shadcn/preset"
 import { componentUrls, listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
 import { formatInfo, projectDirectory, projectInfo } from "./project.mjs"
+import { starterItems, writeStarter } from "./starter.mjs"
 
 const defaultPreset = "luma"
 
@@ -17,36 +18,50 @@ const templates = [
   { title: "Astro", value: "astro" },
 ]
 
-async function createApp(directory, options, { interactive, ask }, run) {
-  if (!interactive) {
+async function createApp(directory, options, { interactive, ask }, run, selected, flags) {
+  let template = options.template ?? (options.defaults ? "next" : undefined)
+  let name = options.name ?? (options.defaults ? "my-app" : undefined)
+  if (!interactive && (!template || !name)) {
     throw new Error("No package.json found. Use --cwd to select an app or run velvet-cli create --template next --name my-app.")
   }
-  const { template } = await ask({
+  template ??= (await ask({
     type: "select", name: "template", message: "Create a new Velvet project with which framework?",
     choices: templates, initial: 0,
-  })
+  })).template
   if (!template) return
+  if (!templates.some(item => item.value === template)) throw new Error("Unsupported Velvet template.")
   const validate = name => {
     if (!/^[a-z0-9][a-z0-9._-]{0,127}$/.test(name)) {
       return "Use a lowercase project name without spaces or directory separators."
     }
     return existsSync(join(directory, name)) ? "This path already exists. Choose another name." : true
   }
-  const { name } = await ask({
+  name ??= (await ask({
     type: "text", name: "name", message: "Project name", initial: "my-app", validate,
-  })
+  })).name
   if (!name) return
   const valid = validate(name)
   if (valid !== true) throw new Error(valid)
-  const args = ["init", "--template", template, "--name", name, "--no-monorepo",
-    "--base", "base", "--preset", defaultPreset, "--yes", "--cwd", directory]
-  if (options.silent) args.push("--silent")
+  const args = ["init", "--template", template, "--name", name, options.monorepo ? "--monorepo" : "--no-monorepo",
+    "--cwd", directory, ...flags]
   if (await run(args) === false) return
-  const app = join(directory, name)
+  const root = join(directory, name)
+  const app = options.monorepo ? join(root, "apps/web") : root
   if (!existsSync(join(app, "package.json")) || !existsSync(join(app, "components.json"))) {
     throw new Error("Project setup did not finish. Installation stopped.")
   }
-  return app
+  const items = options.path ? starterItems : [...starterItems, ...selected]
+  const add = ["add", ...componentUrls(items), "--cwd", app, "--overwrite"]
+  if (options.silent) add.push("--silent")
+  if (await run(add) === false) return
+  writeStarter(app, template)
+  if (options.path) {
+    const custom = ["add", ...componentUrls(selected), "--cwd", app, "--path", options.path]
+    if (options.overwrite) custom.push("--overwrite")
+    if (options.yes) custom.push("--yes")
+    if (options.silent) custom.push("--silent")
+    return run(custom)
+  }
 }
 
 function withDirectory(command) {
@@ -137,7 +152,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .option("--reinstall", "Reinstall existing UI components")
     .option("--no-reinstall", "Keep existing UI components")
     .action(async (names, options, command) => {
-      projectDirectory(options.cwd)
+      const directory = projectDirectory(options.cwd)
       let preset = options.preset ?? defaultPreset
       if (preset === true) {
         if (!interactive) throw new Error("Specify a preset, e.g. velvet-cli init --preset luma")
@@ -155,6 +170,10 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       if (options.defaults && !options.template) args.push("--template", "next")
       if (options.defaults && options.monorepo === undefined) args.push("--no-monorepo")
       const selected = names.length ? await selectNames(names, false, ui) : []
+      if (!existsSync(join(directory, "package.json")) && !existsSync(join(directory, "components.json"))) {
+        const flags = engineOptions(command, ["cwd", "name", "template", "monorepo", "defaults", "preset"])
+        return createApp(directory, options, ui, run, selected, ["--base", "base", "--preset", preset, ...flags])
+      }
       return run(["init", ...componentUrls(selected), ...args])
     })
 
@@ -210,6 +229,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .option("-y, --yes", "Skip confirmation")
     .option("-o, --overwrite", "Overwrite existing files")
     .option("-p, --path <path>", "Destination for components")
+    .option("--monorepo", "Create a monorepo when starting a new project")
     .option("-a, --all", "Install all Velvet registry items")
     .option("-s, --silent", "Mute output")
     .option("--dry-run", "Preview changes without writing files")
@@ -218,6 +238,9 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .addHelpText("after", "\nExamples:\n  velvet-cli add stack-trace code-block\n  velvet-cli add button --dry-run")
     .action(async (names, options, command) => {
       const directory = projectDirectory(options.cwd)
+      if (options.monorepo && (existsSync(join(directory, "package.json")) || existsSync(join(directory, "components.json")))) {
+        throw new Error("--monorepo is for new projects. In an existing workspace use add -c apps/web.")
+      }
       const selected = await selectNames(names, options.all, ui)
       if (!selected.length) return
       const urls = componentUrls(selected)
@@ -227,10 +250,9 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
           throw new Error("Preview requires components.json. Run velvet-cli init first. No files written.")
         }
         if (!existsSync(join(directory, "package.json"))) {
-          const app = await createApp(directory, options, ui, run)
-          if (!app) return
-          // Replace the template's starter UI only in the newly created app.
-          return run(["add", ...urls, "--cwd", app, "--overwrite", ...engineOptions(command, ["cwd", "all", "overwrite"])])
+          const flags = ["--base", "base", "--preset", defaultPreset, "--yes"]
+          if (options.silent) flags.push("--silent")
+          return createApp(directory, options, ui, run, selected, flags)
         }
         if (!options.yes) {
           if (!interactive) throw new Error("Run velvet-cli init first or use add --yes to initialize this project.")
@@ -248,7 +270,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
         if (await run(["init", ...init]) === false) return
         if (!existsSync(config)) throw new Error("Initialization did not create components.json. Installation stopped.")
       }
-      return run(["add", ...urls, ...engineOptions(command, ["all"])])
+      return run(["add", ...urls, ...engineOptions(command, ["all", "monorepo"])])
     })
 
   program.action(async () => {
