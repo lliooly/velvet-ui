@@ -1,15 +1,16 @@
 // Adapted from shadcn's registry/src/{registry/resolver,add-components}.ts
 // and shadcn/src/commands/init.ts. MIT, see LICENSE-shadcn.md.
-import { existsSync, readFileSync, readdirSync, unlinkSync } from "node:fs"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join, relative } from "node:path"
 import prompts from "prompts"
 import { dependency, upstream } from "./upstream.mjs"
 import { collectItems, listItems, viewItem } from "./registry.mjs"
-import { preflightInit } from "./preflight.mjs"
+import { preflightAdd, preflightInit } from "./preflight.mjs"
 import { loadPreset } from "./preset.mjs"
 import { planConflicts, verifyPlan } from "./conflicts.mjs"
 import { writeSource } from "./source.mjs"
 import { projectRoot } from "./backups.mjs"
+import { dependencyFiles, withRollback } from "./rollback.mjs"
 import { scaffold } from "./scaffold.mjs"
 import { printPreview } from "./terminal.mjs"
 
@@ -64,7 +65,7 @@ async function installedNames(config) {
 }
 
 // Adapted from processCss in shadcn/src/utils/dry-run.ts (MIT).
-async function previewCss(tree, config) {
+async function previewCss(tree, config, tailwindVersion) {
   const target = config.resolvedPaths.tailwindCss
   const hasCss = Object.keys(tree.css ?? {}).length > 0
   const modes = Object.values(tree.cssVars ?? {})
@@ -74,7 +75,7 @@ async function previewCss(tree, config) {
   let incoming = current ?? ""
   if (modes.length) {
     incoming = await transformCssVars(incoming, tree.cssVars, config, {
-      tailwindVersion: await getProjectTailwindVersionFromConfig(config),
+      tailwindVersion,
       tailwindConfig: tree.tailwind?.config,
       overwriteCssVars: false,
     })
@@ -87,35 +88,36 @@ async function previewCss(tree, config) {
   }
 }
 
-async function apply(tree, config, plan, configs, options) {
+async function apply(tree, config, plan, configs, options, appDir, tailwindVersion) {
   const silent = { silent: true }
-  const tailwindVersion = await getProjectTailwindVersionFromConfig(config)
-  await updateDependencies(tree.dependencies, tree.devDependencies, config, { ...silent, interactive: false })
-  await updateTailwindConfig(tree.tailwind?.config, config, { ...silent, tailwindVersion })
-  verifyPlan(plan, projectRoot(config.resolvedPaths.cwd))
-  const written = []
+  const { cwd, tailwindCss, tailwindConfig } = config.resolvedPaths
+  const root = projectRoot(cwd)
   try {
-    for (const [path, { original, content }] of configs) {
-      if ((existsSync(path) ? readFileSync(path, "utf8") : null) !== original) throw new Error(`${path} changed during setup.`)
-      writeSource(path, content)
-      written.push({ target: path, current: original })
-    }
-    for (const { target, status, incoming, current } of plan) {
-      if (status !== "Create" && status !== "Update") continue
-      writeSource(target, incoming)
-      written.push({ target, current })
-    }
-    // Write CSS last, after component files and dependencies are in place.
-    await updateCss(tree.css, config, {
-      ...silent, cssVars: tree.cssVars, tailwindVersion, tailwindConfig: tree.tailwind?.config,
-      cleanupDefaultNextStyles: Boolean(options.id), overwriteCssVars: options.action === "init",
+    await withRollback(root, async track => {
+      if (tree.dependencies?.length || tree.devDependencies?.length) {
+        await track(dependencyFiles(root, cwd, appDir), () =>
+          updateDependencies(tree.dependencies, tree.devDependencies, config, { ...silent, interactive: false }))
+      }
+      if (tree.tailwind?.config && tailwindVersion !== "v4") {
+        await track([tailwindConfig], () =>
+          updateTailwindConfig(tree.tailwind.config, config, { ...silent, tailwindVersion }))
+      }
+      verifyPlan(plan, root)
+      for (const [path, { original }] of configs) {
+        if ((existsSync(path) ? readFileSync(path, "utf8") : null) !== original) throw new Error(`${path} changed during setup.`)
+      }
+      const writes = plan.filter(file => file.status === "Create" || file.status === "Update")
+      await track([...configs.keys(), ...writes.map(file => file.target)], () => {
+        for (const [path, { content }] of configs) writeSource(path, content)
+        for (const { target, incoming } of writes) writeSource(target, incoming)
+      })
+      if (tailwindCss && (Object.keys(tree.css ?? {}).length || Object.keys(tree.cssVars ?? {}).length)) {
+        await track([tailwindCss], () => updateCss(tree.css, config, {
+          ...silent, cssVars: tree.cssVars, tailwindVersion, tailwindConfig: tree.tailwind?.config,
+          cleanupDefaultNextStyles: Boolean(options.id), overwriteCssVars: options.action === "init",
+        }))
+      }
     })
-  } catch (error) {
-    for (const { target, current } of written.reverse()) {
-      if (current === null) unlinkSync(target)
-      else writeSource(target, current)
-    }
-    throw error
   } finally {
     explorer.clearCaches()
   }
@@ -176,6 +178,10 @@ export function createInstaller() {
     }
     if (init) payload.unshift(preset)
     const tree = await resolveTree(payload, config)
+    const tailwindVersion = tree.tailwind?.config || Object.keys(tree.cssVars ?? {}).length
+      ? await getProjectTailwindVersionFromConfig(main)
+      : undefined
+    if (!init) preflightAdd(tree, main, tailwindVersion, preview)
     if (!main.tailwind.cssVariables) preset ??= await loadPreset(options)
     const plan = await planConflicts(tree.files, config, {
       presetPaths: new Set(init ? preset.files?.map(file => file.path) : []),
@@ -183,13 +189,13 @@ export function createInstaller() {
     })
     if (!plan) return false
     if (preview) {
-      const css = await previewCss(tree, main)
+      const css = await previewCss(tree, main, tailwindVersion)
       await printPreview(css ? [...plan, css] : plan, tree, options)
       return true
     }
     if (!init && plan.length && plan.every(file => file.status === "Kept")) return false
     if (!silent) console.log("◇ Installing packages and applying source changes")
-    await apply(tree, main, plan, configs, options)
+    await apply(tree, main, plan, configs, options, cwd, tailwindVersion)
     if (!silent) {
       for (const file of plan) console.log(`  ${file.status.padEnd(10)} ${relative(cwd, file.target)}`)
       if (init) console.log("✓ Velvet UI is ready.")

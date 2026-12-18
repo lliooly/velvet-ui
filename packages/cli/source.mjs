@@ -1,6 +1,6 @@
 import { lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs"
 import { randomUUID } from "node:crypto"
-import { dirname, join, sep } from "node:path"
+import { dirname, isAbsolute, join, sep } from "node:path"
 
 function directory(path) {
   const stat = lstatSync(path, { throwIfNoEntry: false })
@@ -9,7 +9,10 @@ function directory(path) {
 }
 
 // Refuse symlinks in every path segment, including dangling destinations.
-export function readSource(root, file) {
+export function checkSourcePath(root, file) {
+  if (!file || isAbsolute(file) || file.split(sep).includes("..")) {
+    throw new Error(`Invalid path outside the project: ${file}`)
+  }
   let dir = root
   for (const part of file.split(sep).slice(0, -1)) {
     dir = join(dir, part)
@@ -19,7 +22,12 @@ export function readSource(root, file) {
   const stat = lstatSync(path, { throwIfNoEntry: false })
   if (!stat) return null
   if (!stat.isFile()) throw new Error(`Expected a regular file: ${path}`)
-  return readFileSync(path)
+  return path
+}
+
+export function readSource(root, file) {
+  const path = checkSourcePath(root, file)
+  return path ? readFileSync(path) : null
 }
 
 export function writeSource(path, data) {

@@ -1,11 +1,53 @@
 // Adapted from shadcn/src/preflights/preflight-init.ts (MIT, see LICENSE-shadcn.md).
-import { existsSync, statSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { accessSync, constants, existsSync, statSync } from "node:fs"
+import { join, relative, resolve } from "node:path"
+import { checkSourcePath } from "./source.mjs"
+import { projectRoot } from "./backups.mjs"
 import { upstream } from "./upstream.mjs"
 
 const { getRawConfig } = upstream("get-config")
 const { getProjectInfo, getProjectConfig } = upstream("get-project-info")
 const { isMonorepoRoot, getMonorepoTargets } = upstream("get-monorepo-info")
+
+// getConfig already resolves the import aliases. Check the actual destinations
+// after workspace routing and --path overrides, before any conflict prompts.
+export function checkDestinations(root, cwd, paths, customPath) {
+  for (const path of paths) {
+    try {
+      checkSourcePath(root, relative(root, resolve(cwd, path)))
+    } catch (error) {
+      const hint = customPath ? "--path and the configured aliases" : "aliases in components.json"
+      throw new Error(`${error.message} Check ${hint} in ${cwd}.`, { cause: error })
+    }
+  }
+}
+
+export function preflightAdd(tree, config, tailwindVersion, preview) {
+  const { cwd, tailwindCss, tailwindConfig } = config.resolvedPaths
+  const root = projectRoot(cwd)
+  function requireFile(target, key) {
+    try {
+      if (!target || !checkSourcePath(root, relative(root, target))) {
+        throw new Error(`Cannot find ${target || key}.`)
+      }
+      accessSync(target, preview ? constants.R_OK : constants.R_OK | constants.W_OK)
+    } catch (error) {
+      throw new Error(`${error.message} Check ${key} in ${join(cwd, "components.json")}.`, { cause: error })
+    }
+  }
+  if (tree.dependencies?.length || tree.devDependencies?.length) {
+    const manifest = join(cwd, "package.json")
+    if (!checkSourcePath(root, relative(root, manifest))) {
+      throw new Error(`Cannot find ${manifest}. Check the package directory before installing dependencies.`)
+    }
+  }
+  if (Object.keys(tree.css ?? {}).length || Object.keys(tree.cssVars ?? {}).length) {
+    requireFile(tailwindCss, "tailwind.css")
+  }
+  if (tree.tailwind?.config && tailwindVersion !== "v4") {
+    requireFile(tailwindConfig, "tailwind.config")
+  }
+}
 
 export async function preflightInit(cwd, { silent, shared = false } = {}) {
   const errors = []

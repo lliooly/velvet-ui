@@ -1,6 +1,7 @@
 // Adapted from shadcn/src/templates/create-template.ts (MIT, see LICENSE-shadcn.md).
 import path from "node:path"
 import { dependency, upstream } from "./upstream.mjs"
+import { dependencyFiles, withRollback } from "./rollback.mjs"
 import { withTemplate } from "./templates.mjs"
 
 const { parsePnpmWorkspacePackages } = upstream("get-monorepo-info")
@@ -144,6 +145,16 @@ export async function scaffold({ cwd, name, id, monorepo }) {
   await adaptWorkspaceConfig(projectPath, packageManager)
   const manifest = path.join(projectPath, "package.json")
   await fs.writeJson(manifest, { ...await fs.readJson(manifest), name }, { spaces: 2 })
-  await execa(packageManager, ["install", ...getInstallArgs(packageManager)], { cwd: projectPath })
+  const directories = [projectPath]
+  if (monorepo) {
+    for (const folder of ["apps", "packages"]) {
+      const parent = path.join(projectPath, folder)
+      for (const entry of await fs.readdir(parent, { withFileTypes: true })) {
+        if (entry.isDirectory()) directories.push(path.join(parent, entry.name))
+      }
+    }
+  }
+  await withRollback(projectPath, track => track(dependencyFiles(...directories), () =>
+    execa(packageManager, ["install", ...getInstallArgs(packageManager)], { cwd: projectPath })))
   return monorepo ? path.join(projectPath, "apps/web") : projectPath
 }

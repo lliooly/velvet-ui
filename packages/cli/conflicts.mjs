@@ -1,4 +1,5 @@
 import { readSource } from "./source.mjs"
+import { checkDestinations } from "./preflight.mjs"
 import { basename, dirname, join, relative, resolve } from "node:path"
 import prompts from "prompts"
 import { projectRoot, saveBackups } from "./backups.mjs"
@@ -193,6 +194,7 @@ export async function planConflicts(files, config, options, ask = prompts, inter
   const contexts = new Map()
   for (const [owner, group] of groups) {
     const context = await prepareFiles(group, owner, path, options.presetPaths)
+    checkDestinations(project, owner.resolvedPaths.cwd, context.filePaths, path)
     group.forEach((file, index) => contexts.set(file, { context, index }))
   }
 

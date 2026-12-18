@@ -11,6 +11,8 @@ import { encodeTemplate, templateFiles } from "../../scripts/templates.mjs"
 import { backupIds, saveBackups } from "./backups.mjs"
 import { planConflicts, rewriteFile, sameSource } from "./conflicts.mjs"
 import { createInstaller } from "./engine.mjs"
+import { withRollback } from "./rollback.mjs"
+import { preflightAdd } from "./preflight.mjs"
 import { printPreview } from "./terminal.mjs"
 import { upstream } from "./upstream.mjs"
 import { createProgram } from "./commands.mjs"
@@ -1247,4 +1249,152 @@ test("preview includes dev dependencies and matches installed global styles with
   assert.equal(existsSync(join(root, "called")), true)
   assert.equal(view.split("│ Update src/app/globals.css\n")[1].split("\n└")[0], readFileSync(stylesheet, "utf8"))
   assert.match(add("--diff", "globals.css"), /No changes/)
+})
+
+test("failed dependency install restores workspace manifests and binary locks and removes new locks", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  cpSync("templates/next-monorepo", root, { recursive: true })
+  writeFileSync(join(root, "bun.lockb"), Buffer.from([255, 0, 128]))
+  writeFileSync(join(root, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n")
+  const originals = ["package.json", "packages/ui/package.json", "pnpm-lock.yaml", "bun.lockb", "pnpm-workspace.yaml"]
+    .map(path => [path, readFileSync(join(root, path))])
+  const script = `#!/bin/sh
+    echo '{}' > package.json
+    echo '{}' > ../../package.json
+    echo partial > ../../pnpm-lock.yaml
+    echo partial > ../../bun.lockb
+    echo partial > ../../pnpm-workspace.yaml
+    echo partial > yarn.lock
+    echo partial > ../../package-lock.json
+    echo failed-install >&2
+    exit 1
+  `
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) writeFileSync(join(root, manager), script, { mode: 0o755 })
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry),
+    "packages/cli/index.mjs", "add", "button", "-c", join(root, "apps/web"),
+  ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
+  assert.equal(result.status, 1, result.stdout)
+  assert.match(result.stderr, /failed-install/)
+  for (const [path, original] of originals) assert.deepEqual(readFileSync(join(root, path)), original, path)
+  for (const path of ["packages/ui/yarn.lock", "package-lock.json", "packages/ui/src/components/ui/button.tsx"]) {
+    assert.equal(existsSync(join(root, path)), false, path)
+  }
+})
+
+test("a partial CSS write restores package changes, overwritten source and CSS", { skip: process.platform === "win32" }, t => {
+  const root = temporaryDirectory(t)
+  const cwd = join(root, "web")
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  mkdirSync(join(cwd, "src/app"), { recursive: true })
+  mkdirSync(join(cwd, "src/components/ui"), { recursive: true })
+  writeFileSync(join(cwd, "src/app/globals.css"), '@import "tailwindcss";\n')
+  writeFileSync(join(cwd, "src/components/ui/button.tsx"), "// local\r\n")
+  const originals = ["package.json", "components.json", "src/app/globals.css", "src/components/ui/button.tsx"]
+    .map(path => [path, readFileSync(join(cwd, path))])
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\necho ' ' >> package.json\necho installed > package-lock.json\n", { mode: 0o755 })
+  }
+  const injected = `
+    import { promises } from "node:fs"
+    const write = promises.writeFile
+    promises.writeFile = async (path, ...args) => {
+      if (!String(path).endsWith("globals.css")) return write(path, ...args)
+      await write(path, "partial")
+      throw new Error("CSS disk full")
+    }
+  `
+  const result = spawnSync(process.execPath, [
+    "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry + injected),
+    "packages/cli/index.mjs", "init", "button", "--force", "--rtl", "-c", cwd,
+  ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
+  assert.equal(result.status, 1, result.stdout)
+  assert.match(result.stderr, /CSS disk full/)
+  for (const [path, original] of originals) assert.deepEqual(readFileSync(join(cwd, path)), original, path)
+  assert.equal(existsSync(join(cwd, "package-lock.json")), false)
+  assert.equal(existsSync(join(cwd, "src/lib/utils.ts")), false)
+})
+
+test("rollback preserves later edits and recovers other files even when one cannot be restored", async t => {
+  const root = temporaryDirectory(t)
+  const config = join(root, "tailwind.config.ts")
+  const source = join(root, "button.tsx")
+  const lock = join(root, "yarn.lock")
+  writeFileSync(config, "original")
+  writeFileSync(source, "before")
+  await assert.rejects(withRollback(root, async track => {
+    await track([config, source, lock], () => {
+      writeFileSync(config, "updated")
+      writeFileSync(source, "generated")
+      writeFileSync(lock, "new")
+    })
+    writeFileSync(source, "later edit")
+    throw new Error("Failed to update CSS")
+  }), /Failed to update CSS\nRollback incomplete.*\n.*button\.tsx/)
+  assert.equal(readFileSync(config, "utf8"), "original")
+  assert.equal(readFileSync(source, "utf8"), "later edit")
+  assert.equal(existsSync(lock), false)
+})
+
+test("add checks required styles before package installation, including previews and shared UI", async t => {
+  const root = temporaryDirectory(t)
+  cpSync("templates/next-monorepo", root, { recursive: true })
+  const cwd = join(root, "apps/web")
+  const ui = join(root, "packages/ui")
+  const css = join(ui, "src/styles/globals.css")
+  fs.renameSync(css, css + ".moved")
+  const item = {
+    name: "sample", type: "registry:ui",
+    cssVars: { light: { sample: "red" } },
+    files: [{ path: "ui/sample.tsx", type: "registry:ui", content: "export const Sample = 1" }],
+  }
+  t.mock.method(globalThis, "fetch", async () => Response.json(item))
+  const install = createInstaller()
+  for (const flags of [{}, { dryRun: true }, { diff: true }, { view: true }]) {
+    await assert.rejects(install({ action: "add", cwd, names: ["sample"], silent: true, ...flags }), error => {
+      assert.ok(error.message.includes(css))
+      assert.ok(error.message.includes(join(ui, "components.json")))
+      assert.match(error.message, /tailwind\.css/)
+      return true
+    })
+  }
+  assert.equal(existsSync(css), false)
+  assert.equal(existsSync(join(ui, "src/components/ui/sample.tsx")), false)
+  assert.equal(existsSync(join(root, ".velvet")), false)
+})
+
+test("add validates actual aliases and custom paths without requiring unused CSS or existing directories", async t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const blocker = join(cwd, "src/components")
+  fs.renameSync(blocker, blocker + ".moved")
+  writeFileSync(blocker, "local file")
+  const item = {
+    name: "sample", type: "registry:ui",
+    files: [{ path: "ui/sample.tsx", type: "registry:ui", content: "export const Sample = 1" }],
+  }
+  t.mock.method(globalThis, "fetch", async () => Response.json(item))
+  const install = createInstaller()
+  const options = { action: "add", cwd, names: ["sample"], silent: true }
+  await assert.rejects(install(options), /Expected a directory.*aliases in components.json/)
+  await assert.rejects(install({ ...options, path: "../outside" }), /outside the project.*--path/)
+  await install({ ...options, path: "src/widgets" })
+  assert.equal(readFileSync(blocker, "utf8"), "local file")
+  assert.ok(existsSync(join(cwd, "src/widgets/sample.tsx")))
+  assert.equal(existsSync(join(cwd, "src/app/globals.css")), false)
+})
+
+test("add checks manifest and Tailwind config only when needed", t => {
+  const cwd = temporaryDirectory(t)
+  const config = { resolvedPaths: { cwd, tailwindConfig: join(cwd, "tailwind.config.ts") } }
+  const tree = { tailwind: { config: { theme: {} } } }
+  assert.doesNotThrow(() => preflightAdd({}, config, "v3"))
+  assert.doesNotThrow(() => preflightAdd(tree, config, "v4"))
+  assert.throws(() => preflightAdd(tree, config, "v3"), /tailwind.config.ts.*components.json/)
+  assert.throws(() => preflightAdd({ devDependencies: ["tool"] }, config), /package.json/)
+  writeFileSync(join(cwd, "package.json"), "{}")
+  writeFileSync(config.resolvedPaths.tailwindConfig, "export default {}")
+  assert.doesNotThrow(() => preflightAdd({ ...tree, dependencies: ["runtime"] }, config, "v3"))
 })
