@@ -1398,3 +1398,154 @@ test("add checks manifest and Tailwind config only when needed", t => {
   writeFileSync(config.resolvedPaths.tailwindConfig, "export default {}")
   assert.doesNotThrow(() => preflightAdd({ ...tree, dependencies: ["runtime"] }, config, "v3"))
 })
+
+function reinitFixture(t, mono = false) {
+  const root = temporaryDirectory(t)
+  const project = join(root, "project")
+  cpSync(mono ? "templates/next-monorepo" : "templates/vite-app", project, { recursive: true })
+  const cwd = mono ? join(project, "apps/web") : project
+  if (!mono) {
+    const config = JSON.parse(readFileSync("components.json"))
+    config.tailwind.css = "src/index.css"
+    writeFileSync(join(cwd, "components.json"), JSON.stringify(config))
+  }
+  const dir = join(mono ? join(project, "packages/ui") : project, "src/components/ui")
+  mkdirSync(dir, { recursive: true })
+  const button = join(dir, "button.tsx")
+  writeFileSync(button, "// local button")
+  writeFileSync(join(dir, "local-only.tsx"), "// local only")
+  for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
+    writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+  }
+  function init(answers, ...args) {
+    const injected = answers === null ? "" : `
+      import prompts from "${import.meta.resolve("prompts")}"
+      Object.defineProperty(process.stdin, "isTTY", { value: true })
+      const answers = [${answers}]
+      prompts.prompts.confirm = async question => {
+        console.error("ASK", question.name, question.initial)
+        const value = answers.shift()
+        if (value instanceof Error) throw value
+        return value ?? question.initial
+      }
+      prompts.prompts.select = async () => answers.shift()
+    `
+    const result = spawnSync(process.execPath, [
+      "--import", "data:text/javascript," + encodeURIComponent(offlineRegistry + injected),
+      "packages/cli/index.mjs", "init", "-c", cwd, ...args,
+    ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root, CI: "" } })
+    assert.equal(result.status, 0, result.stderr + result.stdout)
+    return result
+  }
+  return { init, project, button, cwd }
+}
+
+test("interactive reinit defaults to keeping components and cancellation stops setup", { skip: process.platform === "win32" }, t => {
+  const { init, button, cwd } = reinitFixture(t)
+  const before = readFileSync(join(cwd, "components.json"))
+  const cancelled = init('true, new Error("cancel")')
+  assert.doesNotMatch(cancelled.stderr, /GET /)
+  assert.deepEqual(readFileSync(join(cwd, "components.json")), before)
+  const result = init("true")
+  assert.match(result.stderr, /ASK proceed false\nASK reinstall false/)
+  assert.doesNotMatch(result.stderr, /GET \/r\//)
+  assert.match(result.stdout, /Velvet UI is ready/)
+  assert.equal(readFileSync(button, "utf8"), "// local button")
+})
+
+test("interactive reinit lists matching shared UI components and supports backup and replace", { skip: process.platform === "win32" }, t => {
+  const { init, project, button } = reinitFixture(t, true)
+  const result = init('true, true, "backup"')
+  assert.match(result.stdout, /selected for reinstallation:\n  button\n/)
+  assert.equal(result.stderr.match(/GET \/r\/button.json/g)?.length, 1)
+  assert.doesNotMatch(result.stderr, /local-only/)
+  const [batch] = backupBatches(project)
+  assert.equal(readFileSync(join(batch, "packages/ui/src/components/ui/button.tsx"), "utf8"), "// local button")
+  assert.notEqual(readFileSync(button, "utf8"), "// local button")
+})
+
+test("explicit reinit flags and scripts skip the reinstall prompt", { skip: process.platform === "win32" }, t => {
+  const { init, button } = reinitFixture(t)
+  const keep = init("true", "--force", "--no-reinstall")
+  assert.doesNotMatch(keep.stderr, /ASK|GET \/r\//)
+  const script = init(null, "--force")
+  assert.doesNotMatch(script.stderr, /GET \/r\//)
+  const reinstall = init('"skip"', "--force", "--reinstall")
+  assert.doesNotMatch(reinstall.stderr, /ASK/)
+  assert.match(reinstall.stderr, /GET \/r\/button.json/)
+  assert.equal(readFileSync(button, "utf8"), "// local button")
+})
+
+test("offline component names match the library and ship with the CLI", () => {
+  const catalog = JSON.parse(readFileSync("src/components/ui/registry.json"))
+  const names = catalog.items.filter(item => item.type === "registry:ui").map(item => item.name).sort()
+  assert.deepEqual(JSON.parse(readFileSync("packages/cli/ui-names.json")), names)
+  assert.ok(JSON.parse(readFileSync("packages/cli/package.json")).files.includes("ui-names.json"))
+})
+
+test("offline info detects all five frameworks and distinguishes installed versions from declarations", async t => {
+  const { projectInfo } = await import("./project.mjs")
+  const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("unexpected registry request"))
+  for (const [app, name, pkg] of [
+    ["next", "next-app", "next"], ["vite", "vite", "vite"], ["astro", "astro", "astro"],
+    ["start", "tanstack-start", "@tanstack/react-start"], ["react-router", "react-router", "react-router"],
+  ]) {
+    const cwd = temporaryDirectory(t)
+    cpSync("templates/" + app + "-app", cwd, { recursive: true })
+    const manifest = JSON.parse(readFileSync(join(cwd, "package.json")))
+    const info = await projectInfo(cwd, version)
+    assert.equal(info.frameworkName, name)
+    assert.equal(info.frameworkVersion, manifest.dependencies?.[pkg] ?? manifest.devDependencies?.[pkg])
+    assert.equal(info.frameworkVersionSource, "declared")
+    assert.ok(info.warnings.some(message => message.includes("No components.json")))
+    const installed = join(cwd, "node_modules", pkg)
+    mkdirSync(installed, { recursive: true })
+    writeFileSync(join(installed, "package.json"), JSON.stringify({ name: pkg, version: "1.2.3" }))
+    const result = await projectInfo(cwd, version)
+    assert.equal(result.frameworkVersion, "1.2.3")
+    assert.equal(result.frameworkVersionSource, "installed")
+  }
+  assert.equal(fetch.mock.callCount(), 0)
+})
+
+test("info reports resolved shared paths and deduplicates local UI names in text and JSON", t => {
+  const root = temporaryDirectory(t)
+  cpSync("templates/next-monorepo", root, { recursive: true })
+  const cwd = join(root, "apps/web")
+  const ui = join(root, "packages/ui/src/components/ui")
+  mkdirSync(ui, { recursive: true })
+  for (const name of ["button.tsx", "velvet-button.tsx", "velvet-dialog.jsx", "my-custom.tsx", "slider.test.tsx", "alert.css"]) {
+    writeFileSync(join(ui, name), "// local")
+  }
+  const info = JSON.parse(run("info", "-c", cwd, "--json"))
+  assert.equal(info.project, "web")
+  assert.equal(info.aliases.ui, "@workspace/ui/components/ui")
+  assert.equal(info.resolvedPaths.ui, ui)
+  assert.equal(info.resolvedPaths.tailwindCss, join(root, "packages/ui/src/styles/globals.css"))
+  assert.deepEqual(info.components, ["button", "dialog"])
+  assert.deepEqual(info.warnings, [])
+  const text = run("info", "-c", cwd)
+  assert.match(text, /Framework: Next.js/)
+  assert.ok(text.includes(ui))
+  assert.match(text, /Installed UI components \(2\):\n  button, dialog/)
+})
+
+test("info preserves diagnostics for invalid JSON, missing CSS and unresolved aliases", t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  const path = join(cwd, "components.json")
+  writeFileSync(path, "{")
+  const broken = JSON.parse(run("info", "-c", cwd, "--json"))
+  assert.match(broken.warnings.join("\n"), /Cannot read .*components.json/)
+  assert.ok(broken.packages.react)
+  const config = JSON.parse(readFileSync("components.json"))
+  config.aliases.ui = "@unknown/ui"
+  writeFileSync(path, JSON.stringify(config))
+  const info = JSON.parse(run("info", "-c", cwd, "--json"))
+  assert.equal(info.aliases.ui, "@unknown/ui")
+  assert.match(info.warnings.join("\n"), /CSS file not found/)
+  assert.match(info.warnings.join("\n"), /Could not inspect component paths/)
+  assert.deepEqual(info.components, [])
+  writeFileSync(join(cwd, "package.json"), "{")
+  assert.match(JSON.parse(run("info", "-c", cwd, "--json")).warnings.join("\n"), /Cannot read .*package.json/)
+})

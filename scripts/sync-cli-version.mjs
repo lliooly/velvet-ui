@@ -10,3 +10,8 @@ if (!version || JSON.parse(updated).version !== version) {
 }
 if (source !== updated) writeFileSync(cli, updated)
 console.log(`velvet-cli@${version}`)
+
+// Keep offline component discovery aligned with this version of the library.
+const { items } = JSON.parse(readFileSync(new URL("../src/components/ui/registry.json", import.meta.url), "utf8"))
+const names = items.filter(item => item.type === "registry:ui").map(item => item.name).sort()
+writeFileSync(new URL("ui-names.json", cli), JSON.stringify(names, null, 2) + "\n")

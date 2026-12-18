@@ -1,10 +1,11 @@
 // Adapted from shadcn's registry/src/{registry/resolver,add-components}.ts
 // and shadcn/src/commands/init.ts. MIT, see LICENSE-shadcn.md.
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join, relative } from "node:path"
 import prompts from "prompts"
 import { dependency, upstream } from "./upstream.mjs"
 import { collectItems, listItems, viewItem } from "./registry.mjs"
+import { localUiNames } from "./project.mjs"
 import { preflightAdd, preflightInit } from "./preflight.mjs"
 import { loadPreset } from "./preset.mjs"
 import { planConflicts, verifyPlan } from "./conflicts.mjs"
@@ -56,12 +57,10 @@ async function configure(cwd, project, preset, options, configs) {
 }
 
 async function installedNames(config) {
-  const dir = config.resolvedPaths.ui
-  if (!existsSync(dir)) return []
-  const available = new Set((await listItems()).map(item => item.name))
-  return readdirSync(dir).filter(file => /\.[jt]sx$/.test(file))
-    .map(file => file.replace(/\.[jt]sx$/, "").replace(/^velvet-/, ""))
-    .filter(name => available.has(name))
+  const local = localUiNames(config.resolvedPaths.ui)
+  if (!local.size) return []
+  return (await listItems()).filter(item => item.type === "registry:ui" && local.has(item.name))
+    .map(item => item.name)
 }
 
 // Adapted from processCss in shadcn/src/utils/dry-run.ts (MIT).
@@ -143,12 +142,23 @@ export function createInstaller() {
     let cwd = options.cwd
     const configs = new Map()
     const names = [...(options.names ?? [])]
-    if (init && !id && existsSync(join(cwd, "components.json")) && !options.force) {
+    const reinitializing = init && !id && existsSync(join(cwd, "components.json"))
+    if (reinitializing && !options.force) {
       if (!process.stdin.isTTY) throw new Error("components.json already exists. Use velvet-cli init --force to replace it.")
       const { proceed } = await prompts({ type: "confirm", name: "proceed", message: "Replace components.json?", initial: false })
       if (!proceed) return false
     }
     let project = init && !id ? await preflightInit(cwd, { silent }) : null
+    let reinstall = options.reinstall
+    if (reinitializing && reinstall === undefined && !options.defaults && !options.yes &&
+        !silent && process.stdin.isTTY && !process.env.CI) {
+      const answer = await prompts({
+        type: "confirm", name: "reinstall", initial: false,
+        message: "Would you like to re-install existing UI components?",
+      })
+      if (answer.reinstall === undefined) return false
+      reinstall = answer.reinstall
+    }
     if (!silent && !preview) console.log("◇ Resolving Velvet components")
     if (init && !id && (options.template || options.defaults)) names.push("button")
     // Resolve every requested item before scaffolding or modifying the project.
@@ -172,9 +182,13 @@ export function createInstaller() {
         if (workspace[key].resolvedPaths.cwd === main.resolvedPaths.cwd) workspace[key] = main
       }
     }
-    if (init && options.reinstall) {
-      names.push(...await installedNames(main))
-      payload = await collectItems(names, getItem)
+    if (reinitializing && reinstall) {
+      const existing = await installedNames(main)
+      if (!silent) {
+        console.log(existing.length ? "◇ UI components selected for reinstallation:" : "No matching Velvet UI components found.")
+        for (let i = 0; i < existing.length; i += 8) console.log("  " + existing.slice(i, i + 8).join(", "))
+      }
+      if (existing.length) payload = await collectItems([...names, ...existing], getItem)
     }
     if (init) payload.unshift(preset)
     const tree = await resolveTree(payload, config)

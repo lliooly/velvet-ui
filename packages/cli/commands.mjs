@@ -203,10 +203,10 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     })
 
   withDirectory(program.command("info"))
-    .description("Check local project configuration and dependencies offline")
+    .description("Inspect framework, paths, components and dependencies offline")
     .option("--json", "Print project details as JSON")
-    .action(options => {
-      const info = projectInfo(options.cwd, version)
+    .action(async options => {
+      const info = await projectInfo(options.cwd, version)
       if (options.json) return printJson(info)
       console.log(formatInfo(info))
     })
