@@ -8,6 +8,8 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 import {
   VelvetLayoutGuard,
   getDropletMotion,
+  isFocusVisible,
+  isTouchPointer,
   useLiquidInteraction,
   useVelvetLayoutEnabled,
   useVelvetMotion,
@@ -202,7 +204,7 @@ function SelectPresenceBody({
   const layoutId = React.useId()
   const [activeId, setActiveId] = React.useState<string | null>(null)
   const [popupSettled, setPopupSettled] = React.useState(false)
-  const droplet = getDropletMotion(normalizeSide(side))
+  const latchedSideRef = React.useRef<VelvetSide>(normalizeSide(side))
 
   React.useEffect(() => {
     if (isStatic) return
@@ -237,23 +239,36 @@ function SelectPresenceBody({
             data-slot="select-content"
             data-align-trigger={alignItemWithTrigger}
             onPointerLeave={() => setActiveId(null)}
-            render={
-              <motion.div
-                style={{ transformOrigin: droplet.origin }}
-                initial={isStatic ? false : droplet.initial}
-                animate={droplet.animate}
-                onAnimationComplete={() => setPopupSettled(true)}
-                exit={
-                  isStatic
-                    ? undefined
-                    : {
-                        ...droplet.exit,
-                        transition: exitTransition,
-                      }
-                }
-                transition={isStatic ? { duration: 0 } : gentle}
-              />
-            }
+            render={(popupProps, popupState) => {
+              if (open && popupState.side !== "none") {
+                latchedSideRef.current = normalizeSide(popupState.side)
+              }
+              const resolvedSide = latchedSideRef.current
+              const droplet = getDropletMotion(resolvedSide)
+
+              return (
+                <motion.div
+                  key={resolvedSide}
+                  {...(popupProps as React.ComponentProps<typeof motion.div>)}
+                  style={{
+                    ...popupProps.style,
+                    transformOrigin: `var(--transform-origin, ${droplet.origin})`,
+                  }}
+                  initial={isStatic ? false : droplet.initial}
+                  animate={droplet.animate}
+                  onAnimationComplete={() => setPopupSettled(true)}
+                  exit={
+                    isStatic
+                      ? undefined
+                      : {
+                          ...droplet.exit,
+                          transition: exitTransition,
+                        }
+                  }
+                  transition={isStatic ? { duration: 0 } : gentle}
+                />
+              )
+            }}
             className={cn(
               "relative isolate z-50 max-h-(--available-height) w-max min-w-[max(var(--anchor-width),9rem)] max-w-[min(24rem,var(--available-width))] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-3xl bg-popover/82 text-popover-foreground shadow-[0_18px_44px_-10px_rgba(0,0,0,0.22)] ring-1 ring-foreground/8 backdrop-blur-2xl outline-none dark:bg-popover/78 dark:ring-white/12",
               className
@@ -348,11 +363,15 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -368,7 +387,7 @@ function SelectItem({
           className="pointer-events-none absolute inset-0 rounded-[21px] bg-accent/90"
         />
       ) : null}
-      <SelectPrimitive.ItemText className="relative z-10 flex flex-1 shrink-0 gap-2 whitespace-nowrap">
+      <SelectPrimitive.ItemText className="relative z-10 flex flex-1 shrink-0 items-center gap-2 whitespace-nowrap">
         {children}
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
