@@ -10,18 +10,6 @@ importers:
         specifier: 12.4.2
         version: 12.4.2
 
-  packages/cli:
-    dependencies:
-      commander:
-        specifier: ^14.0.3
-        version: 14.0.3
-      prompts:
-        specifier: ^2.4.2
-        version: 2.4.2
-      shadcn:
-        specifier: 4.24.1
-        version: 4.24.1
-
 packages:
 
   '@pnpm/exe.android-arm64@12.4.2':
@@ -181,6 +169,63 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.3.3)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@fontsource-variable/dm-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/fira-code':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/geist':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/geist-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/inter':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/jetbrains-mono':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/lora':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/manrope':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource-variable/outfit':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/playfair-display':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/roboto':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/space-grotesk':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/ibm-plex-mono':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@hugeicons/core-free-icons':
+        specifier: ^4.5.0
+        version: 4.5.0
+      '@hugeicons/react':
+        specifier: ^1.1.11
+        version: 1.1.11(react@19.3.1)
+      '@phosphor-icons/react':
+        specifier: ^2.1.10
+        version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@remixicon/react':
+        specifier: ^4.9.0
+        version: 4.9.0(react@19.3.1)
+      '@tabler/icons-react':
+        specifier: ^3.59.0
+        version: 3.59.0(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -260,6 +305,18 @@ importers:
       typescript:
         specifier: ^6
         version: 6.0.3
+
+  packages/cli:
+    dependencies:
+      commander:
+        specifier: ^14.0.3
+        version: 14.0.3
+      prompts:
+        specifier: ^2.4.2
+        version: 2.4.2
+      shadcn:
+        specifier: 4.24.1
+        version: 4.24.1
 
 packages:
 
@@ -495,6 +552,56 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/dm-sans@5.3.1':
+    resolution: {integrity: sha512-0BcrkzE8zG/6tShi1iXIZ2HXRflTtgtKICxRGOOls/+oxrOhDRbDGdmHvRIe4DY6XcDVP6fukIQJGBSmNEygeg==}
+
+  '@fontsource-variable/fira-code@5.3.1':
+    resolution: {integrity: sha512-oAo260uOuppbU9jM3fHISk7EFMiV2Rl9s1Lfd5NGVS9yJIUAjdtraTTz1iCL/glrum7T8oWOuiqj2MnoSdBIrg==}
+
+  '@fontsource-variable/geist-mono@5.3.1':
+    resolution: {integrity: sha512-v56FPkAweNYp/9XlfU2pTs+8nDAKDuP8VGyXty/95BDJjEuGftAY7sWQ58C7iQF2MXM4rL2zGlpzPDIEGJWebw==}
+
+  '@fontsource-variable/geist@5.3.1':
+    resolution: {integrity: sha512-s87HOQJ5W0CjbcUleorSPFCZHs/P8i/a3Pl/OWU6U0LAKJAY01HuwVe2JRshu0agZCQnuf8SYDZDp0RuBWN38w==}
+
+  '@fontsource-variable/inter@5.3.2':
+    resolution: {integrity: sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A==}
+
+  '@fontsource-variable/jetbrains-mono@5.3.1':
+    resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
+
+  '@fontsource-variable/lora@5.3.1':
+    resolution: {integrity: sha512-kXjw7bJFMe0PThUQpjXZM7L5kX032oawElrlALrzLUSae7nVD3h0UDxDPjJXU/Cq5ZllGt04lrlIuSLdwk+KfQ==}
+
+  '@fontsource-variable/manrope@5.3.2':
+    resolution: {integrity: sha512-j5bkPIJfdCdwLbeqxTn+/eCWEA5MYDC47nQTQI55OaXT6JfjjeHZpSkFpVsEVHaZC9DU63RITWnw0UDoro6raw==}
+
+  '@fontsource-variable/outfit@5.3.1':
+    resolution: {integrity: sha512-o4c2iq5H9aqz5Rwq+JIG+HWDWms24n1FBPsAFp8r5a02iez7e6OYfv5bjpopzeDEhm+UC2k4azdkyMyFlLNfxg==}
+
+  '@fontsource-variable/playfair-display@5.3.1':
+    resolution: {integrity: sha512-mdMgIReoDsChVlJ+HMEVLtSV0TdeMA0mCQxmMuBZhPQvJ2Cz92swOUx7L+f7tgZBj+iJF51auwTsAoItvL+ehw==}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1':
+    resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
+
+  '@fontsource-variable/roboto@5.3.1':
+    resolution: {integrity: sha512-EwmnbMFAw4WSkTuo6P2UFdOxW5EEN/A2dVMWy1w22/NXbH2yo0opHgaN95lbdKYoGsWBv11LbTesm8oX42DijQ==}
+
+  '@fontsource-variable/space-grotesk@5.3.1':
+    resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
+
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
+
+  '@hugeicons/core-free-icons@4.5.0':
+    resolution: {integrity: sha512-rtYzoqplxsB+pY9FRMkSb3CC8wCQkI8yNcBv4b1323SyYbQHpghK4hn4Mg7RxvA8hPtDka0aPXnyz/iZRzCn9w==}
+
+  '@hugeicons/react@1.1.11':
+    resolution: {integrity: sha512-Y5Ric97LUUqLG90nGruzqRtmZqid1V2QvvCaTZ7bHRs8ahmHLBCVBPc01mhwNaGSiyuAwv33DMd9kkuKmHut3Q==}
+    peerDependencies:
+      react: '>=16.0.0'
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -859,6 +966,13 @@ packages:
     resolution: {integrity: sha512-gLyJlPHPZYdAk1JENA9LeHejZe1Ti77/pTeFm/nMXmQH/HFZlcS/O2XJB+L8fkbrNSqhdtlvjBVjxwUYanNH5Q==}
     engines: {node: '>=8.0.0'}
 
+  '@phosphor-icons/react@2.1.10':
+    resolution: {integrity: sha512-vt8Tvq8GLjheAZZYa+YG/pW7HDbov8El/MANW8pOAz4eGxrwhnbfrQZq0Cp4q8zBEu8NIhHdnr+r8thnfRSNYA==}
+    engines: {node: '>=10'}
+    peerDependencies:
+      react: '>= 16.8'
+      react-dom: '>= 16.8'
+
   '@radix-ui/react-compose-refs@1.1.7':
     resolution: {integrity: sha512-e6g9aoeXgkZmhXjQAgEYEfZp9Pn7xu/RquJI2SkR+QvAZy6rMP2zUcZJOXcmzAL2/arwQrx69L+3KfkJsqNG7Q==}
     peerDependencies:
@@ -1049,6 +1163,11 @@ packages:
       react-redux:
         optional: true
 
+  '@remixicon/react@4.9.0':
+    resolution: {integrity: sha512-5/jLDD4DtKxH2B4QVXTobvV1C2uL8ab9D5yAYNtFt+w80O0Ys1xFOrspqROL3fjrZi+7ElFUWE37hBfaAl6U+Q==}
+    peerDependencies:
+      react: '>=18.2.0'
+
   '@rtsao/scc@1.1.0':
     resolution: {integrity: sha512-zt6OdqaDoOnJ1ZYsCYGt9YmWzDXl4vQdKTyJev62gFhRGKdx7mcT54V9KIjg+d2wi9EXsPvAPKe7i7WjfVWB8g==}
 
@@ -1102,6 +1221,14 @@ packages:
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
+
+  '@tabler/icons-react@3.59.0':
+    resolution: {integrity: sha512-k/S/Zg63ev0F4OjJba7GmwYizExSORBFmE/iMf5ZJeQa8EycCoMOBWNBL8uxVDqBm2jOTY4qniOoRswVN+Cllw==}
+    peerDependencies:
+      react: '>= 16'
+
+  '@tabler/icons@3.59.0':
+    resolution: {integrity: sha512-NKtHK6GgS2Q6ZwG7PuWyW4omrB57EgxfU202OM6SH6HYff176egrf9k990Q9Ccz7FODPfEMMaA+iPqN6jNiM+w==}
 
   '@tailwindcss/node@4.3.5':
     resolution: {integrity: sha512-yT53FzV4ke0cr/BguDxhWMpm5MJu1O2muzk+tKw6lKHjODAsYArBbWwFbJiaksfzFv1tpkO9QHGzmfs1hJT66g==}
@@ -3830,6 +3957,40 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
+  '@fontsource-variable/dm-sans@5.3.1': {}
+
+  '@fontsource-variable/fira-code@5.3.1': {}
+
+  '@fontsource-variable/geist-mono@5.3.1': {}
+
+  '@fontsource-variable/geist@5.3.1': {}
+
+  '@fontsource-variable/inter@5.3.2': {}
+
+  '@fontsource-variable/jetbrains-mono@5.3.1': {}
+
+  '@fontsource-variable/lora@5.3.1': {}
+
+  '@fontsource-variable/manrope@5.3.2': {}
+
+  '@fontsource-variable/outfit@5.3.1': {}
+
+  '@fontsource-variable/playfair-display@5.3.1': {}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
+
+  '@fontsource-variable/roboto@5.3.1': {}
+
+  '@fontsource-variable/space-grotesk@5.3.1': {}
+
+  '@fontsource/ibm-plex-mono@5.3.2': {}
+
+  '@hugeicons/core-free-icons@4.5.0': {}
+
+  '@hugeicons/react@1.1.11(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+
   '@humanfs/core@0.19.2':
     dependencies:
       '@humanfs/types': 0.15.0
@@ -4088,6 +4249,11 @@ snapshots:
 
   '@opentelemetry/api@1.9.1': {}
 
+  '@phosphor-icons/react@2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+
   '@radix-ui/react-compose-refs@1.1.7(@types/react@19.3.3)(react@19.3.1)':
     dependencies:
       react: 19.3.1
@@ -4250,6 +4416,10 @@ snapshots:
       react: 19.3.1
       react-redux: 9.3.1(@types/react@19.3.3)(react@19.3.1)(redux@5.0.1)
 
+  '@remixicon/react@4.9.0(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+
   '@rtsao/scc@1.1.0': {}
 
   '@sec-ant/readable-stream@0.4.1': {}
@@ -4329,6 +4499,13 @@ snapshots:
   '@standard-schema/utils@0.3.0': {}
 
   '@swc/helpers@0.5.24': {}
+
+  '@tabler/icons-react@3.59.0(react@19.3.1)':
+    dependencies:
+      '@tabler/icons': 3.59.0
+      react: 19.3.1
+
+  '@tabler/icons@3.59.0': {}
 
   '@tailwindcss/node@4.3.5':
     dependencies:

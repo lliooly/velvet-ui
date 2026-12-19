@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import { useRouter, useSelectedLayoutSegment } from "next/navigation"
 import {
   BookOpenIcon,
@@ -63,7 +64,7 @@ function HeaderSidebarTrigger() {
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   const segment = useSelectedLayoutSegment()
-  return segment === "starter" ? children : <DocsShell>{children}</DocsShell>
+  return segment === "starter" || segment === "create" ? children : <DocsShell>{children}</DocsShell>
 }
 
 function DocsShell({ children }: { children: React.ReactNode }) {
@@ -135,6 +136,7 @@ function DocsShell({ children }: { children: React.ReactNode }) {
           <NavbarContent>
             <div className="flex items-center gap-2">
               <HeaderSidebarTrigger />
+              <Link href="/create" className="text-sm font-medium hover:underline">Create</Link>
             </div>
 
             <NavbarActions>

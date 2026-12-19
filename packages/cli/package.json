@@ -12,7 +12,7 @@
   },
   "engines": { "node": ">=20.19.0" },
   "bin": { "velvet-cli": "./index.mjs" },
-  "files": ["index.mjs", "LICENSE-shadcn.md", "upstream.mjs", "scaffold.mjs", "source.mjs", "commands.mjs", "conflicts.mjs", "backups.mjs", "restore.mjs", "engine.mjs", "rollback.mjs", "preflight.mjs", "terminal.mjs", "starter.mjs", "preset.mjs", "templates.mjs", "velvet-example.tsx", "project.mjs", "ui-names.json", "registry.mjs"],
+  "files": ["index.mjs", "LICENSE-shadcn.md", "upstream.mjs", "scaffold.mjs", "source.mjs", "commands.mjs", "conflicts.mjs", "backups.mjs", "restore.mjs", "engine.mjs", "rollback.mjs", "preflight.mjs", "terminal.mjs", "starter.mjs", "preset.mjs", "design.mjs", "templates.mjs", "velvet-example.tsx", "project.mjs", "ui-names.json", "registry.mjs"],
   "dependencies": {
     "commander": "^14.0.3",
     "prompts": "^2.4.2",
