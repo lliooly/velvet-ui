@@ -55,7 +55,7 @@ export function InstallationPageClient({
         <Breadcrumb>
           <BreadcrumbList className="text-xs">
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href="/" />}>
+              <BreadcrumbLink render={<Link href="/docs/introduction" />}>
                 {tNav("docs")}
               </BreadcrumbLink>
             </BreadcrumbItem>
@@ -70,15 +70,15 @@ export function InstallationPageClient({
         </h1>
       </div>
 
-      <Tabs defaultValue="package" className="w-full gap-6">
+      <Tabs defaultValue="cli" className="w-full gap-6">
         <TabsList className="h-9">
-          <TabsTrigger value="package" className="gap-1.5 px-3 text-xs">
-            <PackageIcon className="size-3.5" />
-            {t("tabPackage")}
-          </TabsTrigger>
           <TabsTrigger value="cli" className="gap-1.5 px-3 text-xs">
             <TerminalIcon className="size-3.5" />
             {t("tabCli")}
+          </TabsTrigger>
+          <TabsTrigger value="package" className="gap-1.5 px-3 text-xs">
+            <PackageIcon className="size-3.5" />
+            {t("tabPackage")}
           </TabsTrigger>
         </TabsList>
 
@@ -219,7 +219,7 @@ export function InstallationPageClient({
         </Button>
         <Button
           nativeButton={false}
-          render={<Link href="/docs/components/button" />}
+          render={<Link href="/docs/components" />}
         >
           {t("ctaComponents")}
           <ArrowRightIcon data-icon="inline-end" />

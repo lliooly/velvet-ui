@@ -271,3 +271,20 @@ export async function getRequestLocale() {
 
 const locale = await getRequestLocale()
 const { t, format, dir } = createServerTranslator(locale)`
+
+export const CLI_AUTOMATION_SNIPPET = `# Target a specific app inside a monorepo
+pnpm dlx velvet-cli@latest add button dialog -c apps/web
+
+# Preview transformed files or inspect source before writing
+pnpm dlx velvet-cli@latest add stack-trace --dry-run
+pnpm dlx velvet-cli@latest add button --view
+
+# Offline project diagnostics & machine-readable JSON for scripts/CI
+pnpm dlx velvet-cli@latest info --json
+pnpm dlx velvet-cli@latest list --type ui --json
+pnpm dlx velvet-cli@latest search code block --json
+
+# Compare local customizations before updating
+pnpm dlx velvet-cli@latest add button --diff src/components/ui/button.tsx
+pnpm dlx velvet-cli@latest add button --dry-run
+pnpm dlx velvet-cli@latest add button`

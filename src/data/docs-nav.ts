@@ -7,12 +7,14 @@ export type NavGroupKey =
 export type NavItemKey =
   | "introduction"
   | "installation"
+  | "componentsDirectory"
   | "playground"
   | "motion"
   | "progressiveBlur"
   | "darkMode"
   | "colorMode"
   | "localization"
+  | "cli"
 
 export interface DocsNavItem {
   title: string
@@ -28,11 +30,20 @@ export interface DocsNavGroup {
 }
 
 export const GETTING_STARTED_NAV: DocsNavItem[] = [
-  { title: "Overview", href: "/", navKey: "introduction" },
+  {
+    title: "Introduction",
+    href: "/docs/introduction",
+    navKey: "introduction",
+  },
   {
     title: "Installation",
     href: "/docs/installation",
     navKey: "installation",
+  },
+  {
+    title: "Components",
+    href: "/docs/components",
+    navKey: "componentsDirectory",
   },
   {
     title: "Showcase",
@@ -66,6 +77,11 @@ export const SYSTEM_NAV: DocsNavItem[] = [
     title: "i18n",
     href: "/docs/system/localization",
     navKey: "localization",
+  },
+  {
+    title: "CLI",
+    href: "/docs/system/cli",
+    navKey: "cli",
   },
 ]
 

@@ -50,15 +50,15 @@ export function InstallationTabs({
   )
 
   return (
-    <Tabs defaultValue="package" className="w-full gap-4">
+    <Tabs defaultValue="cli" className="w-full gap-4">
       <TabsList className="h-9">
-        <TabsTrigger value="package" className="gap-1.5 px-3 text-xs">
-          <PackageIcon className="size-3.5" />
-          {tChrome("packageTab")}
-        </TabsTrigger>
         <TabsTrigger value="cli" className="gap-1.5 px-3 text-xs">
           <TerminalIcon className="size-3.5" />
           {tChrome("cli")}
+        </TabsTrigger>
+        <TabsTrigger value="package" className="gap-1.5 px-3 text-xs">
+          <PackageIcon className="size-3.5" />
+          {tChrome("packageTab")}
         </TabsTrigger>
         <TabsTrigger value="manual" className="gap-1.5 px-3 text-xs">
           <Code2Icon className="size-3.5" />

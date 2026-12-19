@@ -5,13 +5,18 @@ import Link from "next/link"
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  PlayIcon,
   RocketIcon,
   ServerIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  TerminalSquareIcon,
 } from "lucide-react"
 
 import { SYSTEM_NAV, type NavItemKey } from "@/data/docs-nav"
-import { useSiteTranslations } from "@/data/site-i18n"
+import { useSiteLocale, useSiteTranslations } from "@/data/site-i18n"
 import {
+  CLI_AUTOMATION_SNIPPET,
   COLOR_MODE_ANTI_FOUC_SNIPPET,
   DARK_MODE_CSS_SNIPPET,
   DARK_MODE_LAYOUT_SNIPPET,
@@ -23,6 +28,7 @@ import {
   SYSTEM_PACKAGE_IMPORTS,
 } from "@/data/system-snippets"
 import { type PackageManager } from "@/lib/cli-commands"
+import { useVelvetMotion } from "@/lib/motion"
 import {
   generateColorModeCss,
   useColorMode,
@@ -87,6 +93,16 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import {
+  Terminal,
+  TerminalActions,
+  TerminalContent,
+  TerminalCopyButton,
+  TerminalHeader,
+  TerminalStatus,
+  TerminalTitle,
+} from "@/components/ui/terminal"
 
 /* -------------------------------------------------------------------------- */
 /* Shared System Layout Frame                                                 */
@@ -120,7 +136,7 @@ function SystemPageFrame({
           <Breadcrumb>
             <BreadcrumbList className="text-xs">
               <BreadcrumbItem>
-                <BreadcrumbLink render={<Link href="/" />}>
+                <BreadcrumbLink render={<Link href="/docs/introduction" />}>
                   {tNav("docs")}
                 </BreadcrumbLink>
               </BreadcrumbItem>
@@ -1534,6 +1550,510 @@ export function LocalizationPageView({
           {tChrome("apiReference")}
         </h2>
         <PropsTable propsList={LOCALIZATION_PROPS} />
+      </section>
+    </SystemPageFrame>
+  )
+}
+
+/* -------------------------------------------------------------------------- */
+/* 6. Velvet CLI System Page                                                  */
+/* -------------------------------------------------------------------------- */
+
+type CliScenarioId = "init" | "add" | "search" | "info"
+
+interface CliScenario {
+  id: CliScenarioId
+  label: string
+  command: string
+  lines: string[]
+}
+
+const CLI_SCENARIOS: CliScenario[] = [
+  {
+    id: "init",
+    label: "init",
+    command: "pnpm dlx velvet-cli@latest init button dialog",
+    lines: [
+      "$ pnpm dlx velvet-cli@latest init button dialog",
+      "◆ Velvet UI  v{version}  ·  init",
+      "✓ Project checked",
+      "✓ Framework detected",
+      "✓ Tailwind CSS verified",
+      "✓ Import aliases verified",
+      "✓ Saved components.json",
+      "✓ Velvet registry checked",
+      "✓ Components resolved",
+      "✓ Packages installed",
+      "◆ Created 3 files:",
+      "  - src/lib/motion.tsx",
+      "  - src/components/ui/button.tsx",
+      "  - src/components/ui/dialog.tsx",
+      "✓ Velvet UI is ready.",
+      "  Add components with velvet-cli add.",
+    ],
+  },
+  {
+    id: "add",
+    label: "add",
+    command: "pnpm dlx velvet-cli@latest add stack-trace code-block --dry-run",
+    lines: [
+      "$ pnpm dlx velvet-cli@latest add stack-trace code-block --dry-run",
+      "◆ Velvet UI  v{version}  ·  add",
+      "┌ velvet-cli add stack-trace code-block  ·  preview",
+      "│ Dependencies: shiki, lucide-react, motion",
+      "│ Files to create:",
+      "│   src/lib/highlight-code.ts",
+      "│   src/components/ui/code-block.tsx",
+      "│   src/components/ui/stack-trace.tsx",
+      "│ Use velvet-cli add stack-trace code-block --diff to compare files.",
+      "│ Use velvet-cli add stack-trace code-block --view to inspect source.",
+      "└ Preview only. No files written.",
+    ],
+  },
+  {
+    id: "search",
+    label: "search / view",
+    command: "pnpm dlx velvet-cli@latest search code block",
+    lines: [
+      "$ pnpm dlx velvet-cli@latest search code block",
+      "◆ Velvet UI  v{version}  ·  search",
+      "code-block             Shiki dual-theme syntax highlighter with copy and collapse.",
+      "stack-trace            Structured error stack trace with collapsible frames.",
+      "",
+      "$ pnpm dlx velvet-cli@latest view button",
+      "◆ Velvet UI  v{version}  ·  view",
+      "button · registry:ui",
+      "Animated Base UI button with subtle tactile press lift, bounded drag, and pointer-following sheen.",
+      "npm: @base-ui/react, class-variance-authority, motion",
+      "Velvet: motion",
+      "  src/components/ui/button.tsx",
+    ],
+  },
+  {
+    id: "info",
+    label: "info",
+    command: "pnpm dlx velvet-cli@latest info",
+    lines: [
+      "$ pnpm dlx velvet-cli@latest info",
+      "◆ Velvet UI  v{version}  ·  info",
+      "Project: acme-web",
+      "Directory: /workspace/acme-web",
+      "Registry: https://velvet.shishishi.cc/r",
+      "Style: base-luma",
+      "CSS: src/app/globals.css",
+      "  components → @/components",
+      "  ui → @/components/ui",
+      "  lib → @/lib",
+      "  hooks → @/hooks",
+      "react: ^19.3.1",
+      "tailwindcss: ^4.3.5",
+      "@base-ui/react: ^1.9.0",
+      "motion: ^15.0.2",
+    ],
+  },
+]
+
+const CLI_COMMAND_ROWS: Array<{
+  command: string
+  actionEn: string
+  actionZh: string
+  flags: string
+}> = [
+  {
+    command: "velvet-cli",
+    actionEn: "Launch interactive action picker (add, list, info, init, restore).",
+    actionZh: "打开交互式主菜单（添加组件、浏览列表、诊断项目、初始化、恢复备份）。",
+    flags: "--help, --version",
+  },
+  {
+    command: "velvet-cli init [components...] / create",
+    actionEn: "Initialize Base UI with the Velvet preset and optionally install components.",
+    actionZh: "初始化 Base UI + Velvet 预设，并可在同一步直接安装首批组件。",
+    flags: "--preset, --defaults, --template, --name, --monorepo, --rtl, -c",
+  },
+  {
+    command: "velvet-cli add [components...]",
+    actionEn: "Install or update components by name, or select them interactively.",
+    actionZh: "按名称安装或更新组件，不带参数时进入交互式搜索多选。",
+    flags: "--all, --monorepo, --dry-run, --view, --diff, --overwrite, -y, -c",
+  },
+  {
+    command: "velvet-cli restore [components...]",
+    actionEn: "Restore components or manage backups. The five most recent batches are kept automatically.",
+    actionZh: "恢复指定组件或整批文件。默认保留最近 5 次备份，可用 --clean 手动清理。",
+    flags: "--list, --from <id>, --all, --clean, --dry-run, --diff, -y, -c",
+  },
+  {
+    command: "velvet-cli list [query...] / search",
+    actionEn: "Browse or multi-word search the live Velvet registry.",
+    actionZh: "浏览或按多关键词检索 Velvet 实时组件库。",
+    flags: "--type ui|hook|lib, --json",
+  },
+  {
+    command: "velvet-cli view <components...>",
+    actionEn: "Inspect registry files, npm packages, and Velvet dependencies without a project.",
+    actionZh: "无需项目环境即可查看组件元数据、依赖关系及完整源码。",
+    flags: "--source, --json",
+  },
+  {
+    command: "velvet-cli info",
+    actionEn: "Check local dependencies, aliases, stylesheet, and components.json offline.",
+    actionZh: "离线检查本地依赖版本、路径别名、样式表与 components.json 配置。",
+    flags: "--json, -c",
+  },
+]
+
+function CliLiveShowcase({
+  cliVersion,
+  replayLabel,
+  runningLabel,
+}: {
+  cliVersion: string
+  replayLabel: string
+  runningLabel: string
+}) {
+  const { disabled: motionDisabled, timeScale } = useVelvetMotion()
+  const [scenarioId, setScenarioId] = React.useState<CliScenarioId>("init")
+  const [visibleCount, setVisibleCount] = React.useState<number>(
+    CLI_SCENARIOS[0].lines.length
+  )
+  const [isStreaming, setIsStreaming] = React.useState(false)
+  const [exitCode, setExitCode] = React.useState<number | undefined>(0)
+  const timerRef = React.useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const activeScenario =
+    CLI_SCENARIOS.find((item) => item.id === scenarioId) ?? CLI_SCENARIOS[0]
+
+  const stopStream = React.useCallback(() => {
+    if (timerRef.current !== null) {
+      clearInterval(timerRef.current)
+      timerRef.current = null
+    }
+  }, [])
+
+  React.useEffect(() => {
+    return () => stopStream()
+  }, [stopStream])
+
+  const runScenario = React.useCallback(
+    (scenario: CliScenario) => {
+      stopStream()
+      if (motionDisabled) {
+        setVisibleCount(scenario.lines.length)
+        setIsStreaming(false)
+        setExitCode(0)
+        return
+      }
+
+      setVisibleCount(1)
+      setIsStreaming(true)
+      setExitCode(undefined)
+
+      let current = 1
+      const stepMs = Math.round(135 / Math.max(0.25, timeScale))
+      timerRef.current = setInterval(() => {
+        current += 1
+        if (current >= scenario.lines.length) {
+          stopStream()
+          setVisibleCount(scenario.lines.length)
+          setIsStreaming(false)
+          setExitCode(0)
+          return
+        }
+        setVisibleCount(current)
+      }, stepMs)
+    },
+    [motionDisabled, stopStream, timeScale]
+  )
+
+  const handleSelectScenario = (nextValue: unknown) => {
+    const next = CLI_SCENARIOS.find((item) => item.id === nextValue)
+    if (!next) return
+    setScenarioId(next.id)
+    runScenario(next)
+  }
+
+  const output = activeScenario.lines
+    .slice(0, visibleCount)
+    .map((line) => line.replace("{version}", cliVersion))
+    .join("\n")
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <Tabs value={scenarioId} onValueChange={handleSelectScenario}>
+          <TabsList className="h-9">
+            {CLI_SCENARIOS.map((item) => (
+              <TabsTrigger
+                key={item.id}
+                value={item.id}
+                className="px-3 font-mono text-xs"
+              >
+                {item.label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
+
+        <Button
+          variant="outline"
+          size="xs"
+          disabled={isStreaming}
+          onClick={() => runScenario(activeScenario)}
+        >
+          <PlayIcon data-icon="inline-start" />
+          {isStreaming ? runningLabel : replayLabel}
+        </Button>
+      </div>
+
+      <Terminal
+        command={activeScenario.command}
+        output={output}
+        isStreaming={isStreaming}
+        exitCode={exitCode}
+        collapsible={false}
+        autoCollapse={false}
+        defaultOpen
+      >
+        <TerminalHeader>
+          <TerminalTitle />
+          <TerminalActions>
+            <TerminalStatus />
+            <TerminalCopyButton />
+          </TerminalActions>
+        </TerminalHeader>
+        <TerminalContent maxHeight={300} />
+      </Terminal>
+    </div>
+  )
+}
+
+export function CliPageView({
+  cliVersion,
+  highlightedLauncherCommands,
+  highlightedInitCommands,
+  highlightedAddCommands,
+  highlightedDiffCommands,
+  highlightedAutomationSnippet,
+}: {
+  cliVersion: string
+  highlightedLauncherCommands: Partial<Record<PackageManager, string>>
+  highlightedInitCommands: Partial<Record<PackageManager, string>>
+  highlightedAddCommands: Partial<Record<PackageManager, string>>
+  highlightedDiffCommands: Partial<Record<PackageManager, string>>
+  highlightedAutomationSnippet: string
+}) {
+  const t = useSiteTranslations("systemPages.cli")
+  const { locale } = useSiteLocale()
+  const isZh = locale === "zh-Hans"
+
+  return (
+    <SystemPageFrame
+      activeKey="cli"
+      title={t("title")}
+      description={t("description")}
+    >
+      {/* Version & requirements badges */}
+      <div className="flex flex-wrap items-center gap-2 -mt-5">
+        <Badge variant="secondary" className="font-mono text-[11px]">
+          velvet-cli@{cliVersion}
+        </Badge>
+        <Badge variant="outline" className="text-[11px] font-normal text-muted-foreground">
+          {t("requirementsNote")}
+        </Badge>
+      </div>
+
+      {/* Interactive CLI Terminal Showcase */}
+      <section className="flex flex-col gap-3">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">
+            {t("playgroundHeading")}
+          </h2>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {t("playgroundCaption")}
+          </p>
+        </div>
+
+        <CliLiveShowcase
+          cliVersion={cliVersion}
+          replayLabel={t("replayButton")}
+          runningLabel={t("runningButton")}
+        />
+      </section>
+
+      {/* Quick Start Steps */}
+      <section className="flex flex-col gap-4">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          {t("quickStartHeading")}
+        </h2>
+
+        <div className="flex flex-col gap-7 border-l border-border pl-6">
+          <div className="relative flex flex-col gap-3">
+            <span className="absolute -left-[35px] flex size-6 items-center justify-center rounded-full border border-border bg-background font-mono text-xs font-medium">
+              1
+            </span>
+            <div className="flex flex-col gap-1">
+              <h3 className="text-sm font-semibold text-foreground">
+                {t("step1Title")}
+              </h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {t("step1Hint")}
+              </p>
+            </div>
+            <CliCommand
+              mode="custom"
+              commands={{
+                pnpm: "pnpm dlx velvet-cli@latest",
+                npm: "npx velvet-cli@latest",
+                yarn: "yarn dlx velvet-cli@latest",
+                bun: "bunx velvet-cli@latest",
+              }}
+              highlightedCommands={highlightedLauncherCommands}
+            />
+            <CliCommand
+              mode="custom"
+              commands={{
+                pnpm: "pnpm dlx velvet-cli@latest init button dialog",
+                npm: "npx velvet-cli@latest init button dialog",
+                yarn: "yarn dlx velvet-cli@latest init button dialog",
+                bun: "bunx velvet-cli@latest init button dialog",
+              }}
+              highlightedCommands={highlightedInitCommands}
+            />
+          </div>
+
+          <div className="relative flex flex-col gap-3">
+            <span className="absolute -left-[35px] flex size-6 items-center justify-center rounded-full border border-border bg-background font-mono text-xs font-medium">
+              2
+            </span>
+            <div className="flex flex-col gap-1">
+              <h3 className="text-sm font-semibold text-foreground">
+                {t("step2Title")}
+              </h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {t("step2Hint")}
+              </p>
+            </div>
+            <CliCommand
+              mode="velvet-add"
+              target="stack-trace code-block"
+              highlightedCommands={highlightedAddCommands}
+            />
+          </div>
+
+          <div className="relative flex flex-col gap-3">
+            <span className="absolute -left-[35px] flex size-6 items-center justify-center rounded-full border border-border bg-background font-mono text-xs font-medium">
+              3
+            </span>
+            <div className="flex flex-col gap-1">
+              <h3 className="text-sm font-semibold text-foreground">
+                {t("step3Title")}
+              </h3>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                {t("step3Hint")}
+              </p>
+            </div>
+            <CliCommand
+              mode="custom"
+              commands={{
+                pnpm: "pnpm dlx velvet-cli@latest add button --diff",
+                npm: "npx velvet-cli@latest add button --diff",
+                yarn: "yarn dlx velvet-cli@latest add button --diff",
+                bun: "bunx velvet-cli@latest add button --diff",
+              }}
+              highlightedCommands={highlightedDiffCommands}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Command Reference Table */}
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          {t("commandsHeading")}
+        </h2>
+        <div className="overflow-hidden rounded-3xl border border-border/80 bg-card/65">
+          <Table>
+            <TableHeader>
+              <TableRow className="bg-muted/35 hover:bg-muted/35">
+                <TableHead className="w-[240px] text-xs">
+                  {t("colCommand")}
+                </TableHead>
+                <TableHead className="text-xs">{t("colAction")}</TableHead>
+                <TableHead className="hidden w-[210px] text-xs md:table-cell">
+                  {t("colFlags")}
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {CLI_COMMAND_ROWS.map((row) => (
+                <TableRow key={row.command}>
+                  <TableCell className="align-top font-mono text-xs font-medium text-foreground">
+                    {row.command}
+                  </TableCell>
+                  <TableCell className="align-top text-xs leading-relaxed text-muted-foreground">
+                    {isZh ? row.actionZh : row.actionEn}
+                  </TableCell>
+                  <TableCell className="hidden align-top font-mono text-[11px] text-muted-foreground md:table-cell">
+                    {row.flags}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </section>
+
+      {/* Architecture Highlights + Automation Snippet */}
+      <section className="flex flex-col gap-4">
+        <h2 className="text-lg font-semibold tracking-tight text-foreground">
+          {t("workflowsHeading")}
+        </h2>
+
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+          <Card size="sm" className="rounded-3xl bg-card/65 shadow-none">
+            <CardHeader className="gap-1.5">
+              <div className="flex items-center gap-2 text-foreground">
+                <SparklesIcon className="size-4 text-primary" />
+                <CardTitle className="text-sm">{t("feature1Title")}</CardTitle>
+              </div>
+              <CardDescription className="text-xs leading-relaxed">
+                {t("feature1Description")}
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card size="sm" className="rounded-3xl bg-card/65 shadow-none">
+            <CardHeader className="gap-1.5">
+              <div className="flex items-center gap-2 text-foreground">
+                <ShieldCheckIcon className="size-4 text-primary" />
+                <CardTitle className="text-sm">{t("feature2Title")}</CardTitle>
+              </div>
+              <CardDescription className="text-xs leading-relaxed">
+                {t("feature2Description")}
+              </CardDescription>
+            </CardHeader>
+          </Card>
+
+          <Card size="sm" className="rounded-3xl bg-card/65 shadow-none">
+            <CardHeader className="gap-1.5">
+              <div className="flex items-center gap-2 text-foreground">
+                <TerminalSquareIcon className="size-4 text-primary" />
+                <CardTitle className="text-sm">{t("feature3Title")}</CardTitle>
+              </div>
+              <CardDescription className="text-xs leading-relaxed">
+                {t("feature3Description")}
+              </CardDescription>
+            </CardHeader>
+          </Card>
+        </div>
+
+        <CodeBlock
+          code={CLI_AUTOMATION_SNIPPET}
+          highlightedHtml={highlightedAutomationSnippet}
+          language="bash"
+          filename={t("automationSnippetTitle")}
+        />
       </section>
     </SystemPageFrame>
   )
