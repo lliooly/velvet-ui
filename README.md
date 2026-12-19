@@ -2,15 +2,15 @@
   <img src="src/app/icon.svg" alt="Velvet UI" width="96" height="96">
   <h1>Velvet UI</h1>
   <p>为 shadcn/ui 注入物理弹簧与克制微交互</p>
-  <p><strong>0.2.0</strong> · 85 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
+  <p><strong><!-- velvet-version -->1.0.0</strong> · 85 个注册表条目 · Base UI · Motion · Tailwind CSS v4</p>
   <p><a href="https://velvet.shishishi.cc">在线文档</a> · <a href="#安装">快速安装</a> · <a href="#特性与模块">系统与组件</a> · <a href="#从源码构建">从源码构建</a> · <a href="CHANGELOG.md">更新记录</a></p>
 </div>
 
 Velvet UI 是基于 **Base UI**（`@base-ui/react`）、**Motion**（`motion/react`）与 **Tailwind CSS v4** 构建的 shadcn/ui 动效组件注册表。所有组件围绕「流动、微弹、克制」的物理手感打磨，在保留无障碍交互与可拷贝源码特性的同时，提供 76 个文档化 UI / AI 组件、5 个系统级模块、中英双语文档站与实时 Motion Lab 调试器。
 
-## 0.2.0 概览
+## 功能概览
 
-- 新增 21 个面向 AI 对话与 Agent 工作流的 **AI Elements** 组件（`conversation`、`message`、`prompt-input`、`reasoning`、`plan`、`tool-call`、`subagent`、`terminal`、`file-tree`、`code-block` 等），并扩展 `VelvetSpringCollapse` 与 `useVelvetAutoCollapse` 动效原语。
+- 提供 21 个面向 AI 对话与 Agent 工作流的 **AI Elements** 组件（`conversation`、`message`、`prompt-input`、`reasoning`、`plan`、`tool-call`、`subagent`、`terminal`、`file-tree`、`code-block` 等），并扩展 `VelvetSpringCollapse` 与 `useVelvetAutoCollapse` 动效原语。
 - 完整覆盖基础四阶段共 55 个 UI 组件、21 个 AI Elements 组件，以及 `Progressive Blur`、`Dark Mode`、`Color Mode Picker`、`Locale Switcher` 4 个系统 UI 原语。
 - 提供统一动效核心 `VelvetMotionProvider`，内置 `gentle`、`velvet`、`snappy`、`micro` 四档准临界阻尼弹簧预设，支持精确 `timeScale` 慢放校准、手势拖拽、`VelvetLayoutGuard` 与 `prefers-reduced-motion` 自动降级。
 - 内置完整系统模块：四向多层渐进模糊、View Transitions API 径向深色模式、8 套明暗解耦 OKLCH 主题色板，以及零依赖强类型 String Catalog 国际化方案（支持 `Intl` 复数、富文本插槽、格式化与 RTL）。
@@ -183,7 +183,9 @@ pnpm release:prepare    # 生成离线注册表归档、清单、校验和与发
 
 在仓库根目录执行 `node packages/cli/index.mjs --help` 和 `pnpm cli:check`。本地 CLI 默认访问线上注册表。
 
-`velvet-cli` 和 `velvet-kit` 共用根目录 `package.json` 的版本号。执行 `pnpm release:version patch` 或指定版本（如 `pnpm release:version 0.3.0-beta.1`），CLI 的版本会自动同步。命令不会提交或创建标签。如果已手动修改根版本，运行 `node scripts/sync-cli-version.mjs` 同步即可。
+根目录 `package.json` 的 `version` 统一管理 Velvet UI、`velvet-kit` 和 `velvet-cli` 的版本。即使只修改组件，两个 npm 包也使用同一个新版本一起发布。官网 CLI 文档直接读取根版本。
+
+执行 `pnpm release:version minor` 可从 `1.0.0` 升到 `1.1.0`。也可以使用 `patch`、`major` 或指定具体版本。命令会同步 CLI 和 README，不会提交或创建标签。手动修改根版本后，运行 `node scripts/sync-cli-version.mjs` 即可同步。
 
 提交两个 `package.json` 和更新后的注册表，部署 `public/r` 后推送一个匹配的 `vX.Y.Z` 标签。`release.yml` 使用相同的 npm 发布通道发布两个包，重跑时会跳过已发布的版本。首次发布前确认两个包均已授权该工作流，或配置具有两个包发布权限的 `NPM_TOKEN`。
 
