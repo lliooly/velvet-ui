@@ -12,9 +12,9 @@ export function templateUrl(id) {
   return new URL(`/templates/${id}.json.gz`, registry).href
 }
 
-export async function downloadTemplate(id) {
+export async function downloadTemplate(id, request = fetchVelvet) {
   const url = templateUrl(id)
-  const response = await fetchVelvet(url)
+  const response = await request(url)
   if (!response.ok || !response.body) throw new Error(`Cannot download ${url} (HTTP ${response.status}).`)
   const chunks = []
   let size = 0

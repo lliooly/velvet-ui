@@ -160,7 +160,7 @@ pnpm dev
 
 ```sh
 pnpm registry:build     # 根据 registry.json 构建 public/r/*.json
-pnpm registry:live      # 对比线上索引、组件 JSON 和本地 public/r
+pnpm registry:live      # 重新验证线上预设、模板、注册表索引和组件内容，失败后每 10 秒重试，总计最多 3 分钟
 pnpm registry:validate  # 使用 shadcn CLI 校验注册表结构
 pnpm registry:check     # 核对清单完整性、文档导航覆盖及 public/r 零漂移
 pnpm demos:check        # 校验全部单一事实来源示例文件与注册映射零漂移
