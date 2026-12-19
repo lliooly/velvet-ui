@@ -8,6 +8,8 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 import {
   VelvetLayoutGuard,
   getDropletMotion,
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -293,11 +295,15 @@ function DropdownMenuItem({
       data-inset={inset}
       data-variant={variant}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -361,11 +367,15 @@ function DropdownMenuSubTrigger({
       data-slot="dropdown-menu-sub-trigger"
       data-inset={inset}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -424,11 +434,15 @@ function DropdownMenuCheckboxItem({
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -467,6 +481,7 @@ function DropdownMenuRadioItem({
   className,
   children,
   inset,
+  closeOnClick = true,
   onPointerMove,
   onFocus,
   ...props
@@ -481,12 +496,17 @@ function DropdownMenuRadioItem({
     <MenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
+      closeOnClick={closeOnClick}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(

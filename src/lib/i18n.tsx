@@ -2,6 +2,9 @@
 
 import * as React from "react"
 
+// Bundlers inline NODE_ENV even in browser projects without Node types.
+declare const process: { env: { NODE_ENV?: string } }
+
 /* -------------------------------------------------------------------------- */
 /* Types & String Catalog Model                                               */
 /* -------------------------------------------------------------------------- */
