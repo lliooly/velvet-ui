@@ -178,7 +178,7 @@ test("add scaffolds a selected framework and installs into the new app only", as
     },
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets", "--silent"], { from: "user" })
   assert.equal(calls[0].id, "vite-app")
-  assert.deepEqual(calls[0].names, ["button", "slider", "switch"])
+  assert.deepEqual(calls[0].names, ["badge", "button", "card", "kbd", "separator"])
   assert.deepEqual(calls.slice(1), [
     { action: "add", names: ["button", "dialog"], cwd: app, path: "widgets", silent: true },
   ])
@@ -221,14 +221,14 @@ test("create and init install the interactive starter once across framework entr
       "--template", template, "--name", template], { from: "user" })
     assert.ok(!calls[0].monorepo)
     assert.equal(calls.length, 1)
-    assert.deepEqual(calls[0].names, ["button", "slider", "switch", "dialog"])
+    assert.deepEqual(calls[0].names, ["badge", "button", "card", "kbd", "separator", "dialog"])
     assert.equal(calls[0].overwrite, true)
     const page = readFileSync(join(app, entry), "utf8")
     assert.match(page, /VelvetExample/)
     if (template === "astro") assert.match(page, /layouts[\s\S]*client:load/)
     if (template === "start") assert.match(page, /createFileRoute/)
     const source = readFileSync(join(app, entry.split("/")[0], "velvet-example.tsx"), "utf8")
-    for (const item of ["Button", "Slider", "Switch"]) assert.ok(source.includes("<" + item))
+    for (const item of ["Badge", "Button", "Card", "Kbd", "Separator"]) assert.ok(source.includes("<" + item))
   }
 })
 
@@ -250,7 +250,7 @@ test("only explicit --monorepo scaffolds a workspace and targets apps/web", asyn
     }).parseAsync([action, "dialog", "-c", cwd, "--monorepo", ...flags], { from: "user" })
     assert.ok(calls[0].monorepo)
     assert.equal(calls.length, 1)
-    assert.deepEqual(calls[0].names, ["button", "slider", "switch", "dialog"])
+    assert.deepEqual(calls[0].names, ["badge", "button", "card", "kbd", "separator", "dialog"])
     assert.equal(calls[0].overwrite, true)
     const source = readFileSync(join(app, "app/velvet-example.tsx"), "utf8")
     assert.ok(source.includes("@workspace/ui/components/ui/button"))

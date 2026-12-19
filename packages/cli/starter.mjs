@@ -9,7 +9,7 @@ const entries = {
   astro: "src/pages/index.astro",
 }
 
-export const starterItems = ["button", "slider", "switch"]
+export const starterItems = ["badge", "button", "card", "kbd", "separator"]
 
 // Only called for a new, previously absent project directory.
 export function writeStarter(app, template) {
