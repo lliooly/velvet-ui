@@ -4,7 +4,7 @@
 
 @source not "../../templates";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:is(.dark *):not(:not(html).light, :not(html).light *));
 
 @theme inline {
   --color-background: var(--background);
