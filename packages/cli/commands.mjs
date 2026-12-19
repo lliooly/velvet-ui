@@ -7,6 +7,7 @@ import { restore } from "./restore.mjs"
 import { listItems, componentNames, searchItems, viewItem } from "./registry.mjs"
 import { failure, heading } from "./terminal.mjs"
 import { formatInfo, projectDirectory, projectInfo } from "./project.mjs"
+import { choosePreset, validatePreset } from "./choose.mjs"
 import { starterItems, writeStarter } from "./starter.mjs"
 
 const templates = [
@@ -41,12 +42,14 @@ async function createApp(directory, options, { interactive, ask }, run, selected
   if (!name) return
   const valid = validate(name)
   if (valid !== true) throw new Error(valid)
+  const preset = await choosePreset(options, { interactive, ask })
+  if (!preset) return
   const id = template + (options.monorepo ? "-monorepo" : "-app")
   const { monorepo, silent, rtl, pointer, cssVariables } = options
   // A custom destination needs a second copy when it overlaps the starter.
   const items = options.path ? starterItems : [...starterItems, ...selected]
   if (await run({
-    action: "init", cwd: directory, template, name, id, monorepo, silent, rtl, pointer, cssVariables,
+    action: "init", cwd: directory, template, name, id, preset, monorepo, silent, rtl, pointer, cssVariables,
     names: componentNames(items), overwrite: true,
     ...(options.path && { customNames: selected }),
   }) === false) return
@@ -134,14 +137,13 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       "  velvet-cli restore button        Restore a local backup",
     ].join("\n"))
 
-  // TODO: Expose color, font, icon and radius choices once the Velvet site supports customization.
   withDirectory(program.command("init"))
     .alias("create")
     .description("Initialize Base UI and optionally install Velvet components")
     .argument("[components...]")
     .option("-t, --template <template>", "Project template, e.g. next or vite")
     .option("-n, --name <name>", "New project name")
-    .addOption(new Option("-p, --preset <name>", "Design preset").choices(["velvet"]).default("velvet"))
+    .addOption(new Option("-p, --preset <name-or-code>", "Design preset or Velvet Create code").argParser(validatePreset))
     .option("-d, --defaults", "Use Next.js, Base UI and the Velvet preset without template prompts")
     .option("-y, --yes", "Skip confirmation")
     .option("-f, --force", "Overwrite existing configuration")
@@ -162,7 +164,10 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
       if (!existsSync(join(directory, "package.json")) && !existsSync(join(directory, "components.json"))) {
         return createApp(directory, options, ui, run, selected)
       }
-      return run({ ...options, action: "init", cwd: directory, names: selected })
+      const existing = existsSync(join(directory, "components.json"))
+      const preset = existing ? options.preset : await choosePreset(options, ui)
+      if (!existing && !preset) return
+      return run({ ...options, ...(preset && {preset}), action: "init", cwd: directory, names: selected })
     })
 
   program.command("list")
@@ -228,6 +233,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
     .argument("[components...]")
     .option("-y, --yes", "Skip confirmation")
     .option("-o, --overwrite", "Overwrite existing files without prompts or backups")
+    .addOption(new Option("--preset <name-or-code>", "Design preset for first installation").argParser(validatePreset))
     .option("-p, --path <path>", "Destination for components")
     .option("--monorepo", "Create a monorepo when starting a new project")
     .option("-a, --all", "Install all Velvet registry items")
@@ -253,7 +259,7 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
         if (!existsSync(join(directory, "package.json"))) {
           return createApp(directory, options, ui, run, selected)
         }
-        if (!options.yes) {
+        if (!options.yes && !options.preset) {
           if (!interactive) throw new Error("Run velvet-cli init first or use add --yes to initialize this project.")
           const { proceed } = await ask({
             type: "confirm",
@@ -263,8 +269,11 @@ export function createProgram({ version, run, ask = prompts, interactive = Boole
           })
           if (!proceed) return
         }
-        return run({ ...options, action: "init", names: selected, cwd: directory, yes: true })
+        const preset = await choosePreset(options, ui)
+        if (!preset) return
+        return run({ ...options, preset, action: "init", names: selected, cwd: directory, yes: true })
       }
+      if (options.preset) throw new Error("This project is initialized. Use velvet-cli init --preset to change its design.")
       return run({ ...options, action: "add", names: selected, cwd: directory })
     })
 

@@ -19,7 +19,7 @@ function Chart(){
  const path=weekly?"M0 114 Q18 120 40 93 T80 87 T120 70 T160 74 T200 52 T240 44 T280 25 T320 14":"M0 99 Q24 115 40 83 T80 76 T120 84 T160 52 T200 64 T240 53 T280 44 T320 22"
  return <article><div className="vc-row"><span>Active users</span><button className="vc-period" onClick={()=>setWeekly(!weekly)}>{weekly?"7 days":"30 days"} ↻</button></div>
  <h2>{weekly?"2,848":"11,256"} <small>↗ {weekly?"18.6":"24.3"}%</small></h2>
- <svg className="vc-chart" viewBox="0 0 320 144" preserveAspectRatio="none" aria-label="Active users over time" role="img">
+ <svg className="vc-chart" viewBox="0 -28 320 172" preserveAspectRatio="none" aria-label="Active users over time" role="img">
  <defs><linearGradient id="vc-chart-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="currentColor" stopOpacity=".24"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs>
  {[30,70,110].map(y=><path key={y} d={`M0 ${y}h320`} stroke="var(--border)" strokeDasharray="3 4"/>)}
  <path d={path+"V144H0Z"} fill="url(#vc-chart-fill)"/><path d={path} stroke="currentColor" strokeWidth="2.5" fill="none"/></svg>

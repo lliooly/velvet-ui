@@ -11,11 +11,16 @@ function listFiles(batch, dir = batch) {
   const files = []
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
+    if (entry.name === ".velvet" && entry.isDirectory()) {
+      const file = relative(batch, join(path,"config.json"))
+      if (readSource(batch,file)) files.push(file)
+      continue
+    }
     if (entry.isSymbolicLink() || [".git", ".velvet", "node_modules"].includes(entry.name)) {
       throw new Error(`Unsafe backup entry: ${path}`)
     }
     if (entry.isDirectory()) files.push(...listFiles(batch, path))
-    else if (entry.isFile() && /\.[jt]sx?$/.test(entry.name)) files.push(relative(batch, path))
+    else if (entry.isFile() && (/\.(?:[jt]sx?|css)$/.test(entry.name) || entry.name === "components.json")) files.push(relative(batch, path))
   }
   return files.sort()
 }

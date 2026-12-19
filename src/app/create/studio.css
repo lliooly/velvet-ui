@@ -50,7 +50,7 @@
 .vc-tools nav{overflow:auto;gap:1px;scrollbar-width:none}
 .vc-tools .vc-group{gap:2px}
 .vc-canvas{overflow:auto;padding:24px;display:flex;align-items:stretch;background-color:color-mix(in srgb,var(--muted) 55%,var(--background));background-image:radial-gradient(var(--border) .85px,transparent .85px);background-size:12px 12px}
-.vc-frame{flex:none;container-type:inline-size;overflow:auto;min-height:100%;margin:auto;background:var(--background);color:var(--foreground);border-radius:16px;box-shadow:0 0 0 1px var(--border),0 5px 18px #00000008;font:14px/1.5 var(--font-sans);accent-color:var(--primary);transition:width .22s}
+.vc-frame{flex:none;container-type:inline-size;overflow:auto;height:100%;margin:auto;background:var(--background);color:var(--foreground);border-radius:16px;box-shadow:0 0 0 1px var(--border),0 5px 18px #00000008;font:14px/1.5 var(--font-sans);accent-color:var(--primary);transition:width .22s}
 .vc-demo{max-width:910px;margin:auto;padding:clamp(18px,5cqw,58px);display:grid;gap:20px;align-content:center;min-height:100%;overflow-wrap:anywhere}
 .vc-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .vc-grid>div,.vc-demo form,.vc-demo article,.vc-demo label:not(.vc-row){display:grid;gap:14px;align-content:start}

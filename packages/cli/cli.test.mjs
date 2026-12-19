@@ -91,7 +91,7 @@ test("init and add use the same registry and preserve flags", async t => {
   await execute("add", "button", "@velvet/button", "-c", ".", "--path", "ui files", "--dry-run")
   assert.equal(globalThis.fetch.mock.callCount(), 0)
   assert.deepEqual(calls, [
-    { action: "init", names: ["button"], cwd: process.cwd(), monorepo: false, rtl: true, preset: "velvet" },
+    { action: "init", names: ["button"], cwd: process.cwd(), monorepo: false, rtl: true },
     { action: "add", names: ["button"], cwd: process.cwd(), path: "ui files", dryRun: true },
   ])
 })
@@ -237,7 +237,7 @@ test("only explicit --monorepo scaffolds a workspace and targets apps/web", asyn
     const cwd = temporaryDirectory(t)
     const app = join(cwd, "demo/apps/web")
     const calls = []
-    const answers = [{ template: "next" }, { name: "demo" }]
+    const answers = [{ template: "next" }, { name: "demo" }, { preset: "velvet" }]
     const flags = action === "add" ? [] : ["--template", "next", "--name", "demo"]
     await createProgram({
       version, interactive: action === "add", ask: async () => answers.shift(),
@@ -269,18 +269,18 @@ test("existing project pages are never replaced by the starter", async t => {
   assert.equal(readFileSync(page, "utf8"), "my page")
 })
 
-test("first add confirms once, initializes the selected app and preserves add flags", async t => {
+test("first add confirms and selects a preset, initializes the selected app and preserves add flags", async t => {
   const cwd = unconfiguredApp(t)
   const calls = []
-  const ask = t.mock.fn(async () => ({ proceed: true }))
+  const ask = t.mock.fn(async q => q.name === "preset" ? { preset: "iris" } : { proceed: true })
   await createProgram({
     version, interactive: true, ask,
     run: args => calls.push(args),
   }).parseAsync(["add", "button", "dialog", "-c", cwd, "--path", "widgets"], { from: "user" })
-  assert.equal(ask.mock.callCount(), 1)
+  assert.equal(ask.mock.callCount(), 2)
   assert.equal(ask.mock.calls[0].arguments[0].initial, true)
   assert.deepEqual(calls, [
-    { action: "init", cwd, yes: true, names: ["button", "dialog"], path: "widgets" },
+    { action: "init", cwd, yes: true, preset: "iris", names: ["button", "dialog"], path: "widgets" },
   ])
 })
 
@@ -406,7 +406,7 @@ test("installer failures retain Velvet guidance and a nonzero exit status", t =>
   assert.doesNotMatch(result.stderr, /shadcn@/)
 })
 
-test("Velvet is the only preset and matches the site configuration", async t => {
+test("Velvet is the default preset and matches the site configuration", async t => {
   const { execute, calls } = fixture(t)
   await execute("init", "--preset", "velvet")
   assert.deepEqual(calls, [{ action: "init", cwd: process.cwd(), names: [], preset: "velvet" }])
@@ -873,6 +873,8 @@ for (const id of templateIds) {
     assert.equal(result.stderr.split("GET /r/button.json").length - 1, 1)
     const root = join(cwd, "demo")
     const ui = mono ? join(root, "packages/ui") : root
+    assert.equal(JSON.parse(readFileSync(join(ui, ".velvet/config.json"))).preset, "velvet")
+    if (mono) assert.equal(existsSync(join(root,"apps/web/.velvet/config.json")),false)
     const config = JSON.parse(readFileSync(join(ui, "components.json"), "utf8"))
     assert.deepEqual(Object.keys(config.registries ?? {}), [])
     const css = readFileSync(join(ui, config.tailwind.css), "utf8")
@@ -910,7 +912,7 @@ test("diff and view share transformed output without altering local files or glo
   assert.deepEqual([globalThis.fetch, process.stdout.write, process.stderr.write, process.env.REGISTRY_URL], hooks)
 })
 
-test("failed CSS update rolls back configuration and component writes", { skip: process.platform === "win32" }, t => {
+test("invalid CSS stops preset changes before installation", { skip: process.platform === "win32" }, t => {
   const root = temporaryDirectory(t)
   const cwd = join(root, "web")
   cpSync("templates/vite-app", cwd, { recursive: true })
@@ -928,7 +930,7 @@ test("failed CSS update rolls back configuration and component writes", { skip: 
   ], { encoding: "utf8", timeout: 15000, env: { ...process.env, PATH: root } })
   assert.equal(result.status, 1)
   assert.match(result.stderr, /Unclosed block/i)
-  assert.match(result.stdout, /Installing packages/)
+  assert.doesNotMatch(result.stdout, /Installing packages/)
   assert.equal(readFileSync(join(cwd, "components.json"), "utf8"), config)
   assert.equal(existsSync(join(cwd, "src/lib/utils.ts")), false)
   assert.equal(existsSync(join(cwd, "src/components/ui/button.tsx")), false)
@@ -973,6 +975,27 @@ test("first add --yes initializes the project and keeps customized files", { ski
   assert.equal(readFileSync(join(ui, "button.tsx"), "utf8"), "export const Button = 'custom'")
   assert.ok(existsSync(join(ui, "alert-dialog.tsx")))
   assert.ok(existsSync(join(cwd, "components.json")))
+})
+
+test("client directives depend on the target project, not component order", async t => {
+  const cwd = temporaryDirectory(t)
+  cpSync("templates/vite-app", cwd, { recursive: true })
+  cpSync("components.json", join(cwd, "components.json"))
+  const config = await upstream("get-config").getConfig(cwd)
+  const files = ["slider", "button", "switch"].map(name =>
+    JSON.parse(readFileSync(`public/r/${name}.json`, "utf8")).files[0]
+  )
+  for (const rsc of [false, true]) {
+    const preview = items => planConflicts(items, { ...config, rsc }, { cwd, preview: true })
+    const [single] = await preview([files[0]])
+    for (const batch of [files, files.toReversed()]) {
+      const plan = await preview(batch)
+      for (const file of plan) {
+        assert.equal(file.incoming.startsWith('"use client"'), rsc, file.target)
+      }
+      assert.equal(plan.find(file => file.target === single.target).incoming, single.incoming)
+    }
+  }
 })
 
 test("first add scopes --path and --overwrite to components, keeping the preset helper", { skip: process.platform === "win32" }, t => {
@@ -1029,7 +1052,7 @@ test("workspace selection supports unconfigured npm apps, cancellation and -c", 
   writeFileSync(join(admin, "vite.config.ts"), "")
   writeFileSync(join(web, "components.json"), "{}")
   const calls = []
-  const answers = [{}, { workspace: "apps/admin" }, { proceed: true }, { workspace: "apps/web" }]
+  const answers = [{}, { workspace: "apps/admin" }, { proceed: true }, { preset: "velvet" }, { workspace: "apps/web" }]
   const ask = t.mock.fn(async prompt => {
     if (prompt.name === "workspace") {
       assert.deepEqual(prompt.choices.map(choice => choice.value), ["apps/admin", "apps/web"])
@@ -1044,9 +1067,9 @@ test("workspace selection supports unconfigured npm apps, cancellation and -c", 
   await execute("button", "-c", cwd)
   await execute("dialog", "-c", cwd, "--diff", "dialog.tsx")
   await execute("button", "-c", web, "--dry-run")
-  assert.equal(ask.mock.callCount(), 4)
+  assert.equal(ask.mock.callCount(), 5)
   assert.deepEqual(calls, [
-    { action: "init", names: ["button"], cwd: admin, yes: true },
+    { action: "init", names: ["button"], cwd: admin, yes: true, preset: "velvet" },
     { action: "add", names: ["dialog"], cwd: web, diff: "dialog.tsx" },
     { action: "add", names: ["button"], cwd: web, dryRun: true },
   ])
@@ -1226,7 +1249,7 @@ test("preview includes dev dependencies and matches installed global styles with
   }
   const mock = "globalThis.fetch = async () => Response.json(" + JSON.stringify(item) + ")"
   for (const manager of ["npm", "pnpm", "yarn", "bun"]) {
-    writeFileSync(join(root, manager), "#!/bin/sh\ntouch_marker=1\necho called > " + JSON.stringify(join(root, "called")) + "\n", { mode: 0o755 })
+    writeFileSync(join(root, manager), "#!/bin/sh\necho called > " + JSON.stringify(join(root, "called")) + "\n", { mode: 0o755 })
   }
   const add = (...args) => execFileSync(process.execPath, [
     "--import", "data:text/javascript," + encodeURIComponent(mock),
@@ -1549,3 +1572,199 @@ test("info preserves diagnostics for invalid JSON, missing CSS and unresolved al
   writeFileSync(join(cwd, "package.json"), "{")
   assert.match(JSON.parse(run("info", "-c", cwd, "--json")).warnings.join("\n"), /Cannot read .*package.json/)
 })
+
+test("Velvet v1 codes round trip all options and reject malformed input", async () => {
+  const { presets, fields, encode, decode, presetKey, shuffle } = await import("./design.mjs")
+  for (const [key, p] of Object.entries(presets)) {
+    assert.deepEqual(decode(encode(p)), p)
+    assert.equal(presetKey(p), key)
+  }
+  for (const [key, choices] of Object.entries(fields))
+    for (const value of choices) {
+      if (key === "theme" && value === "custom") continue
+      const p = { ...presets.velvet, [key]: value }
+      assert.deepEqual(decode(encode(p)), p)
+    }
+  for (const theme of ["#1122ff", "#ffffff", "oklch(0.6245 0.243 271.03)"]) {
+    const p = { ...presets.iris, theme }
+    assert.deepEqual(decode(encode(p)), p)
+    assert.deepEqual(shuffle(p, Object.keys(fields)), p)
+  }
+  for (const invalid of ["", "invalid!", "000000", "__proto__", "a".repeat(22)])
+    assert.throws(() => decode(invalid))
+  assert.throws(() => encode({ ...presets.velvet, theme: "oklch(1.5 0.2 360)" }))
+})
+
+test(
+  "preset switching preserves local edits and restores the previous design",
+  { skip: process.platform === "win32" },
+  (t) => {
+    const root = temporaryDirectory(t)
+    const cwd = join(root, "app")
+    cpSync("templates/vite-app", cwd, { recursive: true })
+    for (const manager of ["npm", "pnpm", "yarn", "bun"])
+      writeFileSync(join(root, manager), "#!/bin/sh\nexit 0\n", { mode: 0o755 })
+    const cli = (...args) =>
+      execFileSync(
+        process.execPath,
+        [
+          "--import",
+          "data:text/javascript," + encodeURIComponent(offlineRegistry),
+          "packages/cli/index.mjs",
+          ...args,
+          "-c",
+          cwd,
+        ],
+        { encoding: "utf8", env: { ...process.env, PATH: root }, stdio: "pipe" },
+      )
+    cli("add", "accordion", "--preset", "slate")
+    const path = join(cwd, "src/components/ui/accordion.tsx")
+    const css = join(cwd, "src/index.css")
+    const state = join(cwd, ".velvet/config.json")
+    assert.equal(JSON.parse(readFileSync(state)).preset, "slate")
+    assert.match(readFileSync(path, "utf8"), /@tabler\/icons-react/)
+    cli("add", "dialog")
+    assert.match(readFileSync(join(cwd, "src/components/ui/dialog.tsx"), "utf8"), /@tabler\/icons-react/)
+    const edited = readFileSync(path, "utf8") + "\n// my customization\n"
+    writeFileSync(path, edited)
+    const custom = readFileSync(css, "utf8").replace(/--primary: [^;]+;/, "--primary: hotpink;")
+    assert.match(custom, /hotpink/)
+    writeFileSync(css, custom)
+    cli("init", "--preset", "bloom", "--force", "--yes")
+    assert.match(readFileSync(css, "utf8"), /hotpink/)
+    assert.match(readFileSync(css, "utf8"), /DM Sans Variable/)
+    assert.match(readFileSync(css, "utf8"), /--radius: 1rem/)
+    assert.match(readFileSync(path, "utf8"), /@phosphor-icons\/react/)
+    assert.match(readFileSync(path, "utf8"), /my customization/)
+    cli("restore", "--all", "--yes")
+    assert.equal(readFileSync(css, "utf8"), custom)
+    assert.equal(readFileSync(path, "utf8"), edited)
+    assert.equal(JSON.parse(readFileSync(state)).preset, "slate")
+  },
+)
+
+test("custom prompt and Create use identical codes including OKLCH and independent fonts", async () => {
+  const { choosePreset } = await import("./choose.mjs")
+  const { decode, fields } = await import("./design.mjs")
+  const values = ["stone", "custom", "manrope", "lora", "fira-code", "hugeicons", "16"]
+  const answers = [{ preset: "custom" }, ...values.map((choice) => ({ choice }))]
+  answers.splice(3, 0, { theme: "oklch(60% 0.21 312)" })
+  const code = await choosePreset({}, { interactive: true, ask: async () => answers.shift() })
+  assert.deepEqual(decode(code), {
+    ...Object.fromEntries(Object.keys(fields).map((key, i) => [key, values[i]])),
+    theme: "oklch(0.6 0.21 312)",
+  })
+  assert.equal(await choosePreset({ yes: true }, { interactive: true }), "velvet")
+  assert.equal(await choosePreset({}, { interactive: true, ask: async () => ({}) }), undefined)
+})
+
+test("preset CSS merge preserves changes by default, supports individual decisions and cancellation", async () => {
+  const { mergeVariables } = await import("./switch.mjs")
+  const css = ":root { --a: local; --b: old; --c: mine; }"
+  const baseline = { light: { a: "old", b: "old" } }
+  const target = () => ({ light: { a: "new", b: "new", c: "new", d: "new" } })
+  const keep = target()
+  assert.equal(await mergeVariables(css, baseline, keep), true)
+  assert.deepEqual(keep.light, { b: "new", d: "new" })
+  const review = target()
+  const answers = [{ action: "review" }, { replace: true }, { replace: false }]
+  await mergeVariables(css, baseline, review, async () => answers.shift())
+  assert.deepEqual(review.light, { a: "new", b: "new", d: "new" })
+  assert.equal(await mergeVariables(css, baseline, target(), async () => ({ action: "cancel" })), false)
+})
+
+test("icon mapping preserves bindings and falls back on unknown icons", async () => {
+  const { convertIcons } = await import("./icons.mjs")
+  const diagnostics = []
+  const source =
+    'import { CheckIcon as Done, CustomIcon } from "lucide-react"\nexport const Example=()=> <Done />'
+  const output = convertIcons(source, "tabler", true, (message) => diagnostics.push(message))
+  assert.match(output, /IconCheck as Done/)
+  assert.match(output, /CustomIcon } from "lucide-react"/)
+  assert.match(output, /<Done \/>/)
+  assert.equal(diagnostics.length, 1)
+  const huge = convertIcons(
+    'import { CheckIcon } from "lucide-react"\nconst x = <CheckIcon />',
+    "hugeicons",
+  )
+  assert.match(huge, /Tick02Icon/)
+  const restored = convertIcons(huge, "lucide")
+  assert.doesNotMatch(restored, /HugeIcon|hugeicons/)
+  assert.match(restored, /import { CheckIcon } from "lucide-react"/)
+})
+
+test("dependency cleanup offers only unused owned packages and defaults to keeping them", async (t) => {
+  const { offerCleanup } = await import("./switch.mjs")
+  const cwd = temporaryDirectory(t)
+  const managed = ["lucide-react", "@tabler/icons-react"]
+  writeFileSync(
+    join(cwd, "package.json"),
+    JSON.stringify({
+      dependencies: { "lucide-react": "1", "@tabler/icons-react": "1", "user-dependency": "1" },
+    }),
+  )
+  writeFileSync(join(cwd, "app.tsx"), 'import { X } from "lucide-react"')
+  let question
+  await offerCleanup(
+    {
+      switching: true,
+      cwd,
+      root: cwd,
+      stored: { managed },
+      state: { managed },
+      ask: async (q) => {
+        question = q
+        return { remove: false }
+      },
+    },
+    { dependencies: [] },
+    () => assert.fail("unexpected update"),
+  )
+  assert.equal(question.initial, false)
+  assert.match(question.message, /@tabler/)
+  assert.doesNotMatch(question.message, /lucide|user-dependency/)
+})
+
+test(
+  "the browser v1 command installs a custom font and theme in the shared UI package",
+  { skip: process.platform === "win32" },
+  (t) => {
+    const root = temporaryDirectory(t)
+    for (const manager of ["npm", "pnpm", "yarn", "bun"])
+      writeFileSync(join(root, manager), "#!/bin/sh\necho 10.0.0\n", { mode: 0o755 })
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--import",
+        "data:text/javascript," + encodeURIComponent(offlineRegistry),
+        "packages/cli/index.mjs",
+        "init",
+        "accordion",
+        "--preset",
+        "GP8ABJkpnhbw",
+        "--template",
+        "astro",
+        "--name",
+        "demo",
+        "--monorepo",
+        "-c",
+        root,
+      ],
+      { encoding: "utf8", env: { ...process.env, PATH: root, npm_config_user_agent: "npm/10" } },
+    )
+    assert.equal(result.status, 0, result.stderr)
+    const ui = join(root, "demo/packages/ui")
+    const state = JSON.parse(readFileSync(join(ui, ".velvet/config.json")))
+    assert.equal(state.iconLibrary, "phosphor")
+    assert.equal(state.heading, "lora")
+    assert.equal(state.mono, "fira-code")
+    const css = readFileSync(join(ui, "src/styles/globals.css"), "utf8")
+    assert.match(css, /--primary: oklch\(0.68 0.14 233\)/)
+    assert.match(css, /--font-heading: "Lora Variable"/)
+    assert.match(css, /--radius: 1rem/)
+    assert.match(
+      readFileSync(join(ui, "src/components/ui/accordion.tsx"), "utf8"),
+      /@phosphor-icons\/react/,
+    )
+  },
+)

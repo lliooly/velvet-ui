@@ -50,7 +50,7 @@ function CustomColor({value,onChange}:{value:string;onChange:(theme:string)=>voi
     setInvalid(false);onChange(theme)
   }catch{setInvalid(true)}
  }
- return <><div className="vc-color"><input aria-label="Pick a color" type="color" value={value.startsWith("#")?value:"#805ad5"} onChange={e=>edit(e.target.value)}/><input aria-label="HEX or OKLCH" value={draft??value} onBlur={()=>{setDraft(null);setInvalid(false)}} aria-invalid={invalid} onChange={e=>edit(e.target.value)}/></div>{invalid&&<small>Use #805ad5 or oklch(0.6 0.2 270).</small>}</>
+ return <><div className="vc-color"><input aria-label="Pick a color" type="color" value={value.startsWith("#")?value:"#805ad5"} onChange={e=>edit(e.target.value)}/><input aria-label="HEX or OKLCH" value={draft??value} onBlur={()=>{if(!invalid)setDraft(null)}} aria-invalid={invalid} onChange={e=>edit(e.target.value)}/></div>{invalid&&<small>Use #805ad5 or oklch(0.6 0.2 270).</small>}</>
 }
 
 export function Studio(){
@@ -93,9 +93,9 @@ export function Studio(){
  <div className="vc-row"><label htmlFor={"vc-"+key}>{labels[key]}</label>
  <button aria-pressed={locks.includes(key)} title={(locks.includes(key)?"Unlock ":"Lock ")+labels[key]} onClick={()=>setLocks(locks.includes(key)?locks.filter(l=>l!==key):[...locks,key])}>{locks.includes(key)?<Lock/>:<Unlock/>}</button></div>
  {key==="theme"?<>
- <div className="vc-swatches" id="vc-theme">{fields.theme.map(t=><button title={title(t)} key={t} aria-pressed={design.theme===t||t==="custom"&&custom} style={{background:t==="custom"?"conic-gradient(#f55,#fc4,#2c9,#59e,#c5d,#f55)":color(t)}} onClick={()=>change(key,t==="custom"?"#805ad5":t)}>{(design.theme===t||t==="custom"&&custom)&&<Check/>}</button>)}</div>
+ <div className="vc-swatches" id="vc-theme">{fields.theme.map(t=><button title={title(t)} aria-label={title(t)} key={t} aria-pressed={design.theme===t||t==="custom"&&custom} style={{background:t==="custom"?"conic-gradient(#f55,#fc4,#2c9,#59e,#c5d,#f55)":color(t)}} onClick={()=>change(key,t==="custom"?"#805ad5":t)}>{(design.theme===t||t==="custom"&&custom)&&<Check/>}</button>)}</div>
  {custom&&<CustomColor value={design.theme} onChange={v=>change(key,v)}/>}</>:
- <select id={"vc-"+key} value={design[key]} onChange={e=>change(key,e.target.value)}>{fields[key].map(v=><option key={v} value={v}>{title(v)}{key==="radius"&&v==="10"?" · Velvet":""}</option>)}</select>}
+ <select id={"vc-"+key} value={design[key]} onChange={e=>change(key,e.target.value)}>{fields[key].map(v=><option key={v} value={v}>{v==="custom"?"Keep project font":title(v)}{key==="radius"&&v==="10"?" · Velvet":""}</option>)}</select>}
  </div>)}
  </aside>
  <section className="vc-stage"><div className="vc-tools">

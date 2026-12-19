@@ -36,7 +36,7 @@ velvet-cli restore button --from <id> --yes
 velvet-cli restore --all --from <id> --yes
 ```
 
-A component name such as `button` matches `button.tsx` or `velvet-button.tsx`. If multiple paths match, specify the project-relative path, such as `packages/ui/src/components/ui/velvet-button.tsx`. Restoration saves the current versions of changed files in a new backup and recreates missing files. It only restores the selected source files. Dependencies, lockfiles and files outside the selection stay unchanged.
+A component name such as `button` matches `button.tsx` or `velvet-button.tsx`. If multiple paths match, specify the project-relative path, such as `packages/ui/src/components/ui/velvet-button.tsx`. Restoration saves the current versions of changed files in a new backup and recreates missing files. It only restores the selected files. Dependencies, lockfiles and files outside the selection stay unchanged.
 
 ## Backup retention
 
@@ -50,7 +50,7 @@ The CLI uses [shadcn 4.24.1 and @shadcn/registry 0.3.1](https://github.com/shadc
 
 - `upstream.mjs` loads the pinned project's configuration, path resolution, transforms and dependency and CSS updaters. These internal APIs can change between releases.
 - `engine.mjs` adapts the upstream registry resolver and component installation sequence. Velvet fetches components, presets and templates from velvet.shishishi.cc. The project package manager handles npm dependencies.
-- `conflicts.mjs` uses the component transforms from the upstream file updater. Preview, review and installation share the resulting source. If a write fails, the CLI rolls back source files and components.json for that installation step. Package manager changes are outside this rollback.
+- `conflicts.mjs` uses the component transforms from the upstream file updater. Preview, review and installation share the resulting source. Installation recovery tracks source, configuration, styles, manifests and lockfiles. See Installation recovery above.
 - `scaffold.mjs` adapts the workspace conversion and install flags from shadcn's `create-template.ts` for Velvet archives.
 
 When upgrading shadcn, compare these modules with the matching upstream revision and run `node --test packages/cli/cli.test.mjs` from the repository root.
