@@ -22,6 +22,8 @@ import {
 
 import {
   getDropletMotion,
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -96,8 +98,8 @@ interface ModelSelectorContextValue {
   setHoveredItem: (value: string | null) => void
   hoverLayoutId: string
   setCardDeform: (next: CardDeformTargets) => void
-  cardDeformRef: React.MutableRefObject<((next: CardDeformTargets) => void) | null>
-  triggerRef: React.MutableRefObject<HTMLElement | null>
+  cardDeformRef: React.RefObject<((next: CardDeformTargets) => void) | null>
+  triggerRef: React.RefObject<HTMLElement | null>
   disableMotion: boolean
 }
 
@@ -994,11 +996,15 @@ function ModelSelectorItem({
       data-slot="model-selector-item"
       data-selected={isSelected ? "true" : "false"}
       onPointerEnter={(e) => {
-        setHoveredItem(itemValue)
+        if (!isTouchPointer(e)) {
+          setHoveredItem(itemValue)
+        }
         onPointerEnter?.(e)
       }}
       onFocus={(e) => {
-        setHoveredItem(itemValue)
+        if (isFocusVisible(e.currentTarget)) {
+          setHoveredItem(itemValue)
+        }
         onFocus?.(e)
       }}
       onClick={(e) => {

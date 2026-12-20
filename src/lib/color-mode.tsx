@@ -44,7 +44,7 @@ export interface ColorModePreset {
 export const COLOR_MODE_STORAGE_KEY = "velvet-color-mode"
 export const COLOR_MODE_ATTRIBUTE = "data-accent"
 
-export const COLOR_MODE_PRESETS: readonly ColorModePreset[] = [
+export const COLOR_MODE_PRESETS: readonly [ColorModePreset, ...ColorModePreset[]] = [
   {
     id: "neutral",
     label: "Neutral",

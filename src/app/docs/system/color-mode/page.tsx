@@ -30,7 +30,7 @@ export default function SystemColorModePage() {
         "tsx"
       )}
       highlightedCliCommands={highlightCliCommands(
-        "shadcn-add",
+        "velvet-add",
         "https://velvet.shishishi.cc/r/color-mode-picker.json"
       )}
       highlightedInstallCommands={highlightCliCommands(

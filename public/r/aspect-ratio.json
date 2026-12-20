@@ -6,6 +6,9 @@
   "dependencies": [
     "motion"
   ],
+  "registryDependencies": [
+    "https://velvet.shishishi.cc/r/motion.json"
+  ],
   "files": [
     {
       "path": "src/components/ui/aspect-ratio.tsx",

@@ -331,10 +331,10 @@ toast.add({
         description: "Optionally hides the header label or series color swatch inside ChartTooltipContent.",
       },
       {
-        name: "verticalAlign (ChartLegendContent)",
-        type: `"top" | "bottom"`,
+        name: "position (ChartLegend)",
+        type: "CartesianPosition",
         defaultValue: `"bottom"`,
-        description: "Controls spacing when placing ChartLegend above or below the chart.",
+        description: "Set position on ChartLegend. ChartLegendContent adjusts its spacing for top and bottom legends.",
       },
     ],
   },

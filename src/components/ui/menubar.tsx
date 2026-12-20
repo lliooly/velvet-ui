@@ -5,6 +5,8 @@ import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
 import { LayoutGroup, motion } from "motion/react"
 
 import {
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetSpring,
 } from "@/lib/motion"
@@ -107,11 +109,15 @@ function MenubarTrigger({
     <DropdownMenuTrigger
       data-slot="menubar-trigger"
       onPointerEnter={(e) => {
-        hoverCtx?.setHoveredId(itemId)
+        if (!isTouchPointer(e)) {
+          hoverCtx?.setHoveredId(itemId)
+        }
         onPointerEnter?.(e)
       }}
       onFocus={(e) => {
-        hoverCtx?.setHoveredId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          hoverCtx?.setHoveredId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(

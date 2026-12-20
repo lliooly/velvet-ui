@@ -11,14 +11,25 @@ const en = defineMessages({
       aiElements: "AI Elements",
     },
     items: {
-      introduction: "Overview",
+      introduction: "Introduction",
       installation: "Installation",
+      componentsDirectory: "Components",
       playground: "Showcase",
       motion: "Motion",
       progressiveBlur: "Progressive Blur",
       darkMode: "Dark Mode",
       colorMode: "Theme",
       localization: "i18n",
+      cli: "CLI",
+    },
+    top: {
+      home: "Home",
+      docs: "Docs",
+      components: "Components",
+      create: "Create",
+      menuAria: "Open navigation menu",
+      expandSidebar: "Expand sidebar",
+      collapseSidebar: "Collapse sidebar",
     },
     filterPlaceholder: "Filter...",
     filterAria: "Filter navigation",
@@ -72,6 +83,121 @@ const en = defineMessages({
     reducedMotionDescription: "You discovered the hidden Velvet spring easter egg.",
     rollTheme: "Roll theme",
   },
+  landing: {
+    announcementBadge: "New",
+    announcementText: "v0.2 · 19 AI Elements & Spring Primitives",
+    heroTitle: "Tactile Motion for your Design System",
+    heroSubtitle:
+      "A set of beautifully motion-crafted components built on Base UI, Motion, and Tailwind CSS v4. Customize visually in Create, install as open code or npm package.",
+    ctaGetStarted: "Get Started",
+    ctaViewComponents: "View Components",
+    footerBuilt: "Built with Base UI, Motion, and Tailwind CSS v4.",
+    footerSource: "Source code available on",
+    showcase: {
+      themeTitle: "Theme & Appearance",
+      themeDesc: "Click any swatch for a live radial color-wave transition.",
+      themePaletteLabel: "Accent palette",
+      themeModeLabel: "Color mode",
+      quotaLabel: "MONTHLY TARGET",
+      quotaAchieved: "{percent}% achieved",
+      quotaHint: "Drag the slider to tune spring allocation.",
+      controlsTitle: "Motion & Controls",
+      controlsDesc: "Tactile switches, segmented toggles, and calibrated springs.",
+      toggleSprings: "Elastic springs",
+      toggleSpringsDesc: "Apply shared Velvet spring physics to overlays.",
+      toggleSheen: "Frosted sheen",
+      toggleSheenDesc: "Pointer-following liquid glass highlight.",
+      aiTitle: "AI Elements",
+      aiDesc: "Composable reasoning, model selector, and prompt controls.",
+      aiPlaceholder: "Ask Velvet Agent to scaffold a component...",
+      aiToastTitle: "Prompt dispatched",
+      aiToastDesc: "Model {model} · {effort} effort",
+      planTitle: "Release v0.2 Checklist",
+      planDone: "{done} of {total} tasks completed",
+      planAdvance: "Complete next",
+      planReset: "Replay",
+      planCompleted: "All done",
+      chartTitle: "Active Sessions",
+      chartDesc: "Interactive Recharts telemetry synced to your accent theme.",
+      teamTitle: "Workspace Access",
+      teamDesc: "Assign roles and send invites with live feedback.",
+      teamInvitePlaceholder: "maya@velvet.sh",
+      teamInviteBtn: "Invite",
+      teamInviteSent: "Invite sent",
+      teamInviteToast: "Invitation sent to {email} as {role}.",
+      otpTitle: "Two-Factor Verification",
+      otpDesc: "Enter the 6-digit security code.",
+      filesTitle: "Registry Diff",
+      calendarTitle: "Release Schedule",
+    },
+  },
+  introductionPage: {
+    title: "Introduction",
+    subtitle:
+      "Velvet UI is a motion-crafted shadcn/ui component registry powered by Base UI, Motion, and Tailwind CSS v4.",
+    lead: "This is not a rigid black-box library. Velvet UI gives you accessible, tactile primitives engineered around calibrated spring physics — installable directly into your repository as editable open code via velvet-cli, or as the ready-to-import velvet-kit package.",
+    principlesHeading: "Core Principles",
+    principles: {
+      openCode: {
+        title: "Open Code & Dual Delivery",
+        description:
+          "Add individual components as clean TypeScript and Tailwind v4 files you fully own with velvet-cli (zero registry setup, built-in diff previews and backups), or install velvet-kit when you prefer centralized package upgrades.",
+      },
+      springPhysics: {
+        title: "Calibrated Spring Physics",
+        description:
+          "Every button, dialog, tab pill, and collapsible panel shares five tuned Motion springs (gentle, velvet, snappy, micro, bouncy), bounded tactile drag, shared-element layoutId morphs, global timeScale, and automatic reduced-motion support.",
+      },
+      baseUi: {
+        title: "Base UI Foundation",
+        description:
+          "Built on @base-ui/react headless primitives for rock-solid keyboard navigation, focus trapping, ARIA semantics, and collision-aware floating positioning across every overlay and control.",
+      },
+      visualSystem: {
+        title: "Cohesive System Modules",
+        description:
+          "Ships with orthogonal system primitives out of the box: decoupled OKLCH color themes, radial View Transitions for Dark Mode, multi-layer Progressive Blur surfaces, and zero-dependency typed i18n with Intl and RTL support.",
+      },
+      aiAndCreate: {
+        title: "AI Elements & Create Workbench",
+        description:
+          "Includes 19 purpose-built AI interface components — from Conversation and Reasoning to Tool Call, Plan, and Terminal — plus the visual Create studio to dial in palettes, typography, icons, and radius before scaffolding.",
+      },
+    },
+    faqHeading: "FAQ",
+    faq: {
+      q1: "How does Velvet UI relate to shadcn/ui and Base UI?",
+      a1: "Velvet UI follows shadcn/ui's open-code architecture and Tailwind v4 token conventions, built on top of Base UI primitives and enhanced with cohesive Motion spring physics, liquid-glass interactions, and dedicated AI Elements.",
+      q2: "Should I use velvet-cli or velvet-kit?",
+      a2: "Choose velvet-cli when you want full ownership of component source files inside your repository to customize markup and styling freely. Choose velvet-kit when you want a single npm dependency with instant imports and effortless version bumps.",
+      q3: "Can I tune or disable animations globally?",
+      a3: "Yes. Wrap your app in VelvetMotionProvider to control playback speed with timeScale or disable motion globally. Every component also accepts disableMotion and respects the user's prefers-reduced-motion setting automatically.",
+      q4: "How can I customize colors, radius, and fonts for a new project?",
+      a4: "Open the Create workbench to preview presets, base neutrals, accent colors, fonts, icon libraries, and border radii across five live scenes, then copy a single CLI command to scaffold or initialize your project.",
+    },
+    ctaNext: "Installation",
+    ctaComponents: "View Components",
+    ctaCreate: "Open Create",
+  },
+  componentsPage: {
+    title: "Components",
+    description: {
+      value:
+        "Browse all {count} motion-crafted components and AI elements. Click any card for live demos, installation, and API reference.",
+      comment: "Components directory page subtitle",
+    },
+    searchPlaceholder: "Filter components...",
+    searchAria: "Filter components by name or description",
+    clearSearch: "Clear filter",
+    emptyTitle: "No matching components",
+    emptyDescription: "Try another keyword or switch category.",
+    countLabel: {
+      value: "{count} components",
+      comment: "Displayed component count",
+    },
+    prevInstallation: "Installation",
+    nextShowcase: "Showcase",
+  },
   home: {
     heroTitle: "Motion-crafted shadcn/ui components.",
     heroSubtitle: {
@@ -113,6 +239,11 @@ const en = defineMessages({
         title: "i18n",
         description: "String Catalog i18n with Intl plurals, slots, and RTL.",
       },
+      cli: {
+        title: "CLI",
+        description:
+          "Install, inspect, diff, and safely update Velvet UI source files via velvet-cli.",
+      },
     },
   },
   docsChrome: {
@@ -126,7 +257,7 @@ const en = defineMessages({
     previous: "Previous",
     next: "Next",
     packageTab: "Package",
-    cli: "shadcn CLI",
+    cli: "Velvet CLI",
     manual: "Manual",
     installDependencies: "Dependencies",
     addMotionCore: "Motion",
@@ -147,13 +278,13 @@ const en = defineMessages({
   installationPage: {
     title: "Installation",
     tabPackage: "Package",
-    tabCli: "shadcn CLI",
+    tabCli: "Velvet CLI",
     pkgStep1Title: "Install velvet-kit",
     pkgStep2Title: "globals.css",
     pkgStep3Title: "Providers",
     pkgStep4Title: "Usage",
-    step1Title: "components.json",
-    step2Title: "Motion",
+    step1Title: "Initialize your project (skip if you have components.json)",
+    step2Title: "Install motion and theme modules",
     step3Title: "Providers",
     step4Title: "Components",
     ctaSystem: "System",
@@ -234,6 +365,43 @@ const en = defineMessages({
       step2Title: "Provider & Hooks",
       step3Title: "Next.js SSR",
     },
+    cli: {
+      title: "Velvet CLI",
+      description:
+        "Install, browse, inspect, diff, and safely update Velvet UI components as editable source files with zero registry configuration.",
+      playgroundHeading: "Interactive Preview",
+      playgroundCaption:
+        "Switch workflows to preview authentic velvet-cli output across init, add, search, and info.",
+      replayButton: "Replay",
+      runningButton: "Running...",
+      quickStartHeading: "Quick Start",
+      step1Title: "Launch interactive menu or initialize project",
+      step1Hint:
+        "Run add in an empty directory to choose a framework and name your project. In an existing app without components.json, confirm once to set up Base UI and the Velvet preset before installation.",
+      step2Title: "Add components by short name",
+      step2Hint:
+        "Works with both short names (button) and namespaced names (@velvet/button). Run add with no arguments to search and multi-select interactively.",
+      step3Title: "Preview, diff, and safely update",
+      step3Hint:
+        "Inspect transformed source or file diffs before touching disk. Run add again to review overwrite prompts for changed files.",
+      commandsHeading: "Commands",
+      colCommand: "Command",
+      colAction: "Action",
+      colFlags: "Key Flags",
+      workflowsHeading: "Automation & Monorepos",
+      feature1Title: "Zero Registry Config",
+      feature1Description:
+        "Points directly to the live Velvet registry and runs on the shadcn engine — no extra registry config required in components.json.",
+      feature2Title: "Safe Local Edits",
+      feature2Description:
+        "Review changes with View diff. Backup & replace saves the original under .velvet/backups/ at the project root. Skip keeps your edits. --overwrite bypasses prompts and backups.",
+      feature3Title: "Script & CI Ready",
+      feature3Description:
+        "Pass --json to list, search, view, or info for clean machine-readable output without banners. Use -c / --cwd for monorepo apps and NO_COLOR=1 or --silent in CI.",
+      automationSnippetTitle: "Scripting & Monorepo Examples",
+      requirementsNote:
+        "Requires Node.js 20.19+, React 19, and Tailwind CSS v4.",
+    },
   },
 })
 
@@ -246,14 +414,25 @@ const zhHans = defineMessages({
       aiElements: "AI 组件",
     },
     items: {
-      introduction: "概览",
+      introduction: "介绍",
       installation: "安装",
+      componentsDirectory: "组件",
       playground: "演示",
       motion: "动效",
       progressiveBlur: "渐进模糊",
       darkMode: "深色模式",
       colorMode: "主题",
       localization: "国际化",
+      cli: "CLI",
+    },
+    top: {
+      home: "首页",
+      docs: "文档",
+      components: "组件",
+      create: "Create",
+      menuAria: "打开导航菜单",
+      expandSidebar: "展开侧边栏",
+      collapseSidebar: "收起侧边栏",
     },
     filterPlaceholder: "筛选...",
     filterAria: "筛选导航",
@@ -307,6 +486,121 @@ const zhHans = defineMessages({
     reducedMotionDescription: "你发现了隐藏的 Velvet 物理彩蛋。",
     rollTheme: "随机换色",
   },
+  landing: {
+    announcementBadge: "新增",
+    announcementText: "v0.2 · 19 个 AI 组件与弹簧折叠原语",
+    heroTitle: "为设计系统注入丝滑物理动效",
+    heroSubtitle:
+      "基于 Base UI、Motion 与 Tailwind CSS v4 打造的物理动效组件库。支持在 Create 工作台可视化定制，通过 CLI 引入开放源码或安装 npm 包即刻使用。",
+    ctaGetStarted: "快速开始",
+    ctaViewComponents: "浏览组件",
+    footerBuilt: "基于 Base UI、Motion 与 Tailwind CSS v4 构建。",
+    footerSource: "源代码开源于",
+    showcase: {
+      themeTitle: "主题色与外观",
+      themeDesc: "点击色块即可触发全局径向扩散换色动画。",
+      themePaletteLabel: "强调色板",
+      themeModeLabel: "明暗模式",
+      quotaLabel: "月度目标",
+      quotaAchieved: "已完成 {percent}%",
+      quotaHint: "拖动滑块实时体验弹簧反馈。",
+      controlsTitle: "动效与交互控件",
+      controlsDesc: "弹性开关、分段切换与统一校准的弹簧曲线。",
+      toggleSprings: "物理弹簧动效",
+      toggleSpringsDesc: "为浮层与切换控件启用 Velvet 弹簧物理。",
+      toggleSheen: "液态微光质感",
+      toggleSheenDesc: "跟随指针移动的柔和磨砂高光。",
+      aiTitle: "AI 组件",
+      aiDesc: "可组合的推理折叠、模型选择器与输入控制。",
+      aiPlaceholder: "让 Velvet Agent 生成一个交互组件...",
+      aiToastTitle: "提示词已发送",
+      aiToastDesc: "模型 {model} · {effort} 推理强度",
+      planTitle: "v0.2 发布清单",
+      planDone: "已完成 {done} / {total} 项任务",
+      planAdvance: "完成下一项",
+      planReset: "重播",
+      planCompleted: "全部完成",
+      chartTitle: "活跃会话",
+      chartDesc: "实时跟随当前主题色的交互式 Recharts 趋势图。",
+      teamTitle: "工作区协作成员",
+      teamDesc: "分配角色并发送邀请，即时体验浮层与通知动效。",
+      teamInvitePlaceholder: "maya@velvet.sh",
+      teamInviteBtn: "发送邀请",
+      teamInviteSent: "已发送",
+      teamInviteToast: "已以 {role} 身份向 {email} 发送邀请。",
+      otpTitle: "双重验证",
+      otpDesc: "输入 6 位动态安全验证码。",
+      filesTitle: "Registry 变更树",
+      calendarTitle: "发布日历",
+    },
+  },
+  introductionPage: {
+    title: "介绍",
+    subtitle:
+      "Velvet UI 是基于 Base UI、Motion 与 Tailwind CSS v4 构建的物理动效 shadcn/ui 组件库。",
+    lead: "它不是封闭的黑盒组件库。Velvet UI 提供围绕精细弹簧物理打造的无障碍交互原语——既可以通过 velvet-cli 直接将可编辑源码写入项目，也可以通过 velvet-kit npm 包开箱即用。",
+    principlesHeading: "核心特性",
+    principles: {
+      openCode: {
+        title: "开放代码与双交付模式",
+        description:
+          "使用 velvet-cli 零配置将干净的 TypeScript + Tailwind v4 源码写入你的代码库，内置 Diff 预览与本地改动备份；若偏好统一升级，也可直接安装 velvet-kit npm 包。",
+      },
+      springPhysics: {
+        title: "统一校准的弹簧物理",
+        description:
+          "所有按钮、弹窗、标签滑块与折叠容器共享五套弹簧预设（gentle、velvet、snappy、micro、bouncy），支持受限磁吸拖拽、共享元素形变、全局倍速（timeScale）以及自动减弱动态效果。",
+      },
+      baseUi: {
+        title: "Base UI 无障碍基座",
+        description:
+          "底层基于 @base-ui/react 无样式原语构建，确保每个浮层与表单控件都具备可靠的键盘导航、焦点管理、ARIA 语义以及防溢出定位。",
+      },
+      visualSystem: {
+        title: "完整的系统级原语",
+        description:
+          "内置可独立组合的系统模块：与明暗解耦的 OKLCH 主题色、支持径向扩散过渡的深色模式、多层渐进模糊（Progressive Blur），以及零依赖强类型国际化与 RTL 支持。",
+      },
+      aiAndCreate: {
+        title: "AI 组件与 Create 定制工作台",
+        description:
+          "提供 19 个专为 AI 对话与 Agent 界面打造的组件（Conversation、Reasoning、Tool Call、Plan、Terminal 等），并配套 Create 可视化工作台，在初始化项目前即可实时调配配色、字体、图标库与圆角。",
+      },
+    },
+    faqHeading: "常见问题",
+    faq: {
+      q1: "Velvet UI 与 shadcn/ui 和 Base UI 是什么关系？",
+      a1: "Velvet UI 延续 shadcn/ui 的开放代码架构与 Tailwind v4 设计 Token 体系，底层采用 Base UI 原语，并在此之上构建了统一的 Motion 物理动效、液态微光交互与完整的 AI 组件生态。",
+      q2: "应该选择 velvet-cli 还是 velvet-kit？",
+      a2: "如果你希望完全掌控组件源码、自由修改结构与样式，推荐使用 velvet-cli；如果你追求零样板代码、单一依赖与一键升级，推荐直接安装 velvet-kit。",
+      q3: "可以全局调整动效速度或关闭动画吗？",
+      a3: "可以。在应用顶层挂载 VelvetMotionProvider，即可通过 timeScale 缩放全局动效速率或一键切换静态模式。所有组件同样支持 disableMotion 属性，并自动遵循系统的 prefers-reduced-motion 偏好。",
+      q4: "如何快速定制适合自己项目的主题色、圆角与字体？",
+      a4: "打开顶部导航的 Create 工作台，在五个实时交互场景中预览官方预设或自定义中性色、主题色、字体、图标库与圆角，完成后一键复制 CLI 命令即可初始化项目。",
+    },
+    ctaNext: "安装指南",
+    ctaComponents: "浏览组件",
+    ctaCreate: "打开 Create",
+  },
+  componentsPage: {
+    title: "组件",
+    description: {
+      value:
+        "浏览全部 {count} 个物理动效组件与 AI 组件。点击任意卡片查看实时交互演示、安装方式与 API 文档。",
+      comment: "组件目录页副标题",
+    },
+    searchPlaceholder: "筛选组件...",
+    searchAria: "按名称或描述筛选组件",
+    clearSearch: "清除筛选",
+    emptyTitle: "未找到匹配组件",
+    emptyDescription: "请更换关键词或切换分类。",
+    countLabel: {
+      value: "共 {count} 个组件",
+      comment: "展示的组件数量",
+    },
+    prevInstallation: "安装",
+    nextShowcase: "演示",
+  },
   home: {
     heroTitle: "带物理动效的 shadcn/ui 组件库。",
     heroSubtitle: {
@@ -348,6 +642,11 @@ const zhHans = defineMessages({
         title: "国际化",
         description: "强类型词典、Intl 复数与格式化、富文本插槽及 RTL。",
       },
+      cli: {
+        title: "CLI",
+        description:
+          "通过 velvet-cli 零配置安装、检索、对比并安全更新 Velvet UI 组件源码。",
+      },
     },
   },
   docsChrome: {
@@ -361,7 +660,7 @@ const zhHans = defineMessages({
     previous: "上一篇",
     next: "下一篇",
     packageTab: "npm 包",
-    cli: "shadcn CLI",
+    cli: "Velvet CLI",
     manual: "手动",
     installDependencies: "安装依赖",
     addMotionCore: "动效核心",
@@ -382,13 +681,13 @@ const zhHans = defineMessages({
   installationPage: {
     title: "安装",
     tabPackage: "npm 包",
-    tabCli: "shadcn CLI",
+    tabCli: "Velvet CLI",
     pkgStep1Title: "安装 velvet-kit",
     pkgStep2Title: "引入样式",
     pkgStep3Title: "挂载 Provider",
     pkgStep4Title: "使用组件",
-    step1Title: "配置 components.json",
-    step2Title: "安装动效模块",
+    step1Title: "初始化项目（已有 components.json 可跳过）",
+    step2Title: "安装动效和主题模块",
     step3Title: "挂载 Provider",
     step4Title: "添加组件",
     ctaSystem: "系统",
@@ -465,6 +764,42 @@ const zhHans = defineMessages({
       step1Title: "定义词典",
       step2Title: "挂载与使用",
       step3Title: "Next.js SSR",
+    },
+    cli: {
+      title: "Velvet CLI",
+      description:
+        "零 Registry 配置命令行工具：一键初始化 Base UI + Velvet、交互式检索安装组件源码，并支持离线诊断、Diff 对比与安全更新。",
+      playgroundHeading: "交互式终端演示",
+      playgroundCaption:
+        "切换下方场景，预览 velvet-cli 在初始化、安装预览、检索与离线诊断中的真实终端输出。",
+      replayButton: "重播输出",
+      runningButton: "执行中...",
+      quickStartHeading: "快速开始",
+      step1Title: "启动交互菜单，或一步完成初始化与安装",
+      step1Hint:
+        "在空目录运行 add，选择框架并填写项目名即可创建项目。已有项目若缺少 components.json，确认一次即可配置 Base UI 与 Velvet 预设 并继续安装。",
+      step2Title: "按短名称直接添加组件",
+      step2Hint:
+        "同时支持短名称（button）与命名空间（@velvet/button），无需额外配置 Registry。直接运行 add 不带参数即可进入交互式搜索多选。",
+      step3Title: "预览变更、Diff 对比与安全更新",
+      step3Hint:
+        "先用 add --diff 查看差异，再运行 add 逐个确认是否覆盖有改动的文件。",
+      commandsHeading: "命令一览",
+      colCommand: "命令",
+      colAction: "说明",
+      colFlags: "常用参数",
+      workflowsHeading: "工程化与 Monorepo 支持",
+      feature1Title: "零 Registry 配置",
+      feature1Description:
+        "直连 Velvet 实时 Registry 并复用 shadcn 安装引擎，项目无需手工配置 registry URL 或命名空间。",
+      feature2Title: "保护本地定制改动",
+      feature2Description:
+        "选择 View diff 对比改动，Backup & replace 将原文件备份到项目根目录的 .velvet/backups/ 后替换，Skip 保留本地文件。--overwrite 会跳过询问和备份。",
+      feature3Title: "脚本与 CI 友好",
+      feature3Description:
+        "list、search、view、info 均支持纯 JSON 输出（无横幅）；支持 -c / --cwd 指定 Monorepo 子应用，以及 NO_COLOR=1 与 --silent。",
+      automationSnippetTitle: "脚本与 Monorepo 常用组合",
+      requirementsNote: "运行要求：Node.js 20.19+、React 19 与 Tailwind CSS v4。",
     },
   },
 })

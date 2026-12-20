@@ -6,6 +6,33 @@
 
 - 暂无未发布变更。
 
+## [1.0.0] - 2026-12-20
+
+Velvet UI 进入 1.0，新增独立的源码安装 CLI、可视化设计工作台和项目模板，并集中改进组件的移动端交互体验。此次发布的 `velvet-cli`、`velvet-kit` 与官网采用统一版本号。
+
+### Added
+
+- **Velvet CLI（`velvet-cli`）**。通过 `init` / `create` 初始化项目，使用 `add` 安装组件及其依赖。支持交互式搜索与多选、`list` / `search`、`view`、离线项目诊断 `info` 及 JSON 输出。
+- **源码更新与恢复**。支持 `--dry-run`、`--view` 和 `--diff` 预览安装计划、转换后的源码及文件差异。逐文件处理冲突，支持备份并替换、直接替换、跳过和保留两份源码。通过 `restore` 查看、恢复或清理本地备份，自动保留最近 5 批备份。
+- **Velvet Create**。新增可视化设计工作台，提供 Velvet、Slate、Bloom、Forest、Ember、Iris 6 套具名预设及 Custom 自定义模式。支持基础色、主题色、正文字体、标题字体、等宽字体、图标库及圆角设置，具备撤销、重做、锁定、随机调整和重置功能。实时预览组件、Dashboard、Authentication、Settings、AI Chat 场景，并生成对应的 CLI 命令。
+- **设计预设与项目配置**。支持 `--preset` 具名预设及带版本的 Base62 自定义短码。通过 `.velvet/config.json` 保存项目设计，后续安装继承相同配置。切换预设时对比原始基线、当前样式和目标预设，支持选择性更新、备份和恢复。
+- **项目模板（10 套）**。提供 Next.js、Vite、TanStack Start、React Router 与 Astro 的普通项目和 Monorepo 模板。CLI 下载官方压缩模板，可选择应用工作区并遵循共享 UI 包的导入别名。
+- **发布与回归机制**。新增 CLI 测试、模板生成、版本同步及线上资源一致性校验。正式发布前验证全部注册表条目、基础预设和模板，并对 CDN 或部署延迟进行统一重试。
+
+### Changed
+
+- **官网与文档**。重做首页、组件目录和导航，新增 Introduction、CLI 指南及 Create 工作台入口。组件安装示例优先使用 Velvet CLI，同时保留 `velvet-kit` 安装方式和 shadcn Registry 兼容入口。
+- **移动端动效**。动效核心加入触摸指针识别、键盘焦点识别和滚动意图判断，优化触屏点击反馈、玻璃光泽、手势拖拽及触摸取消时的状态恢复。相关更新覆盖表单、菜单、日历、导航、Tabs、Carousel、Slider 和 Switch 等组件。
+- **构建与分发**。生产站构建统一生成注册表及模板，基础预设和模板加入 Vercel 的跨域与缓存配置。GitHub Release 工作流使用同一版本、同一发布通道分发 `velvet-kit` 和 `velvet-cli`。
+
+### Fixed
+
+- 补全注册表条目间的源码依赖关系。单独安装组件时自动解析所需的 `motion`、共享组件及系统模块，修复只安装单个组件时可能缺失内部依赖的问题。
+- 修复触摸设备点击后残留悬停高亮，以及滚动经过表单控件时误触发动效的问题，同时保留键盘焦点反馈。
+- 改进 Select 浮层实际定位方向与出入场动效的同步，优化 Tabs 拖拽时指示器的位置、大小及边界反馈。
+- 适配 Recharts 图例对齐属性，修复部分图表轮廓样式。修复 Create 移动端控制面板重复 ID 及标签关联问题。
+- 安装故障发生时恢复受跟踪的组件、配置、样式和依赖清单文件，降低中断安装后项目状态不一致的风险。
+
 ## [0.2.0] - 2026-12-14
 
 ### Added
@@ -54,7 +81,8 @@
 - **文档站与演示**：Next.js 16 + Turbopack 双语文档站（English / 简体中文），内置 `⌘K` 全局命令面板、Shiki 语法高亮、API 属性表、弹簧对比卡片与实时 Motion Lab。
 - **工程化与发布基础设施**：借鉴 shadcn/ui 的并行 CI 流水线（ESLint、TypeScript、Registry 校验与漂移检查、npm 包构建检验、Next.js 生产构建）、自动化 SemVer Release 打包与 SHA-256 校验、npm 包（`velvet-kit`）发布流水线、Dependabot 每周依赖维护及社区治理文件。
 
-[Unreleased]: https://github.com/lliooly/velvet-ui/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lliooly/velvet-ui/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/lliooly/velvet-ui/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/lliooly/velvet-ui/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/lliooly/velvet-ui/releases/tag/v0.1.1
 [0.1.0]: https://github.com/lliooly/velvet-ui/releases/tag/v0.1.0

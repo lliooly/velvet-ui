@@ -1,5 +1,5 @@
 name: Bug Report
-description: Report a bug in a Velvet UI component, system module, or registry item
+description: Report a bug in Velvet UI, Velvet CLI, Velvet Create, or project templates
 title: "[bug]: "
 labels: ["bug"]
 body:
@@ -11,9 +11,9 @@ body:
   - type: input
     id: affected
     attributes:
-      label: Affected component / module
-      description: 涉及哪些组件、系统模块或注册表条目？
-      placeholder: "e.g. button, dialog, motion, color-mode, i18n"
+      label: Affected component / module / command
+      description: 涉及哪些组件、系统模块、CLI 命令、预设或模板？
+      placeholder: "e.g. button, velvet-cli add, Create, next-monorepo"
     validations:
       required: true
 
@@ -32,8 +32,8 @@ body:
       label: Reproduction steps
       description: 列出最小复现步骤，或附上最小复现仓库 / 链接。
       placeholder: |
-        1. Install component via `shadcn add ...`
-        2. Trigger interaction '...'
+        1. Install component via `pnpm dlx velvet-cli@latest add ...`
+        2. Trigger interaction or run command '...'
         3. Observe behavior '...'
     validations:
       required: true
@@ -42,11 +42,15 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: 相关版本与浏览器环境信息。
+      description: 填写与问题相关的版本、项目结构及运行环境。如果涉及 CLI，可附上脱敏后的 info --json 输出。
       render: text
       placeholder: |
-        Velvet UI version / commit:
-        Next.js / React version:
+        Velvet UI / velvet-kit / velvet-cli version:
+        Install method (CLI / npm package / shadcn):
+        Node.js & package manager version:
+        Framework / React / Tailwind CSS version:
+        Project structure (single app / monorepo):
+        Template / preset (if applicable):
         @base-ui/react & motion version:
         Browser & OS:
         Reduced motion enabled?: Yes / No

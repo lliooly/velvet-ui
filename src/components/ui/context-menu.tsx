@@ -7,6 +7,8 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 
 import {
   VelvetLayoutGuard,
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -297,11 +299,15 @@ function ContextMenuItem({
       data-inset={inset}
       data-variant={variant}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -365,11 +371,15 @@ function ContextMenuSubTrigger({
       data-slot="context-menu-sub-trigger"
       data-inset={inset}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -420,11 +430,15 @@ function ContextMenuCheckboxItem({
       data-slot="context-menu-checkbox-item"
       data-inset={inset}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -477,11 +491,15 @@ function ContextMenuRadioItem({
       data-slot="context-menu-radio-item"
       data-inset={inset}
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        setActiveId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          setActiveId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(

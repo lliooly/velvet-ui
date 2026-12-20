@@ -2,6 +2,9 @@
 
 import * as React from "react"
 
+// Bundlers inline NODE_ENV even in browser projects without Node types.
+declare const process: { env: { NODE_ENV?: string } }
+
 /* -------------------------------------------------------------------------- */
 /* Types & String Catalog Model                                               */
 /* -------------------------------------------------------------------------- */
@@ -391,9 +394,8 @@ function resolveTemplateFromLeaf(
     const selectKey = leaf.selectKey ?? "value"
     const raw = values?.[selectKey]
     const lookup = raw !== undefined && raw !== null ? String(raw) : "other"
-    if (lookup in leaf.select) {
-      return leaf.select[lookup]
-    }
+    const selected = leaf.select[lookup]
+    if (typeof selected === "string") return selected
     if ("other" in leaf.select) {
       return leaf.select.other
     }
@@ -453,7 +455,7 @@ function interpolateString(
   values?: TranslationValues
 ): string {
   if (!values) {
-    return template.replace(/\{\{|\}\}/g, (match) => match[0])
+    return template.replace(/\{\{|\}\}/g, (match) => match.charAt(0))
   }
 
   return template.replace(

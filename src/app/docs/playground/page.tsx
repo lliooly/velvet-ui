@@ -25,7 +25,7 @@ export default function PlaygroundPage() {
         <Breadcrumb>
           <BreadcrumbList className="text-xs">
             <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href="/" />}>
+              <BreadcrumbLink render={<Link href="/docs/introduction" />}>
                 {tNav("docs")}
               </BreadcrumbLink>
             </BreadcrumbItem>

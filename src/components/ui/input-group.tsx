@@ -4,7 +4,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { motion, useMotionValue, useSpring } from "motion/react"
 
-import { useVelvetMotion, velvetSprings } from "@/lib/motion"
+import { useTapSafeTrigger, useVelvetMotion, velvetSprings } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -40,17 +40,24 @@ function InputGroup({
     }
   }, [])
 
+  const triggerGroupPulse = React.useCallback(() => {
+    if (isStatic) return
+    rawScale.set(1.018)
+    if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current)
+    pulseTimerRef.current = setTimeout(() => {
+      rawScale.set(1)
+    }, Math.round(115 / Math.max(0.25, timeScale)))
+  }, [isStatic, rawScale, timeScale])
+
+  const handleTapSafePulse = useTapSafeTrigger(triggerGroupPulse)
+
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (
       !isStatic &&
       !(e.target as HTMLElement).closest("button") &&
       !e.currentTarget.closest("[data-slot=combobox-content]")
     ) {
-      rawScale.set(1.018)
-      if (pulseTimerRef.current) clearTimeout(pulseTimerRef.current)
-      pulseTimerRef.current = setTimeout(() => {
-        rawScale.set(1)
-      }, Math.round(115 / Math.max(0.25, timeScale)))
+      handleTapSafePulse(e)
     }
     onPointerDown?.(e)
   }

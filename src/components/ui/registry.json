@@ -6,6 +6,9 @@
       "title": "Button",
       "description": "Animated Base UI button with subtle tactile press lift, bounded drag, and pointer-following sheen.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "button.tsx", "type": "registry:ui" }]
     },
     {
@@ -14,6 +17,9 @@
       "title": "Switch",
       "description": "Animated Base UI switch supporting click and bounded drag-to-toggle with volumetric thumb pop.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "switch.tsx", "type": "registry:ui" }]
     },
     {
@@ -22,6 +28,9 @@
       "title": "Checkbox",
       "description": "Animated Base UI checkbox with left-to-right SVG pathLength drawing and indeterminate morphing.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "checkbox.tsx", "type": "registry:ui" }]
     },
     {
@@ -30,6 +39,9 @@
       "title": "Radio Group",
       "description": "Animated Base UI radio group with smooth spring selection dot and tactile RadioGroupCard.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "radio-group.tsx", "type": "registry:ui" }]
     },
     {
@@ -38,6 +50,9 @@
       "title": "Toggle",
       "description": "Animated Base UI toggle with subtle tactile press lift, bounded drag, and pointer sheen.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "toggle.tsx", "type": "registry:ui" }]
     },
     {
@@ -46,6 +61,10 @@
       "title": "Toggle Group",
       "description": "Animated Base UI toggle group with shared layoutId gliding pill and tactile press lift.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion",
+        "toggle"
+      ],
       "files": [{ "path": "toggle-group.tsx", "type": "registry:ui" }]
     },
     {
@@ -54,6 +73,9 @@
       "title": "Slider",
       "description": "Animated Base UI slider with velocity-deformable liquid thumb and floating frosted value bubble.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "slider.tsx", "type": "registry:ui" }]
     },
     {
@@ -62,6 +84,9 @@
       "title": "Input",
       "description": "Animated Base UI input with subtle click pop and restrained invalid shake.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "input.tsx", "type": "registry:ui" }]
     },
     {
@@ -70,6 +95,9 @@
       "title": "Textarea",
       "description": "Animated textarea with subtle click pop and restrained invalid shake.",
       "dependencies": ["motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "textarea.tsx", "type": "registry:ui" }]
     },
     {
@@ -78,6 +106,9 @@
       "title": "Badge",
       "description": "Layout-aware animated Base UI badge with Q-elastic insertion and neighbor nudging.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "badge.tsx", "type": "registry:ui" }]
     },
     {
@@ -86,6 +117,9 @@
       "title": "Progress",
       "description": "Animated Base UI progress bar with gentle spring width momentum and indeterminate glide.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "progress.tsx", "type": "registry:ui" }]
     },
     {
@@ -94,6 +128,9 @@
       "title": "Skeleton",
       "description": "Animated skeleton placeholder with directional Velvet shimmer wave.",
       "dependencies": ["motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "skeleton.tsx", "type": "registry:ui" }]
     },
     {
@@ -102,6 +139,9 @@
       "title": "Spinner",
       "description": "Animated loading spinner with smooth spring entrance and continuous rotation.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "spinner.tsx", "type": "registry:ui" }]
     },
     {
@@ -110,6 +150,10 @@
       "title": "Dialog",
       "description": "Frosted glass modal dialog with Button-to-Card shared layoutId morph and VelvetLayoutGuard.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "dialog.tsx", "type": "registry:ui" }]
     },
     {
@@ -118,6 +162,10 @@
       "title": "Alert Dialog",
       "description": "Frosted glass confirmation dialog with Button-to-Card shared layoutId morph.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "alert-dialog.tsx", "type": "registry:ui" }]
     },
     {
@@ -126,6 +174,10 @@
       "title": "Sheet",
       "description": "Floating four-side rounded frosted glass slide-over card with gentle Q-elastic spring.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "sheet.tsx", "type": "registry:ui" }]
     },
     {
@@ -134,6 +186,9 @@
       "title": "Drawer",
       "description": "Swipe-to-dismiss Base UI drawer enhanced with frosted glass surface and Q-elastic settle.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "drawer.tsx", "type": "registry:ui" }]
     },
     {
@@ -142,6 +197,9 @@
       "title": "Popover",
       "description": "Side-aware frosted glass popover with anisotropic liquid droplet morph.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "popover.tsx", "type": "registry:ui" }]
     },
     {
@@ -150,6 +208,9 @@
       "title": "Tooltip",
       "description": "Frosted pill tooltip with side-aware directional spring pop and smooth exit.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "tooltip.tsx", "type": "registry:ui" }]
     },
     {
@@ -158,6 +219,9 @@
       "title": "Hover Card",
       "description": "Responsive frosted preview card with subtle pointer magnetism and sheen.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "hover-card.tsx", "type": "registry:ui" }]
     },
     {
@@ -166,6 +230,9 @@
       "title": "Dropdown Menu",
       "description": "Frosted glass dropdown menu with liquid droplet morph and shared layoutId gliding highlight.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "dropdown-menu.tsx", "type": "registry:ui" }]
     },
     {
@@ -174,6 +241,9 @@
       "title": "Context Menu",
       "description": "Right-click frosted glass menu with shared layoutId gliding hover highlight.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "context-menu.tsx", "type": "registry:ui" }]
     },
     {
@@ -182,6 +252,9 @@
       "title": "Select",
       "description": "Animated Base UI select with frosted trigger, rotating chevron, fluid expansion, and gliding highlight.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "select.tsx", "type": "registry:ui" }]
     },
     {
@@ -190,6 +263,12 @@
       "title": "Combobox",
       "description": "Searchable Base UI combobox with detached frosted trigger, fluid popup, and layout chips.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button",
+        "input",
+        "textarea"
+      ],
       "files": [
         { "path": "combobox.tsx", "type": "registry:ui" },
         { "path": "input-group.tsx", "type": "registry:ui" }
@@ -201,6 +280,11 @@
       "title": "Command",
       "description": "Frosted glass command palette with unified layoutId item highlight and morphing CommandDialog.",
       "dependencies": ["cmdk", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "dialog",
+        "input-group"
+      ],
       "files": [{ "path": "command.tsx", "type": "registry:ui" }]
     },
     {
@@ -209,6 +293,9 @@
       "title": "Tabs",
       "description": "Base UI tabs with shared layoutId gliding frosted pill or underline indicator and directional panel entrance.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "tabs.tsx", "type": "registry:ui" }]
     },
     {
@@ -217,6 +304,9 @@
       "title": "Accordion",
       "description": "Frosted glass Base UI accordion with spring auto-height expansion and rotating chevron.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "accordion.tsx", "type": "registry:ui" }]
     },
     {
@@ -225,6 +315,9 @@
       "title": "Collapsible",
       "description": "Base UI collapsible panel with gentle spring auto-height expansion.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "collapsible.tsx", "type": "registry:ui" }]
     },
     {
@@ -233,6 +326,9 @@
       "title": "Navigation Menu",
       "description": "Frosted navigation menu with gliding hover pill triggers and silky viewport morphing.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "navigation-menu.tsx", "type": "registry:ui" }]
     },
     {
@@ -241,6 +337,10 @@
       "title": "Menubar",
       "description": "Frosted desktop menubar with gliding trigger highlight and droplet-morphing menus.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "dropdown-menu"
+      ],
       "files": [{ "path": "menubar.tsx", "type": "registry:ui" }]
     },
     {
@@ -249,6 +349,16 @@
       "title": "Sidebar",
       "description": "Collapsible sidebar with Velvet width transitions, frosted floating variant, and gliding active nav pill.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "lucide-react", "motion"],
+      "registryDependencies": [
+        "use-mobile",
+        "motion",
+        "button",
+        "input",
+        "separator",
+        "sheet",
+        "skeleton",
+        "tooltip"
+      ],
       "files": [{ "path": "sidebar.tsx", "type": "registry:ui" }]
     },
     {
@@ -257,6 +367,9 @@
       "title": "Breadcrumb",
       "description": "Hierarchical path navigation with spring-tactile pill links and page entrance.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "breadcrumb.tsx", "type": "registry:ui" }]
     },
     {
@@ -265,6 +378,10 @@
       "title": "Pagination",
       "description": "Page controls with tactile Velvet buttons and a shared layoutId gliding active page pill.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "pagination.tsx", "type": "registry:ui" }]
     },
     {
@@ -273,6 +390,9 @@
       "title": "Card",
       "description": "Frosted glass card container with optional interactive press lift and pointer sheen.",
       "dependencies": ["motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "card.tsx", "type": "registry:ui" }]
     },
     {
@@ -281,6 +401,10 @@
       "title": "Carousel",
       "description": "Embla carousel paired with tactile frosted arrows, pointer sheen, and morphing pill dots.",
       "dependencies": ["embla-carousel-react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "carousel.tsx", "type": "registry:ui" }]
     },
     {
@@ -289,6 +413,9 @@
       "title": "Resizable",
       "description": "Split-pane layout with a spring-expanding tactile drag handle.",
       "dependencies": ["react-resizable-panels", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "resizable.tsx", "type": "registry:ui" }]
     },
     {
@@ -305,6 +432,9 @@
       "title": "Separator",
       "description": "Base UI hairline divider with optional center-outward spring draw animation.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "separator.tsx", "type": "registry:ui" }]
     },
     {
@@ -313,6 +443,9 @@
       "title": "Aspect Ratio",
       "description": "Ratio-locked responsive media frame with optional spring mount settle.",
       "dependencies": ["motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "aspect-ratio.tsx", "type": "registry:ui" }]
     },
     {
@@ -321,6 +454,11 @@
       "title": "Toast",
       "description": "Native Base UI stacking toasts with frosted glass cards, Q-elastic rise, swipe dismiss, and spring icons.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button",
+        "spinner"
+      ],
       "files": [{ "path": "toast.tsx", "type": "registry:ui" }]
     },
     {
@@ -329,6 +467,9 @@
       "title": "Alert",
       "description": "Frosted inline alert with gentle spring mount and AnimatePresence exit support.",
       "dependencies": ["class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "alert.tsx", "type": "registry:ui" }]
     },
     {
@@ -337,6 +478,9 @@
       "title": "Avatar",
       "description": "Base UI avatar with gentle hover lift, spring-pop badge, and AvatarGroup.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "avatar.tsx", "type": "registry:ui" }]
     },
     {
@@ -345,6 +489,10 @@
       "title": "Calendar",
       "description": "Frosted react-day-picker calendar with gliding candidate hover and spring date selection.",
       "dependencies": ["react-day-picker", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "calendar.tsx", "type": "registry:ui" }]
     },
     {
@@ -353,6 +501,9 @@
       "title": "Input OTP",
       "description": "Frosted one-time passcode slots with spring-lifted active slot and elastic character entry.",
       "dependencies": ["input-otp", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "input-otp.tsx", "type": "registry:ui" }]
     },
     {
@@ -361,6 +512,9 @@
       "title": "Table",
       "description": "Frosted rounded data table with semantic dividers and optional spring-animated dynamic rows.",
       "dependencies": ["motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "table.tsx", "type": "registry:ui" }]
     },
     {
@@ -369,6 +523,9 @@
       "title": "Chart",
       "description": "Recharts wrapper with semantic color tokens and frosted spring-animated ChartTooltipContent.",
       "dependencies": ["recharts", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "chart.tsx", "type": "registry:ui" }]
     },
     {
@@ -377,6 +534,11 @@
       "title": "Field",
       "description": "Accessible form field layout primitives with spring-expanding FieldError messages.",
       "dependencies": ["class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion",
+        "label",
+        "separator"
+      ],
       "files": [{ "path": "field.tsx", "type": "registry:ui" }]
     },
     {
@@ -385,6 +547,12 @@
       "title": "Input Group",
       "description": "Unified frosted glass input shell combining addons, buttons, and click pop.",
       "dependencies": ["class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button",
+        "input",
+        "textarea"
+      ],
       "files": [{ "path": "input-group.tsx", "type": "registry:ui" }]
     },
     {
@@ -393,6 +561,9 @@
       "title": "Empty",
       "description": "Frosted empty-state surface with gentle spring entrance and floating icon well.",
       "dependencies": ["class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "empty.tsx", "type": "registry:ui" }]
     },
     {
@@ -401,6 +572,10 @@
       "title": "Item",
       "description": "Composable list item primitive with optional interactive press lift and pointer sheen.",
       "dependencies": ["@base-ui/react", "class-variance-authority", "motion"],
+      "registryDependencies": [
+        "motion",
+        "separator"
+      ],
       "files": [{ "path": "item.tsx", "type": "registry:ui" }]
     },
     {
@@ -409,6 +584,9 @@
       "title": "Kbd",
       "description": "Frosted tactile keycap with physical micro-spring press animation.",
       "dependencies": ["motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "kbd.tsx", "type": "registry:ui" }]
     },
     {
@@ -425,6 +603,10 @@
       "title": "Button Group",
       "description": "Unified pill-connected toolbar combining tactile Velvet buttons and frosted text segments.",
       "dependencies": ["@base-ui/react", "class-variance-authority"],
+      "registryDependencies": [
+        "motion",
+        "separator"
+      ],
       "files": [{ "path": "button-group.tsx", "type": "registry:ui" }]
     },
     {
@@ -433,6 +615,9 @@
       "title": "Native Select",
       "description": "Frosted native select with elastic click pop and restrained invalid horizontal shake.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "native-select.tsx", "type": "registry:ui" }]
     },
     {
@@ -449,6 +634,9 @@
       "title": "Navbar",
       "description": "Sticky navigation bar backed by multi-layer ProgressiveBlur and gliding navigation links.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [
         { "path": "navbar.tsx", "type": "registry:ui" },
         { "path": "progressive-blur.tsx", "type": "registry:ui" }
@@ -460,6 +648,14 @@
       "title": "Dark Mode",
       "description": "Zero-flicker Light, Dark, and System appearance provider, ModeToggle, and ModeSwitcher with radial View Transitions.",
       "dependencies": ["next-themes", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "theme-transition",
+        "button",
+        "dropdown-menu",
+        "tabs",
+        "tooltip"
+      ],
       "files": [{ "path": "dark-mode.tsx", "type": "registry:ui" }]
     },
     {
@@ -468,6 +664,14 @@
       "title": "Color Mode Picker",
       "description": "Dropdown color accent picker and inline swatch strip with radial View Transition feedback.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "color-mode",
+        "motion",
+        "theme-transition",
+        "button",
+        "dropdown-menu",
+        "tooltip"
+      ],
       "files": [{ "path": "color-mode-picker.tsx", "type": "registry:ui" }]
     },
     {
@@ -476,6 +680,13 @@
       "title": "Locale Switcher",
       "description": "Frosted dropdown language switcher rendering native endonyms and reference subtitles.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "i18n",
+        "motion",
+        "button",
+        "dropdown-menu",
+        "tooltip"
+      ],
       "files": [{ "path": "locale-switcher.tsx", "type": "registry:ui" }]
     },
     {
@@ -484,6 +695,10 @@
       "title": "Shimmer",
       "description": "Restrained directional text shimmer and rolling AgentStatus ticker calibrated to Velvet Motion.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "spinner"
+      ],
       "files": [{ "path": "shimmer.tsx", "type": "registry:ui" }]
     },
     {
@@ -492,6 +707,10 @@
       "title": "Code Block",
       "description": "Frosted code block shell with language header, soft wrap toggle, spring copy button, and ProgressiveBlur collapsible preview.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [
         { "path": "code-block.tsx", "type": "registry:ui" },
         { "path": "progressive-blur.tsx", "type": "registry:ui" }
@@ -503,6 +722,10 @@
       "title": "Conversation",
       "description": "Auto-sticking AI chat viewport with ProgressiveBlur edge masks, empty state, and spring scroll-to-bottom button.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [
         { "path": "conversation.tsx", "type": "registry:ui" },
         { "path": "progressive-blur.tsx", "type": "registry:ui" }
@@ -514,6 +737,11 @@
       "title": "Prompt Input",
       "description": "Multimodal AI prompt composer with auto-growing textarea, IME-safe submit, attachment chips, and status-aware submit/stop button.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button",
+        "spinner"
+      ],
       "files": [{ "path": "prompt-input.tsx", "type": "registry:ui" }]
     },
     {
@@ -522,6 +750,9 @@
       "title": "Prompt Suggestions",
       "description": "Staggered follow-up prompt pills with quick-insert corner arrows and starter cards with Velvet liquid pointer sheen.",
       "dependencies": ["class-variance-authority", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "prompt-suggestions.tsx", "type": "registry:ui" }]
     },
     {
@@ -530,6 +761,12 @@
       "title": "Message",
       "description": "Composable AI message primitives with role-aware surfaces, action toolbar, branch switcher, and react-markdown adapter layer.",
       "dependencies": ["class-variance-authority", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button",
+        "code-block",
+        "tooltip"
+      ],
       "files": [{ "path": "message.tsx", "type": "registry:ui" }]
     },
     {
@@ -538,6 +775,11 @@
       "title": "Reasoning",
       "description": "Collapsible chain-of-thought disclosure with streaming shimmer, elapsed thinking timer, and smooth auto-collapse.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "collapsible",
+        "shimmer"
+      ],
       "files": [{ "path": "reasoning.tsx", "type": "registry:ui" }]
     },
     {
@@ -546,6 +788,14 @@
       "title": "Tool Call",
       "description": "Collapsible agent tool invocation card, ToolChain execution timeline, JSON payload views, and human-in-the-loop approval bar.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "badge",
+        "button",
+        "collapsible",
+        "shimmer",
+        "spinner"
+      ],
       "files": [{ "path": "tool-call.tsx", "type": "registry:ui" }]
     },
     {
@@ -554,6 +804,11 @@
       "title": "Sources",
       "description": "Hoverable inline citation badges and collapsible reference list for grounded AI responses.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "collapsible",
+        "hover-card"
+      ],
       "files": [{ "path": "sources.tsx", "type": "registry:ui" }]
     },
     {
@@ -562,6 +817,14 @@
       "title": "Model Selector",
       "description": "Morphing floating model & effort selector with Fast Mode squeeze animation, Velvet Slider discrete stops, and sidebar-style gliding hover pill.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "badge",
+        "button",
+        "popover",
+        "slider",
+        "tooltip"
+      ],
       "files": [{ "path": "model-selector.tsx", "type": "registry:ui" }]
     },
     {
@@ -570,6 +833,10 @@
       "title": "Context",
       "description": "Circular token-budget ring indicator with spring progress arc and frosted hover breakdown card.",
       "dependencies": ["@base-ui/react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "hover-card"
+      ],
       "files": [{ "path": "context.tsx", "type": "registry:ui" }]
     },
     {
@@ -578,6 +845,10 @@
       "title": "Checkpoint",
       "description": "Minimal conversation timeline anchor with Velvet liquid restore trigger and checkmark micro-feedback.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "checkpoint.tsx", "type": "registry:ui" }]
     },
     {
@@ -586,6 +857,10 @@
       "title": "Confirmation",
       "description": "Standalone agent tool-approval prompt with bouncy state transitions, command preview, and Allow/Deny controls.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button"
+      ],
       "files": [{ "path": "confirmation.tsx", "type": "registry:ui" }]
     },
     {
@@ -594,6 +869,12 @@
       "title": "Plan",
       "description": "Collapsible agent implementation roadmap with streaming title shimmer, wrap-safe bouncy expansion, and step progress.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "collapsible",
+        "shimmer",
+        "spinner"
+      ],
       "files": [{ "path": "plan.tsx", "type": "registry:ui" }]
     },
     {
@@ -602,6 +883,12 @@
       "title": "Task",
       "description": "Borderless agent checklist with ghost liquid trigger, wrap-safe expansion, and inline file reference pills.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "collapsible",
+        "shimmer",
+        "spinner"
+      ],
       "files": [{ "path": "task.tsx", "type": "registry:ui" }]
     },
     {
@@ -610,6 +897,11 @@
       "title": "Queue",
       "description": "Collapsible queued-prompts and todo manager with layout-animated reordering and quick promote/remove actions.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button",
+        "collapsible"
+      ],
       "files": [{ "path": "queue.tsx", "type": "registry:ui" }]
     },
     {
@@ -618,6 +910,12 @@
       "title": "Subagent",
       "description": "Borderless nested subagent execution block with role/model header, live shimmer, and wrap-safe expandable trace.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "collapsible",
+        "shimmer",
+        "spinner"
+      ],
       "files": [{ "path": "subagent.tsx", "type": "registry:ui" }]
     },
     {
@@ -626,6 +924,13 @@
       "title": "Terminal",
       "description": "Streaming command output viewport with auto-scroll, top ProgressiveBlur mask, exit-code badge, and copy action.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "badge",
+        "button",
+        "shimmer",
+        "spinner"
+      ],
       "files": [
         { "path": "terminal.tsx", "type": "registry:ui" },
         { "path": "progressive-blur.tsx", "type": "registry:ui" }
@@ -637,6 +942,9 @@
       "title": "File Tree",
       "description": "Agent file-change tree with bouncy folder expansion, Velvet hover sheen, git status codes, and line diff counts.",
       "dependencies": ["lucide-react", "motion"],
+      "registryDependencies": [
+        "motion"
+      ],
       "files": [{ "path": "file-tree.tsx", "type": "registry:ui" }]
     },
     {
@@ -645,6 +953,12 @@
       "title": "Test Results",
       "description": "Test suite runner report with spring proportional progress bar, collapsible suites, and inline failure diagnostics.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "collapsible",
+        "shimmer",
+        "spinner"
+      ],
       "files": [{ "path": "test-results.tsx", "type": "registry:ui" }]
     },
     {
@@ -653,6 +967,11 @@
       "title": "Stack Trace",
       "description": "Structured JavaScript/TypeScript error stack inspector highlighting user frames with toggleable internal runtime frames.",
       "dependencies": ["@base-ui/react", "lucide-react", "motion"],
+      "registryDependencies": [
+        "motion",
+        "button",
+        "collapsible"
+      ],
       "files": [{ "path": "stack-trace.tsx", "type": "registry:ui" }]
     }
   ]

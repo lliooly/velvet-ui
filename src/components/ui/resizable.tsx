@@ -5,6 +5,7 @@ import { motion } from "motion/react"
 import * as ResizablePrimitive from "react-resizable-panels"
 
 import {
+  isTouchPointer,
   useVelvetMotion,
   useVelvetSpring,
 } from "@/lib/motion"
@@ -59,8 +60,12 @@ function ResizableHandle({
   return (
     <ResizablePrimitive.Separator
       data-slot="resizable-handle"
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
+      onPointerEnter={(e) => {
+        if (!isTouchPointer(e)) setHovered(true)
+      }}
+      onPointerLeave={(e) => {
+        if (!isTouchPointer(e)) setHovered(false)
+      }}
       onPointerDown={() => setDragging(true)}
       className={cn(
         "group/resizable-handle relative flex w-px items-center justify-center bg-border/80 ring-offset-background transition-[background-color] duration-200 after:absolute after:inset-y-0 after:left-1/2 after:w-2.5 after:-translate-x-1/2 hover:bg-foreground/30 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-hidden aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:after:left-0 aria-[orientation=horizontal]:after:h-2.5 aria-[orientation=horizontal]:after:w-full aria-[orientation=horizontal]:after:translate-x-0 aria-[orientation=horizontal]:after:-translate-y-1/2 [&[aria-orientation=horizontal]>div]:rotate-90",

@@ -1,5 +1,5 @@
 name: Feature Request
-description: Propose a new component, motion preset, system module, or enhancement
+description: Propose an improvement to Velvet UI, its CLI, design presets, or documentation
 title: "[feat]: "
 labels: ["enhancement"]
 body:
@@ -17,6 +17,9 @@ body:
         - Motion Core (src/lib/motion)
         - System Module (Blur / Dark Mode / Theme / i18n)
         - Registry & CLI
+        - Velvet Create & Design Presets
+        - Project Templates
+        - npm Package (velvet-kit)
         - Documentation & Motion Lab
         - Other
     validations:

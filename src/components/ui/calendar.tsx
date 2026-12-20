@@ -18,6 +18,8 @@ import {
 } from "react-day-picker"
 
 import {
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetSpring,
 } from "@/lib/motion"
@@ -110,11 +112,15 @@ function CalendarDayButton({
       data-range-end={modifiers.range_end}
       data-range-middle={modifiers.range_middle}
       onPointerMove={(e) => {
-        if (!modifiers.disabled) ctx?.setHoveredKey(dayKey)
+        if (!modifiers.disabled && !isTouchPointer(e)) {
+          ctx?.setHoveredKey(dayKey)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        if (!modifiers.disabled) ctx?.setHoveredKey(dayKey)
+        if (!modifiers.disabled && isFocusVisible(e.currentTarget)) {
+          ctx?.setHoveredKey(dayKey)
+        }
         onFocus?.(e)
       }}
       className={cn(

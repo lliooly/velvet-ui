@@ -71,10 +71,12 @@ jobs:
             IS_DRAFT="true"
           fi
 
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "prerelease=$IS_PRERELEASE" >> "$GITHUB_OUTPUT"
-          echo "draft=$IS_DRAFT" >> "$GITHUB_OUTPUT"
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "prerelease=$IS_PRERELEASE"
+            echo "draft=$IS_DRAFT"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Checkout tagged source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,15 +92,13 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.meta.outputs.tag }}
         run: |
-          node -e '
-            const fs = require("node:fs");
-            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
-            const expected = `v${pkg.version}`;
-            if (expected !== process.env.RELEASE_TAG) {
-              console.error(`Version mismatch: package.json has ${expected}, tag is ${process.env.RELEASE_TAG}`);
-              process.exit(1);
-            }
-          '
+          for manifest in package.json packages/cli/package.json; do
+            version=$(node -p "require('./$manifest').version")
+            if [[ "v$version" != "$RELEASE_TAG" ]]; then
+              echo "::error::$manifest version $version does not match $RELEASE_TAG"
+              exit 1
+            fi
+          done
 
       - name: Run quality gates and production build
         run: |
@@ -113,11 +113,15 @@ jobs:
           pnpm release:prepare --tag "$RELEASE_TAG"
           (cd "dist/release-$RELEASE_VERSION" && sha256sum -c SHA256SUMS.txt)
 
+      - name: Verify deployed registry before stable publication
+        if: steps.meta.outputs.draft != 'true' && steps.meta.outputs.prerelease != 'true'
+        run: pnpm registry:live
+
       - name: Update npm for OIDC Trusted Publishing support
         if: steps.meta.outputs.draft != 'true'
         run: npm install -g npm@latest
 
-      - name: Publish velvet-kit to npmjs.org
+      - name: Publish velvet-kit and velvet-cli to npmjs.org
         if: steps.meta.outputs.draft != 'true'
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
@@ -133,23 +137,26 @@ jobs:
             export NPM_CONFIG_USERCONFIG="$NPMRC_PATH"
           fi
 
-          if npm view "velvet-kit@$RELEASE_VERSION" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
-            echo "::notice::velvet-kit@$RELEASE_VERSION is already published on npmjs.org; skipping."
-          else
-            DIST_TAG="latest"
-            if [[ "$IS_PRERELEASE" == "true" ]]; then
-              PRERELEASE_ID="${RELEASE_VERSION#*-}"
-              PRERELEASE_CHANNEL="${PRERELEASE_ID%%.*}"
-              if [[ "$PRERELEASE_CHANNEL" =~ ^[A-Za-z][A-Za-z0-9-]*$ ]]; then
-                DIST_TAG="$PRERELEASE_CHANNEL"
-              else
-                DIST_TAG="next"
-              fi
+          DIST_TAG="latest"
+          if [[ "$IS_PRERELEASE" == "true" ]]; then
+            PRERELEASE_ID="${RELEASE_VERSION#*-}"
+            PRERELEASE_CHANNEL="${PRERELEASE_ID%%.*}"
+            if [[ "$PRERELEASE_CHANNEL" =~ ^[A-Za-z][A-Za-z0-9-]*$ ]]; then
+              DIST_TAG="$PRERELEASE_CHANNEL"
+            else
+              DIST_TAG="next"
             fi
-
-            # Publish with SLSA provenance attestation (requires public repo + id-token: write).
-            (cd dist/package && npm publish --provenance --access public --tag "$DIST_TAG")
           fi
+
+          # Each package can be retried independently if the other already shipped.
+          for directory in dist/package packages/cli; do
+            package_name=$(node -p "require('./$directory/package.json').name")
+            if npm view "$package_name@$RELEASE_VERSION" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+              echo "::notice::$package_name@$RELEASE_VERSION is already published on npmjs.org; skipping."
+              continue
+            fi
+            (cd "$directory" && npm publish --registry=https://registry.npmjs.org --provenance --access public --tag "$DIST_TAG")
+          done
 
       - name: Archive release artifacts in workflow run
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

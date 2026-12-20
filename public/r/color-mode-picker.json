@@ -7,6 +7,14 @@
     "lucide-react",
     "motion"
   ],
+  "registryDependencies": [
+    "https://velvet.shishishi.cc/r/color-mode.json",
+    "https://velvet.shishishi.cc/r/motion.json",
+    "https://velvet.shishishi.cc/r/theme-transition.json",
+    "https://velvet.shishishi.cc/r/button.json",
+    "https://velvet.shishishi.cc/r/dropdown-menu.json",
+    "https://velvet.shishishi.cc/r/tooltip.json"
+  ],
   "files": [
     {
       "path": "src/components/ui/color-mode-picker.tsx",

@@ -1,0 +1,30 @@
+@import "@fontsource-variable/dm-sans/index.css";
+@import "@fontsource-variable/fira-code/index.css";
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+@import "@fontsource-variable/inter/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+@import "@fontsource-variable/lora/index.css";
+@import "@fontsource-variable/manrope/index.css";
+@import "@fontsource-variable/outfit/index.css";
+@import "@fontsource-variable/playfair-display/index.css";
+@import "@fontsource-variable/plus-jakarta-sans/index.css";
+@import "@fontsource-variable/roboto/index.css";
+@import "@fontsource-variable/space-grotesk/index.css";
+@import "@fontsource/ibm-plex-mono/index.css";
+
+/* Scoped preview stage font-heading & container-query layout rules */
+[data-velvet-preview] {
+  container-type: inline-size;
+  container-name: preview;
+  font-family: var(--font-sans);
+  accent-color: var(--primary);
+}
+
+[data-velvet-preview] :is(h1, h2, h3, h4, .font-heading, [data-slot="card-title"]) {
+  font-family: var(--font-heading);
+}
+
+[data-velvet-preview] :is(code, kbd, pre, .font-mono) {
+  font-family: var(--font-mono);
+}

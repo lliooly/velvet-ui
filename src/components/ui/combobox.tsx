@@ -8,6 +8,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react"
 import {
   VelvetLayoutGuard,
   getDropletMotion,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -354,7 +355,9 @@ function ComboboxItem({
     <ComboboxPrimitive.Item
       data-slot="combobox-item"
       onPointerMove={(e) => {
-        setActiveId(itemId)
+        if (!isTouchPointer(e)) {
+          setActiveId(itemId)
+        }
         onPointerMove?.(e)
       }}
       className={cn(

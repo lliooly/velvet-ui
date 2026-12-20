@@ -301,6 +301,104 @@ export function useVelvetInGroup(): boolean {
   return React.useContext(VelvetGroupMotionContext)
 }
 
+/**
+ * Returns true when a PointerEvent originates from a touch contact.
+ * Used across Velvet components to prevent synthetic mobile hover states
+ * from sticking after tap release.
+ */
+export function isTouchPointer(event: { pointerType?: string }): boolean {
+  return event.pointerType === "touch"
+}
+
+/**
+ * Returns true when an element currently matches `:focus-visible`,
+ * so keyboard navigation keeps gliding focus pills without mobile tap-focus
+ * leaving hover indicators stuck.
+ */
+export function isFocusVisible(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false
+  try {
+    return target.matches(":focus-visible")
+  } catch {
+    return false
+  }
+}
+
+/**
+ * Fires a tactile pulse immediately on pointerdown for mouse/pen, and defers
+ * to non-scroll tap completion on touch so scrolling past inputs or selects
+ * never triggers accidental scale jumps while preserving the exact pulse on tap.
+ */
+export function useTapSafeTrigger(callback: () => void) {
+  const callbackRef = React.useRef(callback)
+  React.useEffect(() => {
+    callbackRef.current = callback
+  }, [callback])
+
+  const cleanupRef = React.useRef<(() => void) | null>(null)
+
+  React.useEffect(() => {
+    return () => {
+      cleanupRef.current?.()
+      cleanupRef.current = null
+    }
+  }, [])
+
+  return React.useCallback((e: React.PointerEvent<HTMLElement>) => {
+    if (!isTouchPointer(e)) {
+      callbackRef.current()
+      return
+    }
+
+    cleanupRef.current?.()
+
+    const originX = e.clientX
+    const originY = e.clientY
+    const pointerId = e.pointerId
+    let cancelled = false
+
+    const cleanup = () => {
+      window.removeEventListener("pointermove", handleMove)
+      window.removeEventListener("pointerup", handleUp)
+      window.removeEventListener("pointercancel", handleCancel)
+      window.removeEventListener("scroll", handleCancel, true)
+      if (cleanupRef.current === cleanup) {
+        cleanupRef.current = null
+      }
+    }
+
+    const handleMove = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return
+      if (Math.hypot(ev.clientX - originX, ev.clientY - originY) > 10) {
+        cancelled = true
+        cleanup()
+      }
+    }
+
+    const handleUp = (ev: PointerEvent) => {
+      if (ev.pointerId !== pointerId) return
+      cleanup()
+      if (!cancelled) {
+        callbackRef.current()
+      }
+    }
+
+    const handleCancel = () => {
+      cancelled = true
+      cleanup()
+    }
+
+    cleanupRef.current = cleanup
+    window.addEventListener("pointermove", handleMove, { passive: true })
+    window.addEventListener("pointerup", handleUp)
+    window.addEventListener("pointercancel", handleCancel)
+    window.addEventListener("scroll", handleCancel, {
+      capture: true,
+      passive: true,
+    })
+  }, [])
+}
+
 export interface LiquidInteractionOptions {
   disabled?: boolean
   /** Subtle scale applied while pressed */
@@ -315,10 +413,14 @@ export interface LiquidInteractionOptions {
   sheenOpacity?: number
 }
 
+const TOUCH_SCROLL_SLOP_PX = 10
+const TOUCH_ENGAGE_DELAY_MS = 55
+const TOUCH_MIN_PULSE_MS = 115
+
 /**
  * Shared Velvet tactile glass interaction hook:
- * - Pointer-following frosted sheen light (works with both mouse hover & touch press)
- * - Subtle press lift + bounded magnetic drag while held
+ * - Pointer-following frosted sheen light (mouse hover & touch press/drag without sticky touch hover)
+ * - Subtle press lift + bounded magnetic drag while held (with touch scroll-intent guard & minimum tap pulse)
  * - Smooth spring snap-back on release
  */
 export function useLiquidInteraction({
@@ -352,6 +454,7 @@ export function useLiquidInteraction({
 
   const sheenX = useMotionValue(0)
   const sheenY = useMotionValue(0)
+  const sheenRadius = useMotionValue(sheenSize)
   const sheenOpacityVal = useMotionValue(0)
   const smoothSheenOpacity = useSpring(sheenOpacityVal, {
     stiffness: 260,
@@ -362,9 +465,28 @@ export function useLiquidInteraction({
   const elementRef = React.useRef<HTMLElement | null>(null)
   const isPressedRef = React.useRef(false)
   const isHoveredRef = React.useRef(false)
+  const activePointerTypeRef = React.useRef<"mouse" | "touch" | "pen" | null>(
+    null
+  )
+  const activePointerIdRef = React.useRef<number | null>(null)
+  const touchActivatedRef = React.useRef(false)
+  const touchActivatedAtRef = React.useRef(0)
+  const touchCancelledRef = React.useRef(false)
+  const touchDelayTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  )
+  const touchPulseTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  )
   const idleTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(null)
   const detachWindowListenersRef = React.useRef<(() => void) | null>(null)
   const [engaged, setEngaged] = React.useState(false)
+
+  React.useEffect(() => {
+    if (activePointerTypeRef.current !== "touch") {
+      sheenRadius.set(sheenSize)
+    }
+  }, [sheenSize, sheenRadius])
 
   const clearIdleTimer = React.useCallback(() => {
     if (idleTimerRef.current !== null) {
@@ -373,12 +495,30 @@ export function useLiquidInteraction({
     }
   }, [])
 
+  const clearTouchDelayTimer = React.useCallback(() => {
+    if (touchDelayTimerRef.current !== null) {
+      clearTimeout(touchDelayTimerRef.current)
+      touchDelayTimerRef.current = null
+    }
+  }, [])
+
+  const clearTouchPulseTimer = React.useCallback(() => {
+    if (touchPulseTimerRef.current !== null) {
+      clearTimeout(touchPulseTimerRef.current)
+      touchPulseTimerRef.current = null
+    }
+  }, [])
+
   const scheduleDisengage = React.useCallback(() => {
     clearIdleTimer()
     const settleMs = Math.round(420 / Math.max(0.25, timeScale))
     idleTimerRef.current = setTimeout(() => {
       idleTimerRef.current = null
-      if (!isPressedRef.current && !isHoveredRef.current) {
+      if (
+        !isPressedRef.current &&
+        !isHoveredRef.current &&
+        touchPulseTimerRef.current === null
+      ) {
         setEngaged(false)
       }
     }, settleMs)
@@ -401,35 +541,85 @@ export function useLiquidInteraction({
   }, [])
 
   const resetPress = React.useCallback(() => {
+    clearTouchDelayTimer()
     isPressedRef.current = false
     originRef.current = null
+    activePointerIdRef.current = null
+    activePointerTypeRef.current = null
+    touchActivatedRef.current = false
+    touchCancelledRef.current = false
     detachWindowListeners()
     rawX.set(0)
     rawY.set(0)
     rawScale.set(1)
-  }, [detachWindowListeners, rawX, rawY, rawScale])
+  }, [clearTouchDelayTimer, detachWindowListeners, rawX, rawY, rawScale])
 
   React.useEffect(() => {
     if (isStatic) {
       isHoveredRef.current = false
       clearIdleTimer()
+      clearTouchPulseTimer()
       resetPress()
       sheenOpacityVal.set(0)
     }
-  }, [isStatic, clearIdleTimer, resetPress, sheenOpacityVal])
+  }, [
+    isStatic,
+    clearIdleTimer,
+    clearTouchPulseTimer,
+    resetPress,
+    sheenOpacityVal,
+  ])
 
   React.useEffect(() => {
     return () => {
       clearIdleTimer()
+      clearTouchDelayTimer()
+      clearTouchPulseTimer()
       detachWindowListeners()
     }
-  }, [clearIdleTimer, detachWindowListeners])
+  }, [
+    clearIdleTimer,
+    clearTouchDelayTimer,
+    clearTouchPulseTimer,
+    detachWindowListeners,
+  ])
 
   const attachWindowListeners = React.useCallback(() => {
     detachWindowListeners()
 
     const handleWindowMove = (e: PointerEvent) => {
       if (!isPressedRef.current || !originRef.current) return
+      if (
+        activePointerIdRef.current !== null &&
+        e.pointerId !== activePointerIdRef.current
+      ) {
+        return
+      }
+
+      if (activePointerTypeRef.current === "touch") {
+        const dx = e.clientX - originRef.current.x
+        const dy = e.clientY - originRef.current.y
+
+        if (!touchActivatedRef.current) {
+          if (Math.hypot(dx, dy) > TOUCH_SCROLL_SLOP_PX) {
+            touchCancelledRef.current = true
+            resetPress()
+            sheenOpacityVal.set(0)
+            scheduleDisengage()
+          }
+          return
+        }
+
+        const rawDx = dx * dragFactor
+        const rawDy = dy * dragFactor
+        const clampedX = maxDrag * Math.tanh(rawDx / maxDrag)
+        const clampedY = maxDrag * Math.tanh(rawDy / maxDrag)
+        rawX.set(clampedX)
+        rawY.set(clampedY)
+        updateSheen(e.clientX, e.clientY)
+        return
+      }
+
       const rawDx = (e.clientX - originRef.current.x) * dragFactor
       const rawDy = (e.clientY - originRef.current.y) * dragFactor
       // Smooth asymptotic rubber-band clamping: feels elastic, never escapes maxDrag
@@ -440,8 +630,84 @@ export function useLiquidInteraction({
       updateSheen(e.clientX, e.clientY)
     }
 
-    const handleWindowUp = () => {
+    const handleWindowUp = (e: PointerEvent) => {
       if (!isPressedRef.current) return
+      if (
+        activePointerIdRef.current !== null &&
+        e.pointerId !== activePointerIdRef.current
+      ) {
+        return
+      }
+
+      const wasTouch = activePointerTypeRef.current === "touch"
+      const isCancel = e.type === "pointercancel"
+
+      if (wasTouch) {
+        const wasActivated = touchActivatedRef.current
+        const activatedAt = touchActivatedAtRef.current
+        const wasCancelled = touchCancelledRef.current
+
+        clearTouchDelayTimer()
+        isPressedRef.current = false
+        originRef.current = null
+        activePointerIdRef.current = null
+        activePointerTypeRef.current = null
+        touchActivatedRef.current = false
+        touchCancelledRef.current = false
+        detachWindowListeners()
+
+        rawX.set(0)
+        rawY.set(0)
+
+        if (isCancel || wasCancelled) {
+          clearTouchPulseTimer()
+          rawScale.set(1)
+          sheenOpacityVal.set(0)
+          scheduleDisengage()
+          return
+        }
+
+        const minPulseMs = Math.round(
+          TOUCH_MIN_PULSE_MS / Math.max(0.25, timeScale)
+        )
+
+        if (!wasActivated) {
+          // Quick tap: play the full velvety Q-bounce & sheen pulse before releasing
+          rawScale.set(pressScale)
+          sheenOpacityVal.set(sheenOpacity)
+          clearTouchPulseTimer()
+          touchPulseTimerRef.current = setTimeout(() => {
+            touchPulseTimerRef.current = null
+            if (!isPressedRef.current) {
+              rawScale.set(1)
+              sheenOpacityVal.set(0)
+              scheduleDisengage()
+            }
+          }, minPulseMs)
+          return
+        }
+
+        const elapsed = performance.now() - activatedAt
+        const remaining = minPulseMs - elapsed
+        if (remaining > 16) {
+          clearTouchPulseTimer()
+          touchPulseTimerRef.current = setTimeout(() => {
+            touchPulseTimerRef.current = null
+            if (!isPressedRef.current) {
+              rawScale.set(1)
+              sheenOpacityVal.set(0)
+              scheduleDisengage()
+            }
+          }, Math.round(remaining))
+          return
+        }
+
+        rawScale.set(1)
+        sheenOpacityVal.set(0)
+        scheduleDisengage()
+        return
+      }
+
       resetPress()
       sheenOpacityVal.set(isHoveredRef.current ? sheenOpacity * 0.75 : 0)
       if (!isHoveredRef.current) {
@@ -449,48 +715,89 @@ export function useLiquidInteraction({
       }
     }
 
+    const handleTouchScroll = () => {
+      if (activePointerTypeRef.current !== "touch" || !isPressedRef.current) {
+        return
+      }
+      touchCancelledRef.current = true
+      clearTouchPulseTimer()
+      resetPress()
+      sheenOpacityVal.set(0)
+      scheduleDisengage()
+    }
+
+    const handleTouchContextMenu = (e: MouseEvent) => {
+      if (activePointerTypeRef.current !== "touch" || !isPressedRef.current) {
+        return
+      }
+      const target = e.target
+      if (
+        target instanceof Element &&
+        target.closest("a, input, textarea, [contenteditable='true']")
+      ) {
+        return
+      }
+      e.preventDefault()
+    }
+
     window.addEventListener("pointermove", handleWindowMove, { passive: true })
     window.addEventListener("pointerup", handleWindowUp)
     window.addEventListener("pointercancel", handleWindowUp)
+    if (activePointerTypeRef.current === "touch") {
+      window.addEventListener("scroll", handleTouchScroll, {
+        capture: true,
+        passive: true,
+      })
+      window.addEventListener("contextmenu", handleTouchContextMenu)
+    }
 
     detachWindowListenersRef.current = () => {
       window.removeEventListener("pointermove", handleWindowMove)
       window.removeEventListener("pointerup", handleWindowUp)
       window.removeEventListener("pointercancel", handleWindowUp)
+      window.removeEventListener("scroll", handleTouchScroll, true)
+      window.removeEventListener("contextmenu", handleTouchContextMenu)
     }
   }, [
+    clearTouchDelayTimer,
+    clearTouchPulseTimer,
     detachWindowListeners,
     dragFactor,
     maxDrag,
+    pressScale,
+    rawScale,
     rawX,
     rawY,
     resetPress,
     scheduleDisengage,
     sheenOpacity,
     sheenOpacityVal,
+    timeScale,
     updateSheen,
   ])
 
   const handlers = React.useMemo(
     () => ({
       onPointerEnter: (e: React.PointerEvent<HTMLElement>) => {
-        if (isStatic) return
+        if (isStatic || isTouchPointer(e)) return
         isHoveredRef.current = true
         clearIdleTimer()
+        clearTouchPulseTimer()
         setEngaged(true)
+        sheenRadius.set(sheenSize)
         elementRef.current = e.currentTarget
         updateSheen(e.clientX, e.clientY, e.currentTarget)
         sheenOpacityVal.set(sheenOpacity * 0.75)
       },
       onPointerMove: (e: React.PointerEvent<HTMLElement>) => {
-        if (isStatic) return
+        if (isStatic || isTouchPointer(e)) return
         elementRef.current = e.currentTarget
         updateSheen(e.clientX, e.clientY, e.currentTarget)
       },
       onPointerLeave: () => {
         if (isStatic) return
         isHoveredRef.current = false
-        if (!isPressedRef.current) {
+        if (!isPressedRef.current && touchPulseTimerRef.current === null) {
           sheenOpacityVal.set(0)
           scheduleDisengage()
         }
@@ -498,10 +805,42 @@ export function useLiquidInteraction({
       onPointerDown: (e: React.PointerEvent<HTMLElement>) => {
         if (isStatic) return
         clearIdleTimer()
-        setEngaged(true)
+        clearTouchDelayTimer()
+        clearTouchPulseTimer()
         elementRef.current = e.currentTarget
-        isPressedRef.current = true
         originRef.current = { x: e.clientX, y: e.clientY }
+        activePointerIdRef.current = e.pointerId
+        isPressedRef.current = true
+
+        if (isTouchPointer(e)) {
+          activePointerTypeRef.current = "touch"
+          isHoveredRef.current = false
+          touchActivatedRef.current = false
+          touchCancelledRef.current = false
+          // Pre-warm motion bindings at rest (scale 1, opacity 0) so the very first
+          // touch frame animates smoothly without a mid-spring mount snap.
+          setEngaged(true)
+          sheenRadius.set(Math.max(Math.round(sheenSize * 1.4), 136))
+          updateSheen(e.clientX, e.clientY, e.currentTarget)
+          attachWindowListeners()
+          touchDelayTimerRef.current = setTimeout(() => {
+            touchDelayTimerRef.current = null
+            if (isPressedRef.current && !touchCancelledRef.current) {
+              touchActivatedRef.current = true
+              touchActivatedAtRef.current = performance.now()
+              rawScale.set(pressScale)
+              sheenOpacityVal.set(sheenOpacity)
+            }
+          }, TOUCH_ENGAGE_DELAY_MS)
+          return
+        }
+
+        activePointerTypeRef.current =
+          e.pointerType === "pen" ? "pen" : "mouse"
+        touchActivatedRef.current = true
+        touchCancelledRef.current = false
+        setEngaged(true)
+        sheenRadius.set(sheenSize)
         attachWindowListeners()
         updateSheen(e.clientX, e.clientY, e.currentTarget)
         sheenOpacityVal.set(sheenOpacity)
@@ -512,26 +851,40 @@ export function useLiquidInteraction({
       isStatic,
       attachWindowListeners,
       clearIdleTimer,
+      clearTouchDelayTimer,
+      clearTouchPulseTimer,
       pressScale,
       scheduleDisengage,
       sheenOpacity,
       sheenOpacityVal,
+      sheenRadius,
+      sheenSize,
       rawScale,
       updateSheen,
     ]
   )
 
-  const sheenBackground = useMotionTemplate`radial-gradient(${sheenSize}px circle at ${sheenX}px ${sheenY}px, color-mix(in oklch, var(--foreground) 16%, white 84%), transparent 72%)`
+  const sheenBackground = useMotionTemplate`radial-gradient(${sheenRadius}px circle at ${sheenX}px ${sheenY}px, color-mix(in oklch, var(--foreground) 16%, white 84%), transparent 72%)`
   const isActive = !isStatic && engaged
+
+  const motionStyle = React.useMemo(
+    () => (isActive ? { x, y, scale } : undefined),
+    [isActive, x, y, scale]
+  )
+
+  const sheenStyle = React.useMemo(
+    () => ({
+      background: sheenBackground,
+      opacity: isStatic ? 0 : smoothSheenOpacity,
+    }),
+    [sheenBackground, isStatic, smoothSheenOpacity]
+  )
 
   return {
     isStatic,
     isActive,
-    motionStyle: isActive ? { x, y, scale } : undefined,
-    sheenStyle: {
-      background: sheenBackground,
-      opacity: isStatic ? 0 : smoothSheenOpacity,
-    },
+    motionStyle,
+    sheenStyle,
     handlers,
   }
 }

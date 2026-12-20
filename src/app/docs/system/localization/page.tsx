@@ -33,7 +33,7 @@ export default function SystemLocalizationPage() {
         "tsx"
       )}
       highlightedCliCommands={highlightCliCommands(
-        "shadcn-add",
+        "velvet-add",
         "https://velvet.shishishi.cc/r/i18n.json"
       )}
       highlightedCatalogSnippet={highlightCode(

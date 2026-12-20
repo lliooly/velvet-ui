@@ -2,7 +2,9 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@source not "../../templates";
+
+@custom-variant dark (&:is(.dark *):not(:not(html).light, :not(html).light *));
 
 @theme inline {
   --color-background: var(--background);
@@ -348,6 +350,54 @@ html[data-velvet-theme-transition="radial"]::view-transition-new(root) {
   }
   p {
     text-wrap: pretty;
+  }
+  button,
+  a,
+  summary,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="slider"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="menuitem"],
+  [role="option"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"] {
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  a,
+  summary,
+  [role="button"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="menuitem"],
+  [role="option"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"] {
+    touch-action: manipulation;
+  }
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="switch"],
+  [role="slider"],
+  [role="checkbox"],
+  [role="radio"],
+  [role="menuitem"],
+  [role="option"],
+  [role="menuitemcheckbox"],
+  [role="menuitemradio"] {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .select-none {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
 }
 

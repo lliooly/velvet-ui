@@ -7,6 +7,8 @@ import { ChevronDownIcon } from "lucide-react"
 import { LayoutGroup, motion } from "motion/react"
 
 import {
+  isFocusVisible,
+  isTouchPointer,
   useVelvetLayoutEnabled,
   useVelvetMotion,
   useVelvetSpring,
@@ -128,11 +130,15 @@ function NavigationMenuTrigger({
     <NavigationMenuPrimitive.Trigger
       data-slot="navigation-menu-trigger"
       onPointerMove={(e) => {
-        hoverCtx?.setHoveredId(itemId)
+        if (!isTouchPointer(e)) {
+          hoverCtx?.setHoveredId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        hoverCtx?.setHoveredId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          hoverCtx?.setHoveredId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(
@@ -257,11 +263,15 @@ function NavigationMenuLink({
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       onPointerMove={(e) => {
-        activeCtx?.setHoveredId(itemId)
+        if (!isTouchPointer(e)) {
+          activeCtx?.setHoveredId(itemId)
+        }
         onPointerMove?.(e)
       }}
       onFocus={(e) => {
-        activeCtx?.setHoveredId(itemId)
+        if (isFocusVisible(e.currentTarget)) {
+          activeCtx?.setHoveredId(itemId)
+        }
         onFocus?.(e)
       }}
       className={cn(

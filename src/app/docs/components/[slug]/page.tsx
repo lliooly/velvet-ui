@@ -108,7 +108,7 @@ async function ComponentDocContent({
   const packageImportCode = rewriteImportToVelvetPackage(doc.usageImport)
   const highlightedPackageImport = highlightCode(packageImportCode, "tsx")
   const highlightedCliCommands = highlightCliCommands(
-    "shadcn-add",
+    "velvet-add",
     doc.registryUrl
   )
   const highlightedInstallCommands =
@@ -158,7 +158,7 @@ async function ComponentDocContent({
             <Breadcrumb>
               <BreadcrumbList className="text-xs">
                 <BreadcrumbItem>
-                  <BreadcrumbLink render={<Link href="/" />}>
+                  <BreadcrumbLink render={<Link href="/docs/introduction" />}>
                     <DocsChromeLabel id="nav.docs" />
                   </BreadcrumbLink>
                 </BreadcrumbItem>
@@ -169,8 +169,8 @@ async function ComponentDocContent({
                       <Link
                         href={
                           isAIElement
-                            ? "/docs/components/conversation"
-                            : "/docs/components/button"
+                            ? "/docs/components#ai"
+                            : "/docs/components"
                         }
                       />
                     }
