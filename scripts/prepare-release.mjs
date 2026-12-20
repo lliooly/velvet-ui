@@ -4,6 +4,7 @@ import { execFileSync } from "node:child_process"
 import crypto from "node:crypto"
 import fs from "node:fs"
 import path from "node:path"
+import { previousRelease } from "./release-history.mjs"
 
 const rootDir = process.cwd()
 
@@ -252,9 +253,9 @@ const changelogText = fs.existsSync(changelogPath)
   : ""
 const changelogSection = extractChangelogSection(changelogText, version)
 
-const previousTag = tryExec("git", ["describe", "--tags", "--abbrev=0", `${tag}^`])
-const compareLink = previousTag
-  ? `[完整提交对比（${previousTag}...${tag}）](${repoUrl}/compare/${previousTag}...${tag})`
+const previous = previousRelease(rootDir, tag)
+const compareLink = previous
+  ? `[完整提交对比（${previous.tag}...${tag}）](${repoUrl}/compare/${previous.base}...${tag})`
   : `[源码快照（${tag}）](${repoUrl}/tree/${tag})`
 
 const tarSize = formatBytes(fs.statSync(tarPath).size)

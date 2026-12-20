@@ -22,7 +22,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "cli:test": "node --test packages/cli/cli.test.mjs scripts/live-registry.test.mjs",
+    "cli:test": "node --test packages/cli/cli.test.mjs scripts/live-registry.test.mjs scripts/release-history.test.mjs",
     "cli:check": "pnpm cli:test && npm pack ./packages/cli --dry-run",
     "templates:build": "node scripts/build-templates.mjs",
     "registry:build": "node scripts/build-registry.mjs",

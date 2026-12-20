@@ -81,7 +81,7 @@ Velvet UI 进入 1.0，新增独立的源码安装 CLI、可视化设计工作�
 - **文档站与演示**：Next.js 16 + Turbopack 双语文档站（English / 简体中文），内置 `⌘K` 全局命令面板、Shiki 语法高亮、API 属性表、弹簧对比卡片与实时 Motion Lab。
 - **工程化与发布基础设施**：借鉴 shadcn/ui 的并行 CI 流水线（ESLint、TypeScript、Registry 校验与漂移检查、npm 包构建检验、Next.js 生产构建）、自动化 SemVer Release 打包与 SHA-256 校验、npm 包（`velvet-kit`）发布流水线、Dependabot 每周依赖维护及社区治理文件。
 
-[Unreleased]: https://github.com/lliooly/velvet-ui/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lliooly/velvet-ui/compare/857770cbc14ec9e7b2c541fda53184edf5ed6fbf80cb56d75f808278bd7c5c2e...main
 [1.0.0]: https://github.com/lliooly/velvet-ui/compare/v0.2.0...v1.0.0
 [0.2.0]: https://github.com/lliooly/velvet-ui/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/lliooly/velvet-ui/releases/tag/v0.1.1
