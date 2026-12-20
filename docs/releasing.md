@@ -59,10 +59,51 @@ pnpm registry:live
 
 校验器比较线上资源与当前源码及生成的 Registry 内容。遇到旧缓存、资源缺失或网络异常，会每隔 10 秒重新检查，等待窗口最长 3 分钟。每次通过必须来自完整的一轮资源校验。
 
+## npm 首次发布与授权
+
+`velvet-cli` 是独立的公开 npm 包。新的包需要先完成首次发布或暂存注册，才能在 npm 后台配置对应的 OIDC Trusted Publisher。发布前使用 npmjs.org 或 `npm view velvet-cli --registry=https://registry.npmjs.org` 检查包名状态，同时确认维护者账户已启用 2FA。
+
+### 首次自动发布
+
+现有 GitHub Release 工作流支持通过仓库 Secret `NPM_TOKEN` 完成首次认证。准备正式发布时，登录 [npmjs.org](https://www.npmjs.com/)，从账户菜单进入 Access Tokens，生成临时 Granular Access Token。
+
+| 配置项 | 建议值 |
+| --- | --- |
+| Token 名称 | `velvet-cli-first-release` |
+| 有效期 | 1 天 |
+| Packages and scopes 权限 | Read and write (publish and stage) |
+| Select Packages | All Packages（首次发布时新包可能无法单独选择） |
+| Bypass two-factor authentication | 开启 |
+| Organizations 权限 | No access |
+
+将 Token 添加到 [Velvet UI 仓库的 Actions Secrets](https://github.com/lliooly/velvet-ui/settings/secrets/actions)，Secret 名称为 `NPM_TOKEN`。工作流会在发布步骤使用该凭据，并在执行结束后删除临时 npm 配置。通过 GitHub Secret 提供凭据，避免将 Token 写入源码或提交记录。
+
+首次发布成功后撤销该临时 Token，并删除 GitHub 中对应的 Secret。详情见 [npm Token 配置文档](https://docs.npmjs.com/creating-and-viewing-access-tokens/)。
+
+如果希望通过交互式认证完成首次注册，也可以使用 npm 的 [Staged Publishing](https://docs.npmjs.com/staged-publishing/)。暂存新包会创建公开的 `0.0.0-stage` 占位版本，正式版本需由维护者通过 2FA 审核后才可安装。本指南的常规发布流程沿用 GitHub Actions 的直接发布命令。
+
+### 配置 OIDC Trusted Publishing
+
+在首次发布成功后、下一次正式发布的时间窗口内，进入 npmjs.org 的 `velvet-cli` 包页面，在 Settings → Trusted Publishing 中选择 GitHub Actions，并填写以下信息。
+
+| 配置项 | 值 |
+| --- | --- |
+| Organization or user | `lliooly` |
+| Repository | `velvet-ui` |
+| Workflow filename | `release.yml` |
+| Environment name | 留空 |
+| Direct publishing / Allow npm publish | 开启 |
+
+新建的 Trusted Publisher 配置需在 48 小时内完成首次成功发布，随后绑定到仓库身份。若配置超时失效，需重新创建并在有效期内发布。正式使用前，也确认 `velvet-kit` 已有对应的有效配置。
+
+仓库的 `.github/workflows/release.yml` 已配置 `id-token: write`，在 GitHub-hosted runner 使用 Node.js 24 并更新 npm，发布时启用 provenance。两个包的授权配置均验证成功后，可在 npm 包 Settings 的 Publishing access 中选择要求 2FA 并禁止传统 Token 发布。
+
+详情见 [npm Trusted Publishing 官方文档](https://docs.npmjs.com/trusted-publishers/)。
+
 ## 创建正式发行版本
 
 1. 确认根版本、CLI 版本和更新日志一致，完成本地质量检查。
-2. 确认 npmjs.org 的两个包均有发布授权。GitHub Actions 工作流支持 OIDC Trusted Publishing，也支持通过仓库 Secret `NPM_TOKEN` 提供发布凭据。首次发布 `velvet-cli` 前核实包名可用性、账户权限和首次发布所需认证方式。
+2. 确认 npmjs.org 的两个包均有发布授权。首次发布 `velvet-cli` 时，按上文准备临时 Token；后续发布使用配置好的 OIDC Trusted Publisher。
 3. 提交并部署目标版本，确认生产官网及 `pnpm registry:live` 校验通过。
 4. 为同一提交创建并推送匹配的 Git 标签，例如版本 1.0.0 对应 `v1.0.0`。
 5. 在 GitHub Actions 的 Release 页面确认发布结果，再检查对应的 GitHub Release 和 npm 包版本。
